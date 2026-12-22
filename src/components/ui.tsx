@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Box, Button, Flex, Heading, Text, chakra, type BoxProps, type ButtonProps, type FlexProps } from '@chakra-ui/react';
 import { plural } from '../lib/text.ts';
-import { Check } from 'lucide-react';
+import { Check, Minus } from 'lucide-react';
 import { SLOTS, analyze, clashesOf, isWaived, missingOf, nameOf, namesOf, statusOf, type State } from '../lib/planner.ts';
 import { C, FOCUS, SHADOW, TONES, type Tone } from '../theme.ts';
 
@@ -61,10 +61,10 @@ export function NextStep(props: ButtonProps) {
 
 export const RawButton = chakra('button', { base: { cursor: 'pointer', textAlign: 'left', _focusVisible: FOCUS } });
 
-export function CheckMark({ on, color, idle = '#A0AEC0' }: { on: boolean; color: string; idle?: string }) {
+export function CheckMark({ on, mixed, color, idle = '#A0AEC0' }: { on: boolean; mixed?: boolean; color: string; idle?: string }) {
   return (
-    <Flex as="span" w="18px" h="18px" flexShrink={0} justify="center" align="center" rounded="4px" borderWidth="2px" borderColor={on ? color : idle} bg={on ? color : 'white'} color="white">
-      {on && <Check size={12} strokeWidth={3} aria-hidden />}
+    <Flex as="span" w="18px" h="18px" flexShrink={0} justify="center" align="center" rounded="4px" borderWidth="2px" borderColor={on || mixed ? color : idle} bg={on ? color : 'white'} color={on ? 'white' : color}>
+      {on ? <Check size={12} strokeWidth={3} aria-hidden /> : mixed && <Minus size={12} strokeWidth={3} aria-hidden />}
     </Flex>
   );
 }

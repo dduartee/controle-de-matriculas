@@ -15,7 +15,7 @@ export default function App() {
   const planner = usePlanner();
   const [step, setStep] = useState<Step>(0);
   // Fica aqui para sobreviver à troca de etapa.
-  const [view, setView] = useState<UpcomingView>({ show: 'all', text: '', turno: '', goal: '' });
+  const [view, setView] = useState<UpcomingView>({ show: 'available', text: '', turno: '', goal: '' });
 
   const go = (next: Step) => {
     setStep(next);

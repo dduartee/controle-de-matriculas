@@ -24,7 +24,7 @@ function curve(p: Rect, q: Rect): string {
 }
 
 /** Quadro por semestre com as linhas de pré-requisito (cheias) e co-requisito (tracejadas) atrás dos cartões. */
-export function Board({ rows, card, line, label }: { rows: Row[]; card: (code: string) => ReactNode; line: (from: string, to: string, co: boolean) => LineStyle; label: string }) {
+export function Board({ rows, card, line, label }: { rows: Row[]; card: (code: string) => ReactNode; line: (from: string, to: string, co: boolean) => LineStyle | null; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [rects, setRects] = useState<Record<string, Rect>>({});
 
@@ -57,6 +57,7 @@ export function Board({ rows, card, line, label }: { rows: Row[]; card: (code: s
       <chakra.svg display={{ base: 'none', md: 'block' }} position="absolute" inset="0" w="100%" h="100%" zIndex="0" pointerEvents="none" aria-hidden>
         {lines.map(({ from, to, co }) => {
           const s = line(from, to, co);
+          if (!s) return null;
           return <path key={`${from}-${to}-${co}`} data-line={`${from}-${to}`} d={curve(rects[from], rects[to])} fill="none" stroke={s.color} strokeWidth={s.width} opacity={s.opacity} strokeDasharray={co ? '5 4' : undefined} />;
         })}
       </chakra.svg>

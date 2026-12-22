@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Box, Flex, Heading, Progress, Text } from '@chakra-ui/react';
-import { ArrowRight, Eraser } from 'lucide-react';
+import { Box, Flex, Heading, Text } from '@chakra-ui/react';
+import { ArrowRight, ChevronDown, Eraser } from 'lucide-react';
 import { COURSES, SEMS, isExpected, missingOf, namesOf, semCourses } from '../lib/planner.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C } from '../theme.ts';
@@ -29,7 +29,7 @@ export function ApprovedStep({ planner, onNext }: { planner: Planner; onNext: ()
     <Page>
       <Flex justify="space-between" align="flex-end" gap="12px" wrap="wrap">
         <StepHeading title={`${planner.name && `Olá, ${planner.name}! `}Em quais disciplinas você já passou?`}>
-          Ao marcar uma, os pré-requisitos dela também são marcados. {approved.size} de {COURSES.length} aprovadas{expected > 0 && <>, <Text as="span" color={C.blue} fontWeight="700">{expected} ainda em curso</Text></>}.
+          Marque o semestre inteiro ou abra para escolher. Os pré-requisitos são marcados junto. {approved.size} de {COURSES.length} aprovadas{expected > 0 && <>, <Text as="span" color={C.blue} fontWeight="700">{expected} ainda em curso</Text></>}.
         </StepHeading>
         <Flex gap="8px" wrap="wrap">
           <ImportBoletim current={approved.size} onApply={planner.importBoletim} />
@@ -47,41 +47,11 @@ export function ApprovedStep({ planner, onNext }: { planner: Planner; onNext: ()
         </Flex>
       </Flex>
 
-      <Card role="group" aria-label="Aprovar semestre inteiro" display="flex" flexWrap="wrap" gap="8px" alignItems="center" py="12px">
-        <Text fontWeight="500" mr="4px">
-          Aprovar semestre:
-        </Text>
-        {SEMS.map((sem) => {
-          const list = semCourses(sem);
-          const n = list.filter((c) => approved.has(c.code)).length;
-          const all = n === list.length;
-          return (
-            <RawButton
-              key={sem}
-              type="button"
-              aria-pressed={all ? true : n ? 'mixed' : false}
-              aria-label={`${sem}º semestre, ${n} de ${list.length} aprovadas`}
-              onClick={() => planner.toggleSemester(sem)}
-              minW="44px"
-              h="36px"
-              px="8px"
-              textAlign="center"
-              rounded="6px"
-              borderWidth="1.5px"
-              fontWeight="700"
-              borderColor={n ? C.teal : '#CBD5E0'}
-              bg={all ? C.teal : n ? C.tealSoft : 'white'}
-              color={all ? 'white' : n ? C.teal : C.muted}
-            >
-              {sem}º
-            </RawButton>
-          );
-        })}
+      <Card p={{ base: '4px 12px', md: '6px 20px' }}>
+        {SEMS.map((sem) => (
+          <Semester key={sem} planner={planner} sem={sem} />
+        ))}
       </Card>
-
-      {SEMS.map((sem) => (
-        <Semester key={sem} planner={planner} sem={sem} />
-      ))}
       <NextStep onClick={onNext}>
         Ver próximas <ArrowRight aria-hidden />
       </NextStep>
@@ -89,25 +59,39 @@ export function ApprovedStep({ planner, onNext }: { planner: Planner; onNext: ()
   );
 }
 
+/** Aberto só enquanto o semestre está começado e incompleto; a caixinha marca todas, o resto da linha abre e fecha. */
 function Semester({ planner, sem }: { planner: Planner; sem: number }) {
+  // Abrir ou fechar à mão vale até o semestre completar ou deixar de estar completo.
+  const [manual, setManual] = useState<{ open: boolean; all: boolean } | null>(null);
+  const { state } = planner;
   const list = semCourses(sem);
-  const n = list.filter((c) => planner.state.approved.has(c.code)).length;
+  const done = list.filter((c) => state.approved.has(c.code));
+  const n = done.length;
+  const all = n === list.length;
+  const open = manual?.all === all ? manual.open : n > 0 && !all;
+  const gaps = done.filter((c) => missingOf(state, c.code).length).length;
+  const ongoing = done.filter((c) => isExpected(state, c.code)).length;
   return (
-    <Card as="section" aria-label={`${sem}º semestre`} display="flex" flexDirection={{ base: 'column', md: 'row' }} gap={{ base: '10px', md: '24px' }}>
-      <Box w={{ base: '100%', md: '150px' }} flexShrink={0}>
-        <Heading as="h2" fontSize="17px" lineHeight="1.3" fontWeight="700" color={C.dark}>
-          {sem}º semestre
-        </Heading>
-        <Progress.Root value={(n / list.length) * 100} my="6px" aria-label={`Aprovadas no ${sem}º semestre`}>
-          <Progress.Track h="6px" bg={C.subtle} rounded="full" boxShadow="none">
-            <Progress.Range bg={n === list.length ? C.green : C.teal} />
-          </Progress.Track>
-        </Progress.Root>
-        <Text fontSize="13px" color={C.muted}>
-          {n} de {list.length} aprovadas
-        </Text>
-      </Box>
-      <Box flex="1" display="grid" gap="8px" gridTemplateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(auto-fill, minmax(168px, 1fr))' }}>
+    <Box as="section" aria-label={`${sem}º semestre`} borderTopWidth={sem === SEMS[0] ? 0 : '1px'} borderColor={C.border}>
+      <Flex align="center">
+        <RawButton type="button" aria-pressed={all ? true : n ? 'mixed' : false} aria-label={`${sem}º semestre, ${n} de ${list.length} aprovadas`} title={all ? 'Desmarcar o semestre' : 'Marcar o semestre inteiro'} onClick={() => planner.toggleSemester(sem)} display="flex" alignItems="center" justifyContent="center" w="44px" h="48px" ml="-12px" flexShrink={0} rounded="8px">
+          <CheckMark on={all} mixed={n > 0} color={C.teal} />
+        </RawButton>
+        <RawButton type="button" aria-expanded={open} aria-label={`${open ? 'Fechar' : 'Abrir'} disciplinas do ${sem}º`} onClick={() => setManual({ open: !open, all })} display="flex" alignItems="center" gap={{ base: '8px', md: '16px' }} flex="1" minW="0" minH="48px" rounded="8px">
+          <Heading as="h2" fontSize="16px" lineHeight="1.3" fontWeight="700" color={C.dark} whiteSpace="nowrap">
+            {sem}º semestre
+          </Heading>
+          <Text as="span" fontSize="13px" color={C.muted} whiteSpace="nowrap">
+            {n} de {list.length}
+          </Text>
+          <Flex as="span" gap="4px" wrap="wrap" minW="0">
+            {ongoing > 0 && <Text as="span" fontSize="12px" color={C.blue}>{ongoing} em curso</Text>}
+            {gaps > 0 && <Text as="span" fontSize="12px" fontWeight="700" color={C.amber}>⚠ falta pré-requisito</Text>}
+          </Flex>
+          <ChevronDown size={18} color={C.muted} aria-hidden style={{ marginLeft: 'auto', flexShrink: 0, transform: open ? 'rotate(180deg)' : undefined }} />
+        </RawButton>
+      </Flex>
+      {open && <Box display="grid" gap="8px" pt="4px" pb="16px" gridTemplateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
         {list.map((c) => {
           const on = planner.state.approved.has(c.code);
           const entry = planner.state.boletim.get(c.code);
@@ -152,7 +136,7 @@ function Semester({ planner, sem }: { planner: Planner; sem: number }) {
             </RawButton>
           );
         })}
-      </Box>
-    </Card>
+      </Box>}
+    </Box>
   );
 }

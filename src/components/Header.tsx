@@ -21,7 +21,7 @@ export function Header() {
             Controle e <s>Automação</s> de Matrículas
           </Text>
           <Text fontSize="12px" color={C.muted}>
-            {META.semesterLabel} · {META.course} · Projeto independente
+            {META.semesterLabel} · <Text as="span" display={{ base: 'none', md: 'inline' }}>{META.course} · </Text>Projeto independente
           </Text>
         </Box>
         <Link href={REPO} target="_blank" rel="noreferrer" aria-label="Ver código-fonte no GitHub" title="Ver código-fonte no GitHub" w="44px" h="44px" mr="-12px" flexShrink={0} justifyContent="center" color={C.body} rounded="8px" _hover={{ bg: C.subtle }} _focusVisible={FOCUS}>

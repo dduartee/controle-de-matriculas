@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
-import { ArrowLeft, Check, Info, Link2Off, Trash2, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, Info, Link2Off, Trash2, TriangleAlert } from 'lucide-react';
 import { BY_CODE, SHOW_SIGAA, lessonsPerWeek, nameOf, planText, scheduleText, sigaaCode, warningsOf, type Warning } from '../lib/planner.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C, planColor } from '../theme.ts';
 import { ColinhaDialog } from './ColinhaDialog.tsx';
 import { CopyButton } from './copy.tsx';
 import { LinkButton } from './SharedLink.tsx';
+import { Saturdays } from './Saturdays.tsx';
 import { PathCard } from './PathCard.tsx';
 import { Action, Card, Page, RawButton, StepHeading, Tag, courseStatus, plural } from './ui.tsx';
 import { WeekGrid } from './WeekGrid.tsx';
@@ -14,7 +16,7 @@ export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: ()
   const { planned } = planner.state;
   const warnings = warningsOf(planner.state);
   const back = (
-    <Action look="outline" onClick={onBack}>
+    <Action look="outline" display={{ base: planned.size ? 'none' : 'inline-flex', lg: 'inline-flex' }} onClick={onBack}>
       <ArrowLeft aria-hidden /> Escolher disciplinas
     </Action>
   );
@@ -31,10 +33,9 @@ export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: ()
         </Flex>
       </Flex>
       {warnings.length > 0 && (
-        <Flex as="ul" listStyleType="none" direction="column" gap="8px" aria-label="Avisos">
-          {warnings.map((w) => (
-            <WarningRow key={w.waive ?? w.text} warning={w} onRemove={planner.togglePlanned} onWaive={planner.toggleWaiver} />
-          ))}
+        <Flex direction="column" gap="8px" role="group" aria-label="Avisos">
+          <WarningList warnings={warnings.filter((w) => w.kind === 'clash')} planner={planner} />
+          <OtherWarnings warnings={warnings.filter((w) => w.kind !== 'clash')} planner={planner} />
         </Flex>
       )}
       {planned.size === 0 ? (
@@ -43,6 +44,7 @@ export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: ()
         </Card>
       ) : (
         <>
+          <Saturdays />
           <Flex gap="16px" align="flex-start" direction={{ base: 'column', lg: 'row' }}>
             <WeekGrid state={planner.state} />
             <Chosen planner={planner} />
@@ -60,6 +62,41 @@ const LOOK = {
   waiver: { title: 'Vai pedir quebra', bg: '#EBF8FF', color: '#2A4365', accent: '#2B6CB0', Icon: Link2Off },
   info: { title: 'Para conferir', bg: '#EBF8FF', color: '#2A4365', accent: '#3182CE', Icon: Info },
 };
+
+function WarningList({ warnings, planner }: { warnings: Warning[]; planner: Planner }) {
+  if (!warnings.length) return null;
+  return (
+    <Flex as="ul" listStyleType="none" direction="column" gap="8px">
+      {warnings.map((w) => (
+        <WarningRow key={w.waive ?? w.text} warning={w} onRemove={planner.togglePlanned} onWaive={planner.toggleWaiver} />
+      ))}
+    </Flex>
+  );
+}
+
+/** Choque fica sempre à vista; os outros avisos, quando são vários, viram um resumo que abre. */
+function OtherWarnings({ warnings, planner }: { warnings: Warning[]; planner: Planner }) {
+  const [open, setOpen] = useState(false);
+  if (warnings.length < 2) return <WarningList warnings={warnings} planner={planner} />;
+  const count = (kind: Warning['kind']) => warnings.filter((w) => w.kind === kind).length;
+  const { bg, color, accent, Icon } = LOOK[warnings[0].kind];
+  const summary = [
+    count('prereq') && `${count('prereq')} sem pré-requisito`,
+    count('waiver') && `${count('waiver')} com quebra a pedir`,
+    count('info') && `${count('info')} para conferir`,
+  ].filter(Boolean).join(' · ');
+  return (
+    <>
+      <RawButton type="button" aria-expanded={open} onClick={() => setOpen(!open)} display="flex" alignItems="center" gap="10px" w="100%" minH="44px" px="14px" bg={bg} color={color} rounded="8px" borderLeft={`4px solid ${accent}`} fontWeight="700">
+        <Icon size={18} color={accent} aria-hidden />
+        <Text as="span" flex="1">{summary}</Text>
+        <Text as="span" fontWeight="500" fontSize="13px">{open ? 'Fechar' : 'Ver'}</Text>
+        <ChevronDown size={18} aria-hidden style={{ transform: open ? 'rotate(180deg)' : undefined }} />
+      </RawButton>
+      {open && <WarningList warnings={warnings} planner={planner} />}
+    </>
+  );
+}
 
 function WarningRow({ warning, onRemove, onWaive }: { warning: Warning; onRemove: (code: string) => void; onWaive: (code: string) => void }) {
   const { title, bg, color, accent, Icon } = LOOK[warning.kind];
