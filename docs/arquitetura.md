@@ -55,7 +55,7 @@ Cada curso é um build próprio, em `dist/<câmpus>/<curso>/`; cada domínio abr
 ## Curso novo
 
 1. Câmpus novo: crie `src/campi/<câmpus>/campus.ts` com um `Campus`. Se as aulas tiverem outras horas, declare-as ali em vez de usar `AULAS_IFSC`.
-2. Crie `src/campi/<câmpus>/<curso>/` com `dados.json` (formato em `schema.json`) `logo.ts`, `inicio.ts` (a cena do Início, que só entra na página desse curso) e `index.ts`, que exporta um `Curso`.
+2. Crie `src/campi/<câmpus>/<curso>/` com `dados.json` (formato em `schema.json`), `logo.ts`, `inicio.ts` (a cena do Início, que só entra na página desse curso) e `index.ts`, que exporta um `Curso`.
 3. Ponha a imagem da prévia em `public/` e acrescente o curso em `catalogo.ts`.
 4. Rode `npm run rotas`, `npm run validate`, `npm test` e `npm run build`. Os testes do catálogo passam a valer para ele, e a página de escolha, o endereço e a prévia saem sozinhos.
 5. Ligue o domínio do curso, como em [publicação](publicacao.md).

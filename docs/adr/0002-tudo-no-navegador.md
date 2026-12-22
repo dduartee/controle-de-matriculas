@@ -12,6 +12,6 @@ Qualquer conexão nova é uma mudança desta decisão, não um detalhe.
 ## Consequências
 
 - Trocar de aparelho ou de navegador perde tudo, menos as escolhidas, que podem ir pelo link.
-- As chaves `planejador-eca:*` são anteriores ao nome atual do app e não mudam: renomeá-las apagaria o que as pessoas salvaram.
+- As chaves `planejador-eca:*`, de Controle e Automação, são anteriores ao nome atual do app e não mudam: renomeá-las apagaria o que as pessoas salvaram. Os outros cursos usam `controle-matriculas:<câmpus>/<curso>`.
 - Aprovadas e boletim nunca entram em link, colinha, prévia ou medição.
 - Do nome no boletim fica só o primeiro, para a saudação, na memória da página: some ao recarregar e não vai nem para o `localStorage`.
