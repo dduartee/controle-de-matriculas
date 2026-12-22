@@ -123,10 +123,6 @@ assert.deepEqual([P.fromLink(''), P.fromLink('#e='), P.fromLink('#outra')], [[],
 assert.deepEqual([...P.replacePlanned(bol, ['CA1', 'MET']).planned], ['MET']);
 assert.equal(P.replacePlanned(bol, ['MET']).approved, bol.approved);
 
-// código de horário do SIGAA
-assert.deepEqual(['FI3', 'CAN', 'ESP'].map((c) => P.sigaaCode(P.BY_CODE.get(c)!)), ['2T1234', '45T34', '6M1234']);
-assert(P.COURSES.every((c) => (P.sigaaCode(c) !== '') === c.hasSchedule));
-
 // sábados letivos: toda data cai mesmo num sábado
 for (const [sem, dates] of Object.entries(P.SATURDAYS))
   for (const d of dates) {

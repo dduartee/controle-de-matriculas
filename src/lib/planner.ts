@@ -280,30 +280,6 @@ export const entryText = (e: ScheduleEntry): string => `${e.day} ${e.start}–${
 export const scheduleText = (c: Course): string =>
   c.hasSchedule ? c.schedule.map(entryText).join(' · ') : `sem horário em ${META.semesterLabel}`;
 
-/** Mostra os códigos de horário do SIGAA na etapa 3 e na colinha. Desligado até conferir a regra com o SIGAA do IFSC. */
-export const SHOW_SIGAA: boolean = false;
-/** Letra do turno no código de horário do SIGAA. */
-export const SIGAA_TURNO: Record<Turno, string> = { Matutino: 'M', Vespertino: 'T' };
-/** Número do dia no SIGAA: segunda é 2, sexta é 6. */
-export const sigaaDay = (day: Day): number => DAYS.indexOf(day) + 2;
-
-export interface SigaaTime { code: string; days: Day[]; entry: ScheduleEntry }
-/** Horários no padrão do SIGAA, dias + turno + aulas: quarta e quinta, 3ª e 4ª aulas da tarde = 45T34. */
-export function sigaaTimes(c: Course): SigaaTime[] {
-  const groups = new Map<string, { days: Set<Day>; entry: ScheduleEntry }>();
-  for (const e of c.schedule) {
-    const key = SIGAA_TURNO[e.turno] + SLOTS.slice(e.s0, e.s1 + 1).map((_, i) => e.s0 + i + 1).join('');
-    const g = groups.get(key);
-    if (g) g.days.add(e.day);
-    else groups.set(key, { days: new Set([e.day]), entry: e });
-  }
-  return [...groups].map(([key, { days, entry }]) => {
-    const sorted = DAYS.filter((d) => days.has(d));
-    return { code: sorted.map(sigaaDay).join('') + key, days: sorted, entry };
-  });
-}
-export const sigaaCode = (c: Course): string => sigaaTimes(c).map((t) => t.code).join(' ');
-
 /** Lista para colar em outro lugar na hora da matrícula. */
 export const planText = (s: State): string =>
   [...s.planned].map((code) => `${nameOf(code)} — ${scheduleText(BY_CODE.get(code)!)}`).join('\n');

@@ -7,7 +7,7 @@ import bold from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
 import { C, planColor } from './colors.ts';
 import { esc, plural } from './text.ts';
 import type { Turno } from '../data/planner.types.ts';
-import { BY_CODE, DAYS, META, SHOW_SIGAA, SIGAA_TURNO, SLOTS, analyze, lanesOf, lessonsPerWeek, missingOf, nameOf, scheduleText, sigaaDay, sigaaTimes, type Block, type State } from './planner.ts';
+import { BY_CODE, DAYS, META, SLOTS, analyze, lanesOf, lessonsPerWeek, missingOf, nameOf, scheduleText, type Block, type State } from './planner.ts';
 
 type Weight = 400 | 700;
 interface Line { text: string; size: number; weight: Weight; color: string }
@@ -103,9 +103,9 @@ function layout(state: State, view: View, W: number, row: number): Piece {
     ...(missingOf(state, code).length > 0 ? text(state.waivers.has(code) ? 'Pedir quebra de pré-requisito' : 'Falta pré-requisito', 11, 700, C.amber) : []),
   ];
 
-  /** Nome da disciplina e, embaixo, uma linha por dia (ou por código do SIGAA): quando, horário e sala. */
+  /** Nome da disciplina e, embaixo, uma linha por dia: quando, horário e sala. */
   const list = (x: number, y: number, w: number, shown = courses): Piece => {
-    const left = SHOW_SIGAA ? 112 : 58;
+    const left = 58;
     const inner = w - 28;
     const pad = 9 + (row - 40) / 4;
     const text = within(inner);
@@ -117,9 +117,7 @@ function layout(state: State, view: View, W: number, row: number): Piece {
       const head = [...text(c.name, 16, 700, C.dark), ...(c.hasSchedule ? [] : text(scheduleText(c), 13, 400, C.muted)), ...warnings(c.code, text)];
       svg += put(head, x + 14, top);
       top += heightOf(head) + 3;
-      const rows = SHOW_SIGAA
-        ? sigaaTimes(c).map((t) => ({ label: t.code, entry: t.entry, note: c.schedule.filter((e) => e.note && e.turno === t.entry.turno && e.s0 === t.entry.s0 && e.s1 === t.entry.s1).map((e) => ` (${glue(`${e.day} ${e.note!.label}`)})`).join('') }))
-        : [...c.schedule].sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.s0 - b.s0).map((e) => ({ label: e.day as string, entry: e, note: e.note ? ` (${glue(e.note.label)})` : '' }));
+      const rows = [...c.schedule].sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.s0 - b.s0).map((e) => ({ label: e.day as string, entry: e, note: e.note ? ` (${glue(e.note.label)})` : '' }));
       for (const r of rows) {
         const room = wrap(roomOf(r.entry), inner * 0.3, 12, 400, C.muted);
         const hours = wrap(`${r.entry.start}–${r.entry.end}${r.note}`, inner - left - inner * 0.3 - 8, 14, 400, C.body);
@@ -198,16 +196,15 @@ function layout(state: State, view: View, W: number, row: number): Piece {
     } else svg += put([{ text: turnos[0], size: 9, weight: 700, color: C.muted }], x + 8, top + 2);
     SLOTS.slice(off, off + count).forEach((s, i) => {
       const n = (i % 4) + 1;
-      const sigaa = SHOW_SIGAA ? ` · ${SIGAA_TURNO[turnos[Math.floor(i / 4)]]}${n}` : '';
       // Oito colunas são estreitas: início e fim ficam um embaixo do outro.
       const hours = both ? [s.start, s.end] : [`${s.start}–${s.end}`];
-      svg += put([{ text: `${n}ª${both ? '' : ' aula'}${sigaa}`, size: 11, weight: 700, color: C.dark }, ...hours.map((text) => ({ text, size: SMALL, weight: 400 as const, color: C.muted }))], colX(i) + col / 2, top, 'middle');
+      svg += put([{ text: `${n}ª${both ? '' : ' aula'}`, size: 11, weight: 700, color: C.dark }, ...hours.map((text) => ({ text, size: SMALL, weight: 400 as const, color: C.muted }))], colX(i) + col / 2, top, 'middle');
     });
     top += both ? 44 : 32;
     for (const day of DAYS) {
       const today = cells.filter((c) => c.b.entry.day === day);
       const h = Math.max(row, ...today.map((c) => (heightOf(c.lines) + air) * c.of));
-      svg += put([{ text: day, size: 13, weight: 700, color: today.length ? C.dark : C.muted }, ...(SHOW_SIGAA ? [{ text: String(sigaaDay(day)), size: SMALL, weight: 400 as const, color: C.muted }] : [])], x + 6 + dayW / 2, top + h / 2 - (SHOW_SIGAA ? 14 : 8), 'middle');
+      svg += put([{ text: day, size: 13, weight: 700, color: today.length ? C.dark : C.muted }], x + 6 + dayW / 2, top + h / 2 - 8, 'middle');
       for (let i = 0; i < count; i++) svg += box(colX(i) + 1, top + 1, col - 2, h - 2, C.page, 4, `stroke="${C.border}"`);
       for (const c of today) {
         const lane = h / c.of;
@@ -278,10 +275,7 @@ function drawColinha(state: State, view: View): string {
   }
   const H = W / RATIO;
   const k = W / WIDTH; // rodapé sempre do mesmo tamanho na imagem, como o topo
-  const foot: Line[] = [
-    ...(!SHOW_SIGAA || view === 'days' ? [] : [{ text: '2 a 6: segunda a sexta · M: manhã · T: tarde · 1 a 4: aulas', size: SMALL, weight: 400 as const, color: C.muted }]),
-    { text: 'Confira no SIGAA antes de confirmar', size: SMALL, weight: 400, color: C.muted },
-  ];
+  const foot: Line[] = [{ text: 'Confira no SIGAA antes de confirmar', size: SMALL, weight: 400, color: C.muted }];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Inter, sans-serif">${box(0, 0, W, H, C.page)}${page.svg}<g transform="translate(${PAD} ${H - (10 + heightOf(foot)) * k}) scale(${k})">${put(foot, 0, 0)}</g></svg>`;
 }
 
