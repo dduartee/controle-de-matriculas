@@ -196,7 +196,7 @@ Nó do caminho que é um pré-requisito já aprovado.
 _Avoid_: concluída, cursada
 
 **Falta**:
-Nó do caminho que é um pré-requisito nem aprovado nem escolhido; também nomeia o pré-requisito não aprovado de uma disciplina ("falta ESP").
+Nó do caminho que é um pré-requisito nem aprovado nem escolhido; também nomeia o pré-requisito não aprovado de uma disciplina nos avisos ("Para cursar X, falta Y"). Na etiqueta do cartão, use "pré-requisito: Y", porque "falta" sozinha lembra ausência em aula.
 _Avoid_: lacuna, pendência
 
 **Aresta**:

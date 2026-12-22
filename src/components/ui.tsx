@@ -80,7 +80,7 @@ export function courseStatus(state: State, code: string): CourseStatus {
   const clash = plan.clashesOf(state, code).length > 0;
   const parts = [
     chosen ? 'escolhida' : plan.statusOf(state, code) === 'available' && 'liberada',
-    missing.length > 0 && (plan.isWaived(state, code) ? 'vai pedir quebra' : `falta ${curso.namesOf(missing, 1)}`),
+    missing.length > 0 && (plan.isWaived(state, code) ? 'vai pedir quebra' : `${missing.length === 1 ? 'pré-requisito' : 'pré-requisitos'}: ${curso.namesOf(missing, 1)}`),
     clash && 'choque',
   ].filter(Boolean);
   const tone: Tone = clash ? 'red' : chosen ? (missing.length ? 'amber' : 'purple') : missing.length ? 'gray' : 'green';

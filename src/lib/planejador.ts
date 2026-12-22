@@ -264,7 +264,7 @@ export class Planejador {
       const c = this.curso.byCode.get(code)!;
       const { name } = c;
       const miss = this.missingOf(s, code);
-      if (miss.length) out.push({ kind: this.isWaived(s, code) ? 'waiver' : 'prereq', text: `Para cursar ${name}, falta ${this.curso.namesOf(miss)}.`, remove: [code], waive: code });
+      if (miss.length) out.push({ kind: this.isWaived(s, code) ? 'waiver' : 'prereq', text: `Para cursar ${name}, ${miss.length === 1 ? 'falta' : 'faltam'} ${this.curso.namesOf(miss)}.`, remove: [code], waive: code });
       if (!c.hasSchedule) info(`${name} não tem horário em ${this.curso.semesterLabel}. Confirme com a coordenação.`);
       if (c.minSemester) info(`${name} só pode ser cursada a partir do ${c.minSemester}º semestre. Confira se você já chegou lá.`);
       for (const q of c.corequisites)
@@ -272,7 +272,7 @@ export class Planejador {
     }
     for (const code of s.approved) {
       const miss = this.missingOf(s, code);
-      if (miss.length) info(`${this.curso.nameOf(code)} está aprovada, mas falta ${this.curso.namesOf(miss)}. Esqueceu de marcar?`);
+      if (miss.length) info(`${this.curso.nameOf(code)} está aprovada, mas ${miss.length === 1 ? 'falta' : 'faltam'} ${this.curso.namesOf(miss)}. Esqueceu de marcar?`);
     }
     const weight = { clash: 0, prereq: 1, waiver: 2, info: 3 };
     return out.sort((a, b) => weight[a.kind] - weight[b.kind]);

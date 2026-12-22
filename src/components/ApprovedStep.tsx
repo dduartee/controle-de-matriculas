@@ -132,7 +132,7 @@ function Semester({ planner, sem }: { planner: Planner; sem: number }) {
                 )}
                 {missing.length > 0 && (
                   <Text as="span" display="block" fontSize="12px" fontWeight="700" color={C.amber}>
-                    ⚠ falta {curso.namesOf(missing)}
+                    ⚠ {missing.length === 1 ? 'falta' : 'faltam'} {curso.namesOf(missing)}
                   </Text>
                 )}
               </Box>
