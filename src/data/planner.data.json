@@ -1,0 +1,1818 @@
+{
+  "meta": {
+    "course": "Engenharia de Controle e Automação",
+    "institution": "Instituto Federal de Santa Catarina (IFSC) — Câmpus Chapecó",
+    "semesterLabel": "2027/1",
+    "sources": [
+      "Pré e co-requisitos: SIGAA/IFSC, currículos 0280.5T e 0280.6M, consultados em 22/12/2026",
+      "Horários: grade 2027/1 do IFSC Chapecó, criada em 17/12/2026 e conferida em 22/12/2026"
+    ],
+    "generatedAt": "2026-12-22T14:20:09.305Z"
+  },
+  "days": [
+    "Seg",
+    "Ter",
+    "Qua",
+    "Qui",
+    "Sex"
+  ],
+  "slots": [
+    {
+      "id": "M1",
+      "turno": "Matutino",
+      "index": 0,
+      "start": "07:45",
+      "end": "08:40"
+    },
+    {
+      "id": "M2",
+      "turno": "Matutino",
+      "index": 1,
+      "start": "08:40",
+      "end": "09:35"
+    },
+    {
+      "id": "M3",
+      "turno": "Matutino",
+      "index": 2,
+      "start": "09:55",
+      "end": "10:50"
+    },
+    {
+      "id": "M4",
+      "turno": "Matutino",
+      "index": 3,
+      "start": "10:50",
+      "end": "11:45"
+    },
+    {
+      "id": "V1",
+      "turno": "Vespertino",
+      "index": 4,
+      "start": "13:30",
+      "end": "14:25"
+    },
+    {
+      "id": "V2",
+      "turno": "Vespertino",
+      "index": 5,
+      "start": "14:25",
+      "end": "15:20"
+    },
+    {
+      "id": "V3",
+      "turno": "Vespertino",
+      "index": 6,
+      "start": "15:40",
+      "end": "16:35"
+    },
+    {
+      "id": "V4",
+      "turno": "Vespertino",
+      "index": 7,
+      "start": "16:35",
+      "end": "17:30"
+    }
+  ],
+  "courses": [
+    {
+      "code": "IEC",
+      "name": "Introdução à Engenharia",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "F65-SALA,F41(24)-INF",
+          "teacher": "LEONARDO DREWS MONTIBELLER",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CA1",
+      "name": "Cálculo I",
+      "semester": 1,
+      "prerequisites": [
+        "PCA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F65-SALA",
+          "teacher": "MARINA GEREMIA",
+          "turma": "CT",
+          "note": null,
+          "sourcePage": 2
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PCA",
+      "name": "Pré-Cálculo",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "F65-SALA",
+          "teacher": "GRAZIELLI VASSOLER RUTZ",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        },
+        {
+          "day": "Sex",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F65-SALA",
+          "teacher": "GRAZIELLI VASSOLER RUTZ",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "COE",
+      "name": "Comunicação e Expressão",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F65-SALA,F52(40)-INF",
+          "teacher": "ÉRICA MARTINS VALDUGA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "QUI",
+      "name": "Química Geral",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F65-SALA",
+          "teacher": "FABIO MACHADO DA SILVA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "DTU",
+      "name": "Desenho Técnico e Universal",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F63-DES",
+          "teacher": "RAPHAEL BASILIO PIRES NONATO",
+          "turma": "Regular",
+          "note": {
+            "kind": "ate",
+            "label": "até 6/6",
+            "date": "6/6"
+          },
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ELE",
+      "name": "Eletricidade",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "F65-SALA,E12-MAQ",
+          "teacher": "ALEXANDRE DALLA ROSA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CA2",
+      "name": "Cálculo II",
+      "semester": 2,
+      "prerequisites": [
+        "CA1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F63-DES",
+          "teacher": "CARISE SCHMIDT",
+          "turma": "CT",
+          "note": null,
+          "sourcePage": 4
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "FI1",
+      "name": "Física I",
+      "semester": 2,
+      "prerequisites": [
+        "PCA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F65-SALA",
+          "teacher": "CRISTIAN SALLA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "GEA",
+      "name": "Geometria Analítica",
+      "semester": 2,
+      "prerequisites": [
+        "PCA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 2,
+          "start": "13:30",
+          "end": "16:35",
+          "turno": "Vespertino",
+          "room": "F65-SALA",
+          "teacher": "MARINA GEREMIA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CTM",
+      "name": "Ciência e Tecnologia dos Materiais",
+      "semester": 2,
+      "prerequisites": [
+        "QUI"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 1,
+          "start": "13:30",
+          "end": "15:20",
+          "turno": "Vespertino",
+          "room": "F63-DES,E16-MAT",
+          "teacher": "KELI VANESSA SALVADOR DAMIN",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "DAC",
+      "name": "Desenho Auxiliado por Computador",
+      "semester": 2,
+      "prerequisites": [
+        "DTU"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 2,
+          "start": "13:30",
+          "end": "16:35",
+          "turno": "Vespertino",
+          "room": "D12-CNC",
+          "teacher": "RENATO LUIS BERGAMO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PR1",
+      "name": "Programação I",
+      "semester": 2,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F41(24)-INF",
+          "teacher": "FÁBINER DE MELO FUGALI",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CA3",
+      "name": "Cálculo III",
+      "semester": 3,
+      "prerequisites": [
+        "CA2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F61-SALA",
+          "teacher": "MAICON MALACARNE",
+          "turma": "CT",
+          "note": null,
+          "sourcePage": 6
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MES",
+      "name": "Mecânica dos Sólidos",
+      "semester": 3,
+      "prerequisites": [
+        "CA2",
+        "CTM",
+        "FI1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F66-SALA",
+          "teacher": "RAPHAEL BASILIO PIRES NONATO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "FIS2",
+      "name": "Física II",
+      "semester": 3,
+      "prerequisites": [
+        "FI1"
+      ],
+      "corequisites": [
+        "CA1"
+      ],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F66-SALA",
+          "teacher": "CRISTIAN SALLA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CI1",
+      "name": "Circuitos Elétricos I",
+      "semester": 3,
+      "prerequisites": [
+        "CA1",
+        "ELE"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F66-SALA",
+          "teacher": "RAFAEL SILVA PIPPI",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ESP",
+      "name": "Estatística e Probabilidade",
+      "semester": 3,
+      "prerequisites": [
+        "CA1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F66-SALA",
+          "teacher": "CARISE SCHMIDT",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PR2",
+      "name": "Programação II",
+      "semester": 3,
+      "prerequisites": [
+        "PR1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F53(38)-INF",
+          "teacher": "LARA OBERDERFER",
+          "turma": "Regular",
+          "note": {
+            "kind": "ate",
+            "label": "até 6/6",
+            "date": "6/6"
+          },
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "FI3",
+      "name": "Física III",
+      "semester": 4,
+      "prerequisites": [
+        "GEA",
+        "CA3"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F63-DES",
+          "teacher": "ALEXANDRE DALLA ROSA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 7
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "AGL",
+      "name": "Álgebra Linear",
+      "semester": 4,
+      "prerequisites": [
+        "CA1",
+        "GEA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 2,
+          "start": "13:30",
+          "end": "16:35",
+          "turno": "Vespertino",
+          "room": "F66-SALA",
+          "teacher": "MARINA GEREMIA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 7
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CAN",
+      "name": "Cálculo Numérico",
+      "semester": 4,
+      "prerequisites": [
+        "PR1",
+        "CA3"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 2,
+          "s1": 3,
+          "start": "15:40",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F46-INST",
+          "teacher": "CARISE SCHMIDT",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 7
+        },
+        {
+          "day": "Qui",
+          "s0": 2,
+          "s1": 3,
+          "start": "15:40",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F46-INST",
+          "teacher": "CARISE SCHMIDT",
+          "turma": "Regular",
+          "note": {
+            "kind": "ate",
+            "label": "até 22/4",
+            "date": "22/4"
+          },
+          "sourcePage": 7
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "FET",
+      "name": "Fenômenos de Transporte",
+      "semester": 4,
+      "prerequisites": [
+        "CA3",
+        "FIS2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 1,
+          "start": "13:30",
+          "end": "15:20",
+          "turno": "Vespertino",
+          "room": "F66-SALA",
+          "teacher": "RAPHAEL BASILIO PIRES NONATO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 7
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CI2",
+      "name": "Circuitos Elétricos II",
+      "semester": 4,
+      "prerequisites": [
+        "CA2",
+        "CI1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 1,
+          "start": "13:30",
+          "end": "15:20",
+          "turno": "Vespertino",
+          "room": "F66-SALA",
+          "teacher": "RAFAEL SILVA PIPPI",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 7
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MET",
+      "name": "Metrologia",
+      "semester": 4,
+      "prerequisites": [
+        "CA2",
+        "ESP"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 2,
+          "s1": 3,
+          "start": "15:40",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F63-DES",
+          "teacher": "PEDROSO / ALEXANDRE G",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 7
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PFM",
+      "name": "Processos de Fabricação Mecânica",
+      "semester": 4,
+      "prerequisites": [
+        "CTM"
+      ],
+      "corequisites": [
+        "MET"
+      ],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 1,
+          "start": "13:30",
+          "end": "15:20",
+          "turno": "Vespertino",
+          "room": "D11-USI,F21-SOL",
+          "teacher": "VINÍCIUS GONÇALVES DEON",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 7
+        },
+        {
+          "day": "Qui",
+          "s0": 2,
+          "s1": 3,
+          "start": "15:40",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "D11-USI,F21-SOL",
+          "teacher": "VINÍCIUS GONÇALVES DEON",
+          "turma": "Regular",
+          "note": {
+            "kind": "apartir",
+            "label": "a partir de 29/4",
+            "date": "29/4"
+          },
+          "sourcePage": 7
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "TST",
+      "name": "Ergonomia e Segurança do Trabalho",
+      "semester": 4,
+      "prerequisites": [
+        "DTU"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 3,
+          "s1": 3,
+          "start": "16:35",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F66-SALA",
+          "teacher": "MAURO CERETTA MOREIRA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 7
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "AE1",
+      "name": "Atividades de Extensão I",
+      "semester": 5,
+      "prerequisites": [],
+      "corequisites": [
+        "ELA",
+        "SSL",
+        "ELI",
+        "MAE",
+        "PEM"
+      ],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F41(24)-INF",
+          "teacher": "LEANDRO / MATEUS",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 8
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ELA",
+      "name": "Eletrônica Analógica",
+      "semester": 5,
+      "prerequisites": [
+        "CA1",
+        "CI1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F61-SALA",
+          "teacher": "RAFAEL SILVA PIPPI",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 8
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "SSL",
+      "name": "Sinais e Sistemas Lineares",
+      "semester": 5,
+      "prerequisites": [
+        "AGL",
+        "CAN",
+        "CI2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F46-INST",
+          "teacher": "VINÍCIUS PECCIN",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 8
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ELI",
+      "name": "Eletrônica Industrial",
+      "semester": 5,
+      "prerequisites": [
+        "CAN",
+        "CI2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "F61-SALA",
+          "teacher": "JACSON RODRIGO DREHER",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 8
+        },
+        {
+          "day": "Seg",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F61-SALA,F41(24)-INF",
+          "teacher": "JACSON RODRIGO DREHER",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 8
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MAE",
+      "name": "Máquinas Elétricas",
+      "semester": 5,
+      "prerequisites": [
+        "CI2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F63-DES,E12-MAQ",
+          "teacher": "ALEXANDRE DALLA ROSA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 8
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PEM",
+      "name": "Projeto de Elementos de Máquina",
+      "semester": 5,
+      "prerequisites": [
+        "DAC"
+      ],
+      "corequisites": [
+        "MES"
+      ],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "F61-SALA",
+          "teacher": "CLAUDIO ABILIO DA SILVEIRA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 8
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "AE2",
+      "name": "Atividades de Extensão II",
+      "semester": 6,
+      "prerequisites": [
+        "AE1",
+        "ELA",
+        "SSL",
+        "ELI",
+        "MAE",
+        "PEM"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "D12-CNC",
+          "teacher": "RENATO / GUILHERME",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 9
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MIC",
+      "name": "Microcontroladores",
+      "semester": 6,
+      "prerequisites": [
+        "PR2",
+        "ELA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F61-SALA,F41(24)-INF",
+          "teacher": "ADAN / GUILHERME",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 9
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ISM",
+      "name": "Instrumentação e Sistemas de Medição",
+      "semester": 6,
+      "prerequisites": [
+        "MET",
+        "ELA",
+        "SSL"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F46-INST",
+          "teacher": "LEANDRO CHIES",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 9
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "TC1",
+      "name": "Teoria e Prática de Controle I",
+      "semester": 6,
+      "prerequisites": [
+        "SSL"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F46-INST",
+          "teacher": "VINÍCIUS PECCIN",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 9
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ACE",
+      "name": "Acionamentos Elétricos",
+      "semester": 6,
+      "prerequisites": [
+        "MAE"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 1,
+          "start": "13:30",
+          "end": "15:20",
+          "turno": "Vespertino",
+          "room": "E13-ACI,F61-SALA",
+          "teacher": "RODRIGO SZPAK",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 9
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "DEE",
+      "name": "Desenho Elétrico",
+      "semester": 6,
+      "prerequisites": [
+        "DAC"
+      ],
+      "corequisites": [
+        "ACE"
+      ],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 2,
+          "s1": 3,
+          "start": "15:40",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F41(24)-INF",
+          "teacher": "SAVIO MACIEL",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 9
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "AE3",
+      "name": "Atividades de Extensão III",
+      "semester": 7,
+      "prerequisites": [
+        "AE2",
+        "MIC",
+        "ISM",
+        "TC1",
+        "ACE",
+        "DEE"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F43-LPI",
+          "teacher": "LEANDRO / VINÍCIUS P",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 10
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "RED",
+      "name": "Redes Industriais",
+      "semester": 7,
+      "prerequisites": [],
+      "corequisites": [
+        "INI"
+      ],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F45-RED",
+          "teacher": "LEONARDO DREWS MONTIBELLER",
+          "turma": "Regular",
+          "note": {
+            "kind": "apartir",
+            "label": "a partir de 27/4",
+            "date": "27/4"
+          },
+          "sourcePage": 10
+        },
+        {
+          "day": "Qua",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F45-RED",
+          "teacher": "LEONARDO DREWS MONTIBELLER",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 10
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "INI",
+      "name": "Informática Industrial",
+      "semester": 7,
+      "prerequisites": [
+        "ACE",
+        "MIC"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F45-RED",
+          "teacher": "SAVIO MACIEL",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 10
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "TC2",
+      "name": "Teoria e Prática de Controle II",
+      "semester": 7,
+      "prerequisites": [
+        "TC1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F46-INST",
+          "teacher": "LUIZ HENRIQUE TONON SCHMIDT",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 10
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CNC",
+      "name": "Comando Numérico Computadorizado",
+      "semester": 7,
+      "prerequisites": [
+        "DAC",
+        "PFM"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "D12-CNC",
+          "teacher": "RENATO LUIS BERGAMO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 10
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PR3",
+      "name": "Programação III",
+      "semester": 7,
+      "prerequisites": [
+        "PR2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "F55(36)-INF",
+          "teacher": "MARCOS VIRGILIO DA COSTA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 10
+        },
+        {
+          "day": "Ter",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F55(36)-INF",
+          "teacher": "MARCOS VIRGILIO DA COSTA",
+          "turma": "Regular",
+          "note": {
+            "kind": "ate",
+            "label": "até 20/4",
+            "date": "20/4"
+          },
+          "sourcePage": 10
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "AE4",
+      "name": "Atividades de Extensão IV",
+      "semester": 8,
+      "prerequisites": [
+        "AE3",
+        "RED",
+        "INI",
+        "TC2",
+        "CNC",
+        "PR3"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "SHP",
+      "name": "Sistemas Hidráulicos e Pneumáticos",
+      "semester": 8,
+      "prerequisites": [
+        "TC1",
+        "INI"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F41(24)-INF,F42-PNEU",
+          "teacher": "SAVIO MACIEL",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 11
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "SED",
+      "name": "Modelagem e Controle de Sistemas a Eventos Discretos",
+      "semester": 8,
+      "prerequisites": [
+        "INI"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F45-RED",
+          "teacher": "RODRIGO SZPAK",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 11
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ROB",
+      "name": "Robótica",
+      "semester": 8,
+      "prerequisites": [
+        "PEM"
+      ],
+      "corequisites": [
+        "TC2"
+      ],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F47-ROB",
+          "teacher": "VINÍCIUS PECCIN",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 11
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "LDH",
+      "name": "Linguagem de Descrição de Hardware",
+      "semester": 8,
+      "prerequisites": [
+        "MIC"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 3,
+          "start": "13:30",
+          "end": "17:30",
+          "turno": "Vespertino",
+          "room": "F56-SALA,F45-RED",
+          "teacher": "ADAN KVITSCHAL",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 11
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "AE5",
+      "name": "Atividades de Extensão V",
+      "semester": 9,
+      "prerequisites": [
+        "AE4",
+        "SHP",
+        "SED",
+        "ROB",
+        "LDH"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "07:45",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F43-LPI",
+          "teacher": "LUIZ HENRIQUE / GUILHERME",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 12
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MEP",
+      "name": "Metodologia de Pesquisa",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [
+        "AE4"
+      ],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F41(24)-INF",
+          "teacher": "LEANDRO CHIES",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 12
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ECE",
+      "name": "Economia para Engenharia",
+      "semester": 9,
+      "prerequisites": [
+        "ESP"
+      ],
+      "corequisites": [
+        "GEP"
+      ],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F56-SALA",
+          "teacher": "JOÃO LINHARES",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 12
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "GEP",
+      "name": "Gestão da Produção",
+      "semester": 9,
+      "prerequisites": [
+        "AE2",
+        "MIC",
+        "ISM",
+        "TC1",
+        "ACE",
+        "DEE"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 2,
+          "s1": 3,
+          "start": "09:55",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F56-SALA",
+          "teacher": "ODILON FONSECA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 12
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ESC",
+      "name": "Engenharia, Sociedade e Cidadania",
+      "semester": 9,
+      "prerequisites": [
+        "AE2",
+        "MIC",
+        "ISM",
+        "TC1",
+        "ACE",
+        "DEE"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "F56-SALA",
+          "teacher": "FERNANDO ROSSETO GALLEGO CAMPOS",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 12
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "EEP",
+      "name": "Ética e Exercício Profissional",
+      "semester": 9,
+      "prerequisites": [
+        "AE2",
+        "MIC",
+        "ISM",
+        "TC1",
+        "ACE",
+        "DEE"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 3,
+          "s1": 3,
+          "start": "10:50",
+          "end": "11:45",
+          "turno": "Matutino",
+          "room": "F56-SALA",
+          "teacher": "LUIZ HENRIQUE / SUB FIL",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 12
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ADE",
+      "name": "Administração para Engenharia",
+      "semester": 9,
+      "prerequisites": [
+        "AE2",
+        "MIC",
+        "ISM",
+        "TC1",
+        "ACE",
+        "DEE"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "F56-SALA",
+          "teacher": "JOÃO LINHARES",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 12
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "INA",
+      "name": "Inteligência Artificial",
+      "semester": 9,
+      "prerequisites": [
+        "CAN",
+        "MIC",
+        "PR3"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 2,
+          "start": "07:45",
+          "end": "10:50",
+          "turno": "Matutino",
+          "room": "F51(20)-INF",
+          "teacher": "FÁBINER / MARCOS VIRGILIO / LARA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 12
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MAN",
+      "name": "Manutenção",
+      "semester": 9,
+      "prerequisites": [
+        "ACE",
+        "INI"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 1,
+          "start": "07:45",
+          "end": "09:35",
+          "turno": "Matutino",
+          "room": "F56-SALA",
+          "teacher": "LEONARDO DREWS MONTIBELLER",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 12
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "TCC",
+      "name": "Trabalho de Conclusão de Curso",
+      "semester": 10,
+      "prerequisites": [
+        "AE5",
+        "MEP"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "ENS",
+      "name": "Engenharia e Sustentabilidade",
+      "semester": 10,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 1,
+          "start": "13:30",
+          "end": "15:20",
+          "turno": "Vespertino",
+          "room": "E24-SALA",
+          "teacher": "ELIARA MULLER",
+          "turma": "ISOL. VESP",
+          "note": null,
+          "sourcePage": 14
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ECO",
+      "name": "Estágio Curricular Supervisionado Obrigatório",
+      "semester": 10,
+      "prerequisites": [
+        "AE3",
+        "RED",
+        "INI",
+        "TC2",
+        "CNC",
+        "PR3"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+import { Box, Flex, Heading, Text } from '@chakra-ui/react';
+import { ArrowLeft, Info, Link2Off, Trash2, TriangleAlert } from 'lucide-react';
+import { BY_CODE, lessonsPerWeek, nameOf, planText, scheduleText, warningsOf, type State, type Warning } from '../lib/planner.ts';
+import type { Planner } from '../state/usePlanner.ts';
+import { C, planColor } from '../theme.ts';
+import { CopyButton } from './copy.tsx';
+import { PathCard } from './PathCard.tsx';
+import { Action, Card, Page, RawButton, StepHeading, Tag, courseStatus, plural } from './ui.tsx';
+import { WaiverDialog } from './WaiverDialog.tsx';
+import { WeekGrid } from './WeekGrid.tsx';
+
+export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: () => void }) {
+  const { planned } = planner.state;
+  const warnings = warningsOf(planner.state);
+  const back = (
+    <Action look="outline" onClick={onBack}>
+      <ArrowLeft aria-hidden /> Escolher disciplinas
+    </Action>
+  );
+  return (
+    <Page>
+      <Flex justify="space-between" align="flex-end" gap="12px" wrap="wrap">
+        <StepHeading title="Sua grade">
+          {plural(planned.size, 'disciplina', 'disciplinas')} · {plural(lessonsPerWeek(planned), 'aula', 'aulas')}/semana
+        </StepHeading>
+        {back}
+      </Flex>
+      {warnings.length > 0 && (
+        <Flex as="ul" listStyleType="none" direction="column" gap="8px" aria-label="Avisos">
+          {warnings.map((w) => (
+            <WarningRow key={w.text} state={planner.state} warning={w} onRemove={planner.togglePlanned} />
+          ))}
+        </Flex>
+      )}
+      {planned.size === 0 ? (
+        <Card>
+          <Text>Nenhuma disciplina escolhida ainda. Escolha na etapa Próximas para montar a grade e ver o caminho.</Text>
+        </Card>
+      ) : (
+        <>
+          <Flex gap="16px" align="flex-start" direction={{ base: 'column', lg: 'row' }}>
+            <WeekGrid state={planner.state} />
+            <Chosen planner={planner} />
+          </Flex>
+          <PathCard state={planner.state} />
+        </>
+      )}
+    </Page>
+  );
+}
+
+const LOOK = {
+  clash: { title: 'Choque de horário', bg: C.redSoft, color: '#822727', accent: C.red, Icon: TriangleAlert },
+  prereq: { title: 'Pré-requisito faltando', bg: C.amberSoft, color: '#7B341E', accent: C.amber, Icon: Link2Off },
+  info: { title: 'Para conferir', bg: '#EBF8FF', color: '#2A4365', accent: '#3182CE', Icon: Info },
+};
+
+function WarningRow({ state, warning, onRemove }: { state: State; warning: Warning; onRemove: (code: string) => void }) {
+  const { title, bg, color, accent, Icon } = LOOK[warning.kind];
+  return (
+    <Flex as="li" gap="10px" wrap="wrap" align="center" p="10px 14px" bg={bg} color={color} rounded="8px" borderLeft={`4px solid ${accent}`}>
+      <Icon size={18} color={accent} aria-hidden />
+      <Text flex="1 1 200px">
+        <b>{title}.</b> {warning.text}
+      </Text>
+      {warning.waive && <WaiverDialog state={state} code={warning.waive} color={accent} />}
+      {warning.remove.map((code) => (
+        <Action key={code} look="outline" h="30px" px="10px" fontSize="13px" color={accent} onClick={() => onRemove(code)}>
+          Tirar {nameOf(code)}
+        </Action>
+      ))}
+    </Flex>
+  );
+}
+
+function Chosen({ planner }: { planner: Planner }) {
+  const { state } = planner;
+  return (
+    <Card as="section" aria-label="Escolhidas" w={{ base: '100%', lg: '360px' }} flexShrink={0}>
+      <Flex justify="space-between" align="center" mb="12px">
+        <Heading as="h2" fontSize="17px" fontWeight="700" color={C.dark}>
+          Escolhidas
+        </Heading>
+        <CopyButton small text={planText(state)} label="Copiar lista" done="Copiada" />
+      </Flex>
+      <Flex as="ul" listStyleType="none" direction="column" gap="8px">
+        {[...state.planned].map((code) => {
+          const c = BY_CODE.get(code)!;
+          const status = courseStatus(state, code);
+          return (
+            <Flex as="li" key={code} data-chosen={code} gap="10px" align="center" p="9px 10px" borderWidth="1px" borderColor={C.border} rounded="8px" borderLeft={`4px solid ${planColor(state.planned, code)}`}>
+              <Box flex="1" minW="0">
+                <Text color={C.dark}>
+                  <b>{c.name}</b>
+                </Text>
+                <Text fontSize="12px" color={C.muted}>
+                  {scheduleText(c)}
+                </Text>
+                {status.tone !== 'purple' && <Tag tone={status.tone}>{status.label.replace('escolhida · ', '')}</Tag>}
+              </Box>
+              <RawButton type="button" aria-label={`Tirar ${c.name} da grade`} onClick={() => planner.togglePlanned(code)} p="9px" rounded="6px" bg={C.subtle} color={C.muted} _hover={{ color: C.red }}>
+                <Trash2 size={16} aria-hidden />
+              </RawButton>
+            </Flex>
+          );
+        })}
+      </Flex>
+    </Card>
+  );
+}

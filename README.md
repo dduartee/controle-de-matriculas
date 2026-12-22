@@ -1,0 +1,29 @@
+# Controle e ~~Automação~~ de Matrículas
+
+Veja sua semana montada antes de fazer a matrícula em Engenharia de Controle e Automação.
+
+> **Projeto independente, sem vínculo com nenhuma instituição.** É um apoio para visualizar os horários.
+
+- Marque as disciplinas aprovadas ou importe o boletim do SIGAA em PDF.
+- Veja quais estão liberadas, o que cada uma abre no curso e os choques de horário.
+- Monte a grade semanal e acompanhe o caminho até as disciplinas escolhidas.
+
+Tudo roda no navegador: o boletim e as escolhas não são enviados a lugar nenhum. Ao abrir, o app só busca neste repositório se há dados mais novos.
+
+## Dados
+
+Horários e requisitos vêm de documentos públicos do IFSC: a [grade de horários do câmpus](https://www.ifsc.edu.br/web/campus-chapeco/horario-de-aula) e os [currículos no SIGAA](https://sigaa.ifsc.edu.br/sigaa/public/curso/curriculo.jsf?lc=pt_BR&id=2399549). As datas de cada fonte aparecem no rodapé do app. Em caso de diferença, vale o documento oficial.
+
+Achou um erro? Abra uma issue com o nome da disciplina.
+
+## Rodar
+
+```sh
+npm install
+npm run dev      # desenvolvimento
+npm test         # regras e leitura do boletim
+npm run validate # confere os dados de horário
+npm run build    # gera um único arquivo: dist/index.html
+```
+
+As regras ficam em `src/lib/`, a interface em `src/components/` e os dados de 2027/1 em `src/data/planner.data.json`. Os termos usados estão em `GLOSSARY.md`.

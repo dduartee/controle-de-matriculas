@@ -1,0 +1,50 @@
+// Boletim Individual do SIGAA/IFSC → disciplinas da matriz.
+import { COURSES, fold, type BoletimEntry } from './planner.ts';
+
+export interface Boletim {
+  /** Códigos da matriz com ao menos um resultado de aprovação. */
+  approved: string[];
+  /** Matriculadas ainda sem resultado. */
+  enrolled: string[];
+  /** Aprovadas ou matriculadas que não existem na matriz (ex.: optativas). */
+  unknown: string[];
+  /** Período letivo da aprovação ou da matrícula de cada disciplina. */
+  entries: Map<string, BoletimEntry>;
+}
+
+const PASSED = 'APROVAD[OA]|APROVEITAD[OA]|APROVEITAMENTO|DISPENSAD[OA]|CUMPRIU|TRANSFERID[OA]|INCORPORAD[OA]|VALIDAD[OA]';
+const ONGOING = 'MATRICULAD[OA]|CURSANDO';
+const OTHER = 'REPROVAD[OA]|REP|TRANCAD[OA]|CANCELAD[OA]|DESISTENTE|EXCLUID[OA]|INDEFERID[OA]';
+const CODE = /(?<![A-Z0-9])[A-Z]{2}[A-Z0-9]\d{6}(?!\d)/g;
+/** Título de cada bloco do boletim ("2026.2"); a barra antes excluiria datas como 01/12/2026. */
+const TERM = /(?<![\d./])(20\d\d) ?[./] ?([12])(?!\d)/g;
+const ROW = new RegExp(`^(.*?)\\s*(?:(?:-+|\\d{1,2}[.,]\\d+)\\s*)?(?:\\d+\\s*)?(?<![A-Z])(?:(${PASSED})|(${ONGOING})|(?:${OTHER}))(?![A-Z])`);
+
+/** O SIGAA abrevia os códigos de outro jeito (ES1028003 = ESP), então o casamento é pelo nome. */
+const key = (name: string) => fold(name).replace(/[^a-z0-9]/g, '');
+const BY_NAME = new Map(COURSES.map((c) => [key(c.name), c.code]));
+BY_NAME.set(key('Introdução à Engenharia de Controle e Automação'), 'IEC');
+
+/** Lê o texto extraído do PDF; o espaçamento não importa. */
+export function parseBoletim(text: string): Boletim {
+  const flat = text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/\s+/g, ' ');
+  const codes = [...flat.matchAll(CODE)];
+  const terms = [...flat.matchAll(TERM)].map((m) => ({ at: m.index, term: `${m[1]}.${m[2]}` }));
+  const termOf = new Map<string, string>();
+  const approved = new Set<string>();
+  const enrolled = new Set<string>();
+  const unknown = new Set<string>();
+  codes.forEach((m, i) => {
+    const row = ROW.exec(flat.slice(m.index + m[0].length, codes[i + 1]?.index).trim());
+    if (!row || !(row[2] || row[3])) return;
+    const code = BY_NAME.get(key(row[1]));
+    if (!code) return void unknown.add(row[1]);
+    const set = row[2] ? approved : enrolled;
+    set.add(code);
+    // O período da aprovação vale mais que o de uma matrícula posterior.
+    if (row[2] || !approved.has(code)) termOf.set(code, terms.filter((t) => t.at < m.index).at(-1)?.term ?? '');
+  });
+  const inOrder = (set: Set<string>) => COURSES.filter((c) => set.has(c.code)).map((c) => c.code);
+  const entries = new Map(inOrder(new Set(termOf.keys())).map((c) => [c, { term: termOf.get(c)!, ongoing: !approved.has(c) }]));
+  return { approved: inOrder(approved), enrolled: inOrder(enrolled).filter((c) => !approved.has(c)), unknown: [...unknown], entries };
+}

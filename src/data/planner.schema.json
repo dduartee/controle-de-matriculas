@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ifsc.local/eca/planner.schema.json",
+  "title": "PlannerData",
+  "description": "Dados do Controle de Matrículas — Engenharia de Controle e Automação (IFSC). Raiz = PlannerData; demais tipos em $defs (CurriculumData, PlannerState etc.).",
+  "$ref": "#/$defs/PlannerData",
+  "$defs": {
+    "Day": { "type": "string", "enum": ["Seg", "Ter", "Qua", "Qui", "Sex"] },
+    "Turno": { "type": "string", "enum": ["Matutino", "Vespertino"] },
+    "HHMM": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+    "CourseCode": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,4}$" },
+    "Semester": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "TurnoSlotIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "Turma": { "type": "string", "enum": ["Regular", "CT", "ISOL. VESP"] },
+    "NoteKind": { "type": "string", "enum": ["ate", "apartir"] },
+    "Slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "turno", "index", "start", "end"],
+      "properties": {
+        "id": { "type": "string", "enum": ["M1", "M2", "M3", "M4", "V1", "V2", "V3", "V4"] },
+        "turno": { "$ref": "#/$defs/Turno" },
+        "index": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "start": { "$ref": "#/$defs/HHMM" },
+        "end": { "$ref": "#/$defs/HHMM" }
+      }
+    },
+    "ScheduleNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "label", "date"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/NoteKind" },
+        "label": { "type": "string" },
+        "date": { "type": "string" }
+      }
+    },
+    "ScheduleEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "s0", "s1", "start", "end", "turno", "room", "teacher", "turma", "note", "sourcePage"],
+      "properties": {
+        "day": { "$ref": "#/$defs/Day" },
+        "s0": { "$ref": "#/$defs/TurnoSlotIndex" },
+        "s1": { "$ref": "#/$defs/TurnoSlotIndex" },
+        "start": { "$ref": "#/$defs/HHMM" },
+        "end": { "$ref": "#/$defs/HHMM" },
+        "turno": { "$ref": "#/$defs/Turno" },
+        "room": { "type": "string" },
+        "teacher": { "type": "string" },
+        "turma": { "$ref": "#/$defs/Turma" },
+        "note": { "anyOf": [{ "$ref": "#/$defs/ScheduleNote" }, { "type": "null" }] },
+        "sourcePage": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "Course": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name", "semester", "prerequisites", "corequisites", "minSemester", "schedule", "hasSchedule"],
+      "properties": {
+        "code": { "$ref": "#/$defs/CourseCode" },
+        "name": { "type": "string", "minLength": 1 },
+        "semester": { "$ref": "#/$defs/Semester" },
+        "prerequisites": { "type": "array", "items": { "$ref": "#/$defs/CourseCode" }, "uniqueItems": true },
+        "corequisites": { "type": "array", "items": { "$ref": "#/$defs/CourseCode" }, "uniqueItems": true },
+        "minSemester": { "anyOf": [{ "$ref": "#/$defs/Semester" }, { "type": "null" }] },
+        "schedule": { "type": "array", "items": { "$ref": "#/$defs/ScheduleEntry" } },
+        "hasSchedule": { "type": "boolean" }
+      }
+    },
+    "PlannerMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["course", "institution", "semesterLabel", "sources", "generatedAt"],
+      "properties": {
+        "course": { "type": "string" },
+        "institution": { "type": "string" },
+        "semesterLabel": { "type": "string" },
+        "sources": { "type": "array", "items": { "type": "string" } },
+        "generatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "PlannerData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meta", "days", "slots", "courses"],
+      "properties": {
+        "meta": { "$ref": "#/$defs/PlannerMeta" },
+        "days": { "type": "array", "items": { "$ref": "#/$defs/Day" }, "uniqueItems": true },
+        "slots": { "type": "array", "items": { "$ref": "#/$defs/Slot" } },
+        "courses": { "type": "array", "items": { "$ref": "#/$defs/Course" } }
+      }
+    },
+    "CurriculumData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["courses"],
+      "properties": {
+        "courses": { "type": "array", "items": { "$ref": "#/$defs/Course" } }
+      }
+    },
+    "PlannerState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approved", "planned"],
+      "properties": {
+        "approved": { "type": "array", "items": { "$ref": "#/$defs/CourseCode" }, "uniqueItems": true },
+        "planned": { "type": "array", "items": { "$ref": "#/$defs/CourseCode" }, "uniqueItems": true }
+      }
+    }
+  }
+}
