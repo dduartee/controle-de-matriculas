@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
 import { ArrowRight, CircleCheck, CircleDashed, Minus, Plus, Target, TriangleAlert } from 'lucide-react';
-import { BY_CODE, DAYS, META, clashesOf, dependentsOf, descendantsOf, nameOf, namesOf } from '../lib/planner.ts';
+import { curso, plan } from '../atual.ts';
+import { DAYS } from '../campi/types.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C, planColor } from '../theme.ts';
 import { Action, MiniWeek, RawButton, Tag, courseStatus } from './ui.tsx';
@@ -24,12 +25,12 @@ interface Props {
 
 export function CourseDetails({ planner, code, goal, showWeek, closeButton, onSelect, onGoal, onSchedule }: Props) {
   const { state } = planner;
-  const c = BY_CODE.get(code)!;
+  const c = curso.byCode.get(code)!;
   const chosen = state.planned.has(code);
   const status = courseStatus(state, code);
-  const clashes = clashesOf(state, code);
-  const direct = dependentsOf(code);
-  const later = [...descendantsOf(code)].filter((d) => !direct.includes(d));
+  const clashes = plan.clashesOf(state, code);
+  const direct = curso.dependentsOf(code);
+  const later = [...curso.descendantsOf(code)].filter((d) => !direct.includes(d));
   const teachers = [...new Set(c.schedule.map((e) => personName(e.teacher)))];
 
   return (
@@ -54,14 +55,15 @@ export function CourseDetails({ planner, code, goal, showWeek, closeButton, onSe
             <Box>
               {clashes.map((x) => (
                 <Text key={x.a + x.b + x.day + x.start}>
-                  <b>Choca com {nameOf(x.a === code ? x.b : x.a)}</b>, {x.day} {x.start}–{x.end}
+                  <b>Choca com {curso.nameOf(x.a === code ? x.b : x.a)}</b>, {x.day} {x.start}–{x.end}
                 </Text>
               ))}
             </Box>
           </Flex>
         )}
 
-        <Section title={`Horário ${META.semesterLabel}`}>
+        <Section title={`Horário ${curso.semesterLabel}`}>
+          {c.optional && <Text>Optativa.</Text>}
           {!c.hasSchedule && <Text>Sem horário neste período letivo.</Text>}
           {c.schedule.map((e, i) => (
             <Text key={i} color={C.dark}>
@@ -99,7 +101,7 @@ export function CourseDetails({ planner, code, goal, showWeek, closeButton, onSe
           <CourseList planner={planner} codes={direct} empty="Nenhuma disciplina depende desta." onSelect={onSelect} />
           {later.length > 0 && (
             <Text fontSize="13px" color={C.muted}>
-              E, mais adiante, {namesOf(later, 5)}.
+              E, mais adiante, {curso.namesOf(later, 5)}.
             </Text>
           )}
         </Section>
@@ -144,7 +146,7 @@ function CourseList({ planner: { state }, codes, empty, onSelect }: { planner: P
         <Box as="span" color={ok ? C.green : C.muted} flexShrink={0}>
           {ok ? <CircleCheck size={16} aria-label="aprovada" /> : <CircleDashed size={16} aria-label="restante" />}
         </Box>
-        <span>{nameOf(code)}</span>
+        <span>{curso.nameOf(code)}</span>
       </RawButton>
     );
   });

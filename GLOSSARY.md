@@ -1,8 +1,16 @@
 # Controle e ~~Automação~~ de Matrículas
 
-App em que o estudante de Engenharia de Controle e Automação do IFSC declara o que já foi aprovado e planeja a matrícula de 2027/1, conferindo disciplinas liberadas, grade semanal, choques e o caminho até as escolhidas.
+App em que o estudante de um curso do IFSC declara o que já foi aprovado e planeja a matrícula de 2027/1, conferindo disciplinas liberadas, grade semanal, choques e o caminho até as escolhidas.
 
 ## Currículo
+
+**Câmpus**:
+Unidade do IFSC. Define as horas das aulas, o calendário e os sábados letivos de todos os seus cursos.
+_Avoid_: campus (em texto de tela), unidade, polo
+
+**Curso**:
+Graduação oferecida num câmpus, com matriz, turnos e horários próprios. O mesmo nome em dois câmpus são dois cursos.
+_Avoid_: engenharia (sozinho), graduação; "curso" para disciplina
 
 **Disciplina**:
 Unidade da matriz do curso, com código curto (ex.: CAN), nome, que é o que a interface mostra (o código só aparece nos detalhes e serve à busca), semestre, pré-requisitos, co-requisitos e exigência de período.
@@ -90,6 +98,10 @@ _Avoid_: selecionada, ativa
 Restante que o estudante quer cursar um dia; acende os pré-requisitos que ainda faltam até ela, sem escolher nada.
 _Avoid_: alvo, meta
 
+**Optativa**:
+Disciplina que o estudante escolhe entre várias; não conta para completar o semestre.
+_Avoid_: eletiva
+
 **Quebra de pré-requisito**:
 Dispensa de um pré-requisito não aprovado, pedida à coordenação e decidida com o Colegiado; no app o estudante só marca que vai pedir ("Vou pedir quebra"), e nada é enviado. A disciplina continua bloqueada, mas o aviso deixa de ser grave.
 _Avoid_: liberação, dispensa (é o resultado de validação no boletim)
@@ -121,11 +133,11 @@ Tipo de oferta da entrada de horário (Regular, CT, ISOL. VESP).
 _Avoid_: classe, grupo
 
 **Turno**:
-Metade do dia: matutino ou vespertino.
+Parte do dia com aulas: matutino, vespertino ou noturno. Cada curso usa só os seus.
 _Avoid_: período (para metade do dia)
 
 **Aula**:
-Período fixo de 55 minutos; há 8 por dia, quatro de manhã e quatro à tarde, separados por intervalos.
+Período fixo de 55 minutos; são quatro por turno, com um intervalo no meio.
 _Avoid_: slot, tempo, horário
 
 **Bloco**:

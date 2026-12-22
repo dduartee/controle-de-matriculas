@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { TriangleAlert } from 'lucide-react';
-import type { Day } from '../data/planner.types.ts';
-import { DAYS, SLOTS, analyze, lanesOf, nameOf, type Block, type State } from '../lib/planner.ts';
+import { curso, plan } from '../atual.ts';
+import { DAYS, type Day } from '../campi/types.ts';
+import type { Block, State } from '../lib/planejador.ts';
 import { C, planColor } from '../theme.ts';
 import { Card, RawButton } from './ui.tsx';
 
@@ -10,12 +11,12 @@ const SLOT = 54;
 const GAP = 20;
 /** Topo de uma aula: há uma pausa a cada duas (intervalo, almoço, intervalo). */
 const top = (g: number) => SLOT * g + GAP * Math.floor(g / 2);
-const HEIGHT = top(7) + SLOT;
-const BREAKS = ['intervalo', 'almoço', 'intervalo'];
+const HEIGHT = top(curso.slots.length - 1) + SLOT;
+const BREAKS = curso.slots.filter((s) => s.index > 0 && s.index % 2 === 0).map((s) => (curso.opensTurno(s.index) ? 'almoço' : 'intervalo'));
 
 export function WeekGrid({ state }: { state: State }) {
-  const { blocks, clashKeys } = analyze(state.planned);
-  const lanes = lanesOf(blocks);
+  const { blocks, clashKeys } = plan.analyze(state.planned);
+  const lanes = plan.lanesOf(blocks);
   const [picked, setPicked] = useState<Day | null>(null);
   const day = picked ?? DAYS.find((d) => blocks.some((b) => b.entry.day === d)) ?? DAYS[0];
 
@@ -38,7 +39,7 @@ export function WeekGrid({ state }: { state: State }) {
       <Flex gap="6px">
         <Box w="42px" flexShrink={0} pt={{ md: '24px' }}>
           <Box position="relative" h={`${HEIGHT}px`} fontSize="12px">
-            {SLOTS.map((s) => (
+            {curso.slots.map((s) => (
               <Text key={s.id} position="absolute" top={`${top(s.index)}px`}>
                 {s.start}
               </Text>
@@ -56,7 +57,7 @@ export function WeekGrid({ state }: { state: State }) {
               {d}
             </Text>
             <Box position="relative" h={`${HEIGHT}px`} bg={C.page} rounded="8px" overflow="hidden">
-              {SLOTS.map((s) => (
+              {curso.slots.map((s) => (
                 <Box key={s.id} position="absolute" insetX="0" top={`${top(s.index)}px`} h={`${SLOT}px`} borderYWidth="1px" borderColor={C.border} />
               ))}
               {blocks.filter((b) => b.entry.day === d).map((b) => (
@@ -73,7 +74,7 @@ export function WeekGrid({ state }: { state: State }) {
 function BlockBox({ block: { key, code, entry, g0, g1 }, clash, color, lane, of }: { block: Block; clash: boolean; color: string; lane: number; of: number }) {
   const short = g0 === g1;
   const narrow = of > 1;
-  const name = nameOf(code);
+  const name = curso.nameOf(code);
   const time = `${entry.start}–${entry.end}`;
   const accent = clash ? C.red : color;
   return (

@@ -1,79 +1,10 @@
 {
-  "meta": {
-    "course": "Engenharia de Controle e Automação",
-    "institution": "Instituto Federal de Santa Catarina (IFSC) — Câmpus Chapecó",
-    "semesterLabel": "2027/1",
-    "sources": [
-      "Pré e co-requisitos: SIGAA/IFSC, currículos 0280.5T e 0280.6M, consultados em 22/12/2026",
-      "Horários: grade 2027/1 do IFSC Chapecó, criada em 17/12/2026 e conferida em 22/12/2026"
-    ],
-    "generatedAt": "2026-12-22T14:20:09.305Z"
-  },
-  "days": [
-    "Seg",
-    "Ter",
-    "Qua",
-    "Qui",
-    "Sex"
+  "semesterLabel": "2027/1",
+  "sources": [
+    "Pré e co-requisitos: SIGAA/IFSC, currículos 0280.5T e 0280.6M, consultados em 22/12/2026",
+    "Horários: grade 2027/1 do IFSC Chapecó, criada em 17/12/2026 e conferida em 22/12/2026"
   ],
-  "slots": [
-    {
-      "id": "M1",
-      "turno": "Matutino",
-      "index": 0,
-      "start": "07:45",
-      "end": "08:40"
-    },
-    {
-      "id": "M2",
-      "turno": "Matutino",
-      "index": 1,
-      "start": "08:40",
-      "end": "09:35"
-    },
-    {
-      "id": "M3",
-      "turno": "Matutino",
-      "index": 2,
-      "start": "09:55",
-      "end": "10:50"
-    },
-    {
-      "id": "M4",
-      "turno": "Matutino",
-      "index": 3,
-      "start": "10:50",
-      "end": "11:45"
-    },
-    {
-      "id": "V1",
-      "turno": "Vespertino",
-      "index": 4,
-      "start": "13:30",
-      "end": "14:25"
-    },
-    {
-      "id": "V2",
-      "turno": "Vespertino",
-      "index": 5,
-      "start": "14:25",
-      "end": "15:20"
-    },
-    {
-      "id": "V3",
-      "turno": "Vespertino",
-      "index": 6,
-      "start": "15:40",
-      "end": "16:35"
-    },
-    {
-      "id": "V4",
-      "turno": "Vespertino",
-      "index": 7,
-      "start": "16:35",
-      "end": "17:30"
-    }
-  ],
+  "generatedAt": "2026-12-22T14:20:09.305Z",
   "courses": [
     {
       "code": "IEC",

@@ -1,0 +1,1293 @@
+{
+  "semesterLabel": "2027/1",
+  "sources": [
+    "Pré-requisitos: SIGAA/IFSC, currículo 327-1, consultado em 22/12/2026",
+    "Horários: grade 2027/1 do IFSC Xanxerê, criada em 11/12/2026 e transcrita em 22/12/2026"
+  ],
+  "generatedAt": "2026-12-22T20:30:00.000Z",
+  "courses": [
+    {
+      "code": "COE",
+      "name": "Comunicação e Expressão",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 1,
+          "start": "18:30",
+          "end": "20:20",
+          "turno": "Noturno",
+          "room": "B3-INFO1,Sala 6 Bloco V",
+          "teacher": "ANTÔNIO GUBERT",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "DT1",
+      "name": "Desenho Técnico I",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 2,
+          "s1": 3,
+          "start": "20:40",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "B3-INFO1,Sala 6 Bloco V",
+          "teacher": "LUIZ LOPES LEMOS",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ESU",
+      "name": "Engenharia e Sustentabilidade",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 2,
+          "s1": 3,
+          "start": "20:40",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Sala 6 Bloco V",
+          "teacher": "ROGÉRIO MOTA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "GEA",
+      "name": "Geometria Analítica",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 1,
+          "s1": 3,
+          "start": "19:25",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 2",
+          "teacher": "GRAZIELA SOMBRIO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PI1",
+      "name": "Projeto Integrador I",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "B3-INFO1,Sala 6 Bloco V",
+          "teacher": "ROGÉRIO REZENDE / LÍGIA ERAS",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PCA",
+      "name": "Pré-Cálculo",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 2",
+          "teacher": "GRAZIELA SOMBRIO / ROSANGELA RAMON",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "QUI",
+      "name": "Química Geral",
+      "semester": 1,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 1,
+          "start": "18:30",
+          "end": "20:20",
+          "turno": "Noturno",
+          "room": "Sala 6 Bloco V",
+          "teacher": "LEANDRO ESPINDOLA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        },
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 0,
+          "start": "18:30",
+          "end": "19:25",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 2",
+          "teacher": "LEANDRO ESPINDOLA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 1
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "AGL",
+      "name": "Álgebra Linear",
+      "semester": 2,
+      "prerequisites": [
+        "PCA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "CA1",
+      "name": "Cálculo I",
+      "semester": 2,
+      "prerequisites": [
+        "PCA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 2",
+          "teacher": "ROSANGELA RAMON",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 2
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CT1",
+      "name": "Ciência e Tecnologia dos Materiais I",
+      "semester": 2,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "DT2",
+      "name": "Desenho Técnico II",
+      "semester": 2,
+      "prerequisites": [
+        "DT1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "ESP",
+      "name": "Estatística e Probabilidade",
+      "semester": 2,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "FI1",
+      "name": "Física I",
+      "semester": 2,
+      "prerequisites": [
+        "PCA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "CA2",
+      "name": "Cálculo II",
+      "semester": 3,
+      "prerequisites": [
+        "CA1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 3",
+          "teacher": "DANIEL ECCO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CT2",
+      "name": "Ciência e Tecnologia dos Materiais II",
+      "semester": 3,
+      "prerequisites": [
+        "CT1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Sala 5 Bloco V",
+          "teacher": "VANESSA SCHMITT",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "FI2",
+      "name": "Física II",
+      "semester": 3,
+      "prerequisites": [
+        "PCA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Sala 5 Bloco V",
+          "teacher": "FÁBIO ALVES",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MG1",
+      "name": "Mecânica Geral I",
+      "semester": 3,
+      "prerequisites": [
+        "FI1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 3",
+          "teacher": "SAMUEL SCHELESKI",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PRG",
+      "name": "Programação",
+      "semester": 3,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 1,
+          "s1": 3,
+          "start": "19:25",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "B3-INFO1,Sala 5 Bloco V",
+          "teacher": "ROSICLER PUERARI",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "SST",
+      "name": "Saúde e Segurança do Trabalho",
+      "semester": 3,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 0,
+          "start": "18:30",
+          "end": "19:25",
+          "turno": "Noturno",
+          "room": "Sala 5 Bloco V",
+          "teacher": "LUIZ LOPES LEMOS",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 3
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "CA3",
+      "name": "Cálculo III",
+      "semester": 4,
+      "prerequisites": [
+        "CA2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "FI3",
+      "name": "Física III",
+      "semester": 4,
+      "prerequisites": [
+        "PCA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "MG2",
+      "name": "Mecânica Geral II",
+      "semester": 4,
+      "prerequisites": [
+        "MG1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "MEP",
+      "name": "Metodologia da Pesquisa",
+      "semester": 4,
+      "prerequisites": [
+        "COE"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "PMP",
+      "name": "Processamento de Materiais Metálicos e Poliméricos",
+      "semester": 4,
+      "prerequisites": [
+        "CT2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "TMD",
+      "name": "Termodinâmica",
+      "semester": 4,
+      "prerequisites": [
+        "FI2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "CAN",
+      "name": "Cálculo Numérico",
+      "semester": 5,
+      "prerequisites": [
+        "CA1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 2",
+          "teacher": "GRAZIELA SOMBRIO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 4
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ELE",
+      "name": "Eletricidade",
+      "semester": 5,
+      "prerequisites": [
+        "FI3"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 1,
+          "start": "18:30",
+          "end": "20:20",
+          "turno": "Noturno",
+          "room": "Sala 7 Bloco V",
+          "teacher": "GUILHERME BITTENCOURT",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 4
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MEC",
+      "name": "Mecanismos",
+      "semester": 5,
+      "prerequisites": [
+        "MG2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Sala 7 Bloco V",
+          "teacher": "SAMUEL SCHELESKI",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 4
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MF1",
+      "name": "Mecânica dos Fluidos I",
+      "semester": 5,
+      "prerequisites": [
+        "FI2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Sala 7 Bloco V,B3-SHP",
+          "teacher": "ROGÉRIO MOTA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 4
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MS1",
+      "name": "Mecânica dos Sólidos I",
+      "semester": 5,
+      "prerequisites": [
+        "MG1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Sala 2 Bloco V",
+          "teacher": "MARCELO TOSO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 4
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "SOL",
+      "name": "Soldagem",
+      "semester": 5,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 2,
+          "s1": 3,
+          "start": "20:40",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "B2-SOLD,Sala 7 Bloco V",
+          "teacher": "VANESSA SCHMITT",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 4
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "ADM",
+      "name": "Administração para Engenharia",
+      "semester": 6,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "AEX",
+      "name": "Atividades de Extensão",
+      "semester": 6,
+      "prerequisites": [
+        "MEP",
+        "TMD",
+        "PMP",
+        "MG2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "EM1",
+      "name": "Elementos de Máquinas I",
+      "semester": 6,
+      "prerequisites": [
+        "MS1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "MET",
+      "name": "Metrologia",
+      "semester": 6,
+      "prerequisites": [
+        "PCA"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "MF2",
+      "name": "Mecânica dos Fluidos II",
+      "semester": 6,
+      "prerequisites": [
+        "MF1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "MS2",
+      "name": "Mecânica dos Sólidos II",
+      "semester": 6,
+      "prerequisites": [
+        "MS1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "TCL",
+      "name": "Transferência de Calor",
+      "semester": 6,
+      "prerequisites": [
+        "TMD"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "EM2",
+      "name": "Elementos de Máquinas II",
+      "semester": 7,
+      "prerequisites": [
+        "MS1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Sala 7 Bloco V",
+          "teacher": "CARLOS AITA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MFT",
+      "name": "Máquinas de Fluxo e Tubulações Industriais",
+      "semester": 7,
+      "prerequisites": [
+        "MF1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "B3-INFO1,Sala 6 Bloco V",
+          "teacher": "VANESSA SCHMITT / SÉRGIO KUCERA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MPP",
+      "name": "Metodologia de Projeto de Produto",
+      "semester": 7,
+      "prerequisites": [
+        "PI1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 1,
+          "start": "18:30",
+          "end": "20:20",
+          "turno": "Noturno",
+          "room": "B3-SHP,Sala 7 Bloco V",
+          "teacher": "ROGÉRIO REZENDE",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "PI2",
+      "name": "Projeto Integrador II",
+      "semester": 7,
+      "prerequisites": [
+        "PI1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "B3-SHP,Sala 6 Bloco V",
+          "teacher": "ROGÉRIO MOTA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "USI",
+      "name": "Usinagem",
+      "semester": 7,
+      "prerequisites": [
+        "CT2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "B3-USI,Bloco 2 Lab CNC,Sala 1 Bloco V,B3-SHP",
+          "teacher": "LUIZ LOPES LEMOS",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        },
+        {
+          "day": "Qui",
+          "s0": 2,
+          "s1": 3,
+          "start": "20:40",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "B3-SHP,Bloco 2 Lab CNC,B3-USI,Sala 7 Bloco V",
+          "teacher": "LUIZ LOPES LEMOS",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 5
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "AHP",
+      "name": "Acionamentos Hidráulicos e Pneumáticos",
+      "semester": 8,
+      "prerequisites": [
+        "MF1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "ECE",
+      "name": "Economia para Engenharia",
+      "semester": 8,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "EQT",
+      "name": "Equipamentos Térmicos",
+      "semester": 8,
+      "prerequisites": [
+        "TCL"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "PI3",
+      "name": "Projeto Integrador III",
+      "semester": 8,
+      "prerequisites": [
+        "PI2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "RAC",
+      "name": "Refrigeração e Condicionamento de Ar",
+      "semester": 8,
+      "prerequisites": [
+        "TCL"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "VIB",
+      "name": "Vibrações Mecânicas",
+      "semester": 8,
+      "prerequisites": [
+        "MG1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "ESC",
+      "name": "Engenharia, Sociedade e Cidadania",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 0,
+          "s1": 1,
+          "start": "18:30",
+          "end": "20:20",
+          "turno": "Noturno",
+          "room": "Sala 2 Bloco V",
+          "teacher": "ROBSON CARVALHO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "GMN",
+      "name": "Gestão da Manutenção",
+      "semester": 9,
+      "prerequisites": [
+        "EM2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 0,
+          "s1": 1,
+          "start": "18:30",
+          "end": "20:20",
+          "turno": "Noturno",
+          "room": "Sala 5 Bloco V",
+          "teacher": "LUIZ LOPES LEMOS",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        },
+        {
+          "day": "Qui",
+          "s0": 0,
+          "s1": 0,
+          "start": "18:30",
+          "end": "19:25",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 3",
+          "teacher": "LUIZ LOPES LEMOS",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "GPQ",
+      "name": "Gestão da Produção e da Qualidade",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qua",
+          "s0": 0,
+          "s1": 3,
+          "start": "18:30",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 3",
+          "teacher": "ANTÔNIO ALMEIDA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MEF",
+      "name": "Mecânica da Fratura",
+      "semester": 9,
+      "prerequisites": [
+        "CT2",
+        "EM1",
+        "MS2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 0,
+          "s1": 1,
+          "start": "18:30",
+          "end": "20:20",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 3",
+          "teacher": "SAMUEL SCHELESKI",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "MQT",
+      "name": "Máquinas Térmicas",
+      "semester": 9,
+      "prerequisites": [
+        "TCL"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Ter",
+          "s0": 2,
+          "s1": 3,
+          "start": "20:40",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Sala 2 Bloco V,B3 Máquinas Térmicas",
+          "teacher": "ROGÉRIO MOTA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        },
+        {
+          "day": "Qui",
+          "s0": 1,
+          "s1": 1,
+          "start": "19:25",
+          "end": "20:20",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 3,B3 Máquinas Térmicas",
+          "teacher": "ROGÉRIO MOTA",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "TC1",
+      "name": "Trabalho de Conclusão de Curso I",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Seg",
+          "s0": 2,
+          "s1": 3,
+          "start": "20:40",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "B3-INFO2,Sala 5 Bloco V",
+          "teacher": "ANA PAULA PINHEIRO",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "VAP",
+      "name": "Vasos de Pressão",
+      "semester": 9,
+      "prerequisites": [
+        "SOL",
+        "MS2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Sex",
+          "s0": 2,
+          "s1": 3,
+          "start": "20:40",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 3",
+          "teacher": "SAMUEL SCHELESKI",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        }
+      ],
+      "hasSchedule": true
+    },
+    {
+      "code": "DFC",
+      "name": "Introdução à Dinâmica dos Fluidos Computacional",
+      "semester": 9,
+      "prerequisites": [
+        "MF1",
+        "MF2"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false,
+      "optional": true
+    },
+    {
+      "code": "FAE",
+      "name": "Fontes Alternativas de Energia",
+      "semester": 9,
+      "prerequisites": [
+        "ELE"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false,
+      "optional": true
+    },
+    {
+      "code": "AEE",
+      "name": "Fundamentos de Análise Experimental de Estruturas",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false,
+      "optional": true
+    },
+    {
+      "code": "IND",
+      "name": "Indústria 4.0",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false,
+      "optional": true
+    },
+    {
+      "code": "ING",
+      "name": "Inglês para Engenharia",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [
+        {
+          "day": "Qui",
+          "s0": 2,
+          "s1": 3,
+          "start": "20:40",
+          "end": "22:30",
+          "turno": "Noturno",
+          "room": "Bloco 1 Sala 3",
+          "teacher": "LISANDRA RODRIGUES",
+          "turma": "Regular",
+          "note": null,
+          "sourcePage": 6
+        }
+      ],
+      "hasSchedule": true,
+      "optional": true
+    },
+    {
+      "code": "LIB",
+      "name": "Libras",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false,
+      "optional": true
+    },
+    {
+      "code": "PAF",
+      "name": "Processos Avançados de Fabricação",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false,
+      "optional": true
+    },
+    {
+      "code": "TEM",
+      "name": "Tópicos Especiais em Ciência e Tecnologia dos Materiais",
+      "semester": 9,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false,
+      "optional": true
+    },
+    {
+      "code": "ACO",
+      "name": "Atividades Complementares",
+      "semester": 10,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "EST",
+      "name": "Estágio Curricular Obrigatório",
+      "semester": 10,
+      "prerequisites": [],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    },
+    {
+      "code": "TC2",
+      "name": "Trabalho de Conclusão de Curso II",
+      "semester": 10,
+      "prerequisites": [
+        "TC1"
+      ],
+      "corequisites": [],
+      "minSemester": null,
+      "schedule": [],
+      "hasSchedule": false
+    }
+  ]
+}

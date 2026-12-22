@@ -1,11 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Box, Drawer, Flex, Input, NativeSelect, Portal, Text, useMediaQuery } from '@chakra-ui/react';
 import { ArrowRight, SlidersHorizontal, Target, X } from 'lucide-react';
-import {
-  BY_CODE, COURSES, DAYS, META, SEMS,
-  ancestorsOf, byUpcoming, descendantsOf, entryText, goalOf, lessonsPerWeek, matches, missingOf, nameOf, namesOf, statusOf, warningsOf,
-  type Filter,
-} from '../lib/planner.ts';
+import { curso, plan } from '../atual.ts';
+import { DAYS } from '../campi/types.ts';
+import { entryText, type Filter } from '../lib/planejador.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C, FOCUS, HEADER_H, SHADOW, STEPS_H, planColor } from '../theme.ts';
 import { Board, type LineStyle } from './Board.tsx';
@@ -28,18 +26,18 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
   const [selectedRaw, setSelected] = useState<string | null>(null);
   const [hot, setHot] = useState<string | null>(null);
 
-  const isRemaining = (code: string | null) => !!code && BY_CODE.has(code) && !state.approved.has(code);
+  const isRemaining = (code: string | null) => !!code && curso.byCode.has(code) && !state.approved.has(code);
   const selected = isRemaining(selectedRaw) ? selectedRaw : null;
   const goal = isRemaining(view.goal) ? view.goal : '';
-  const remaining = COURSES.filter((c) => !state.approved.has(c.code));
-  const found = remaining.filter((c) => matches(state, c, view));
+  const remaining = curso.courses.filter((c) => !state.approved.has(c.code));
+  const found = remaining.filter((c) => plan.matches(state, c, view));
   const filtering = !!view.text || !!view.turno;
 
   // Quem acende a cadeia: o mouse ou o teclado, depois a gaveta aberta, depois o objetivo.
   const lit = lined ? (hot ?? selected) : null;
   const root = lit ?? (goal || null);
-  const before = root ? ancestorsOf(root) : null;
-  const after = lit ? descendantsOf(lit) : null;
+  const before = root ? curso.ancestorsOf(root) : null;
+  const after = lit ? curso.descendantsOf(lit) : null;
   const inChain = (code: string) => !root || code === root || before!.has(code) || !!after?.has(code);
 
   const line = (from: string, to: string, co: boolean): LineStyle | null => {
@@ -60,9 +58,9 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
   }, [selected, wide]);
 
   const card = (code: string) => {
-    const c = BY_CODE.get(code)!;
+    const c = curso.byCode.get(code)!;
     const chosen = state.planned.has(code);
-    const blocked = missingOf(state, code).length > 0;
+    const blocked = plan.missingOf(state, code).length > 0;
     const status = courseStatus(state, code);
     const accent = blocked ? C.amber : C.purple;
     const edge = code === root ? C.dark : root && before!.has(code) ? C.blue : after?.has(code) ? C.teal : chosen ? accent : C.border;
@@ -104,6 +102,7 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
               {c.name}
             </Text>
             <Text as="span" fontSize="11.5px" color={C.muted}>
+              {c.optional && 'Optativa · '}
               {c.hasSchedule ? c.schedule.map((e, i) => <Text as="span" display="block" key={i}>{entryText(e)}</Text>) : 'sem horário'}
             </Text>
             <Box as="span" mt="auto" pt="2px">
@@ -136,9 +135,9 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
     document.querySelector(`[data-card="${first}"]`)?.scrollIntoView({ block: 'center' });
   };
 
-  const rows = SEMS.map((sem) => ({
+  const rows = curso.sems.map((sem) => ({
     sem,
-    codes: found.filter((c) => c.semester === sem).map((c) => c.code).sort(byUpcoming),
+    codes: found.filter((c) => c.semester === sem).map((c) => c.code).sort(curso.byUpcoming),
   })).filter((r) => r.codes.length).map((r) => (view.show === 'all' && !filtering ? r : { ...r, note: plural(r.codes.length, 'disciplina', 'disciplinas') }));
 
   const details = selected && (
@@ -163,7 +162,7 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
   return (
     <Flex align="stretch" flex="1">
       <Page flex="1" minW="0" mx={side ? '0' : 'auto'} maxW={side ? 'none' : '1264px'}>
-        <StepHeading title={planner.name ? `${planner.name}, o que você vai pegar em ${META.semesterLabel}?` : `O que você quer cursar em ${META.semesterLabel}?`}>
+        <StepHeading title={planner.name ? `${planner.name}, o que você vai pegar em ${curso.semesterLabel}?` : `O que você quer cursar em ${curso.semesterLabel}?`}>
           Marque as que quer cursar. Clique no nome para ver os detalhes.
         </StepHeading>
 
@@ -228,7 +227,7 @@ function Key({ color, dashed, children }: { color: string; dashed?: boolean; chi
 }
 
 function WeekBar({ planner: { state }, preview }: { planner: Planner; preview: string | null }) {
-  const warnings = warningsOf(state);
+  const warnings = plan.warningsOf(state);
   const clashes = warnings.filter((w) => w.kind === 'clash').length;
   const blocked = warnings.filter((w) => w.kind === 'prereq').length;
   return (
@@ -236,7 +235,7 @@ function WeekBar({ planner: { state }, preview }: { planner: Planner; preview: s
       <MiniWeek state={state} preview={preview} days={DAYS} colorOf={(c) => planColor(state.planned, c)} />
       <Box flex="1" minW="0">
         <Text fontSize={{ base: '14px', md: '17px' }} fontWeight="700" color={C.dark}>
-          {plural(state.planned.size, 'escolhida', 'escolhidas')} · {plural(lessonsPerWeek(state.planned), 'aula', 'aulas')}/semana
+          {plural(state.planned.size, 'escolhida', 'escolhidas')} · {plural(plan.lessonsPerWeek(state.planned), 'aula', 'aulas')}/semana
         </Text>
         <Flex gap="6px" wrap="wrap" mt="3px">
           {clashes > 0 && <Tag tone="red">{plural(clashes, 'choque', 'choques')}</Tag>}
@@ -252,9 +251,9 @@ const field = { h: '36px', bg: 'white', borderColor: '#CBD5E0', rounded: '6px', 
 function Toolbar({ planner: { state }, view, goal, onView, onEnter }: { planner: Planner; view: UpcomingView; goal: string; onView: (v: UpcomingView) => void; onEnter: () => void }) {
   const active = Number(!!view.turno) + Number(!!goal);
   const [open, setOpen] = useState(active > 0);
-  const remaining = COURSES.filter((c) => !state.approved.has(c.code));
+  const remaining = curso.courses.filter((c) => !state.approved.has(c.code));
   const shows: [Filter['show'], string, number][] = [
-    ['available', 'Liberadas', remaining.filter((c) => statusOf(state, c.code) === 'available').length],
+    ['available', 'Liberadas', remaining.filter((c) => plan.statusOf(state, c.code) === 'available').length],
     ['all', 'Todas', remaining.length],
     ['planned', 'Escolhidas', state.planned.size],
   ];
@@ -272,14 +271,14 @@ function Toolbar({ planner: { state }, view, goal, onView, onEnter }: { planner:
         <SlidersHorizontal aria-hidden /> Filtros{active > 0 && ` · ${active}`}
       </Action>
       {open && <Flex gap={{ base: '6px', md: '10px' }} w="100%">
-      <NativeSelect.Root w="auto" minW="0" flex={{ base: '1 1 0', md: '0 0 172px' }}>
+      {curso.turnos.length > 1 && <NativeSelect.Root w="auto" minW="0" flex={{ base: '1 1 0', md: '0 0 172px' }}>
         <NativeSelect.Field {...field} pe={{ base: '22px', md: '32px' }} textOverflow="ellipsis" aria-label="Turno" value={view.turno} onChange={(e) => onView({ ...view, turno: e.target.value as Filter['turno'] })}>
           <option value="">Turno: todos</option>
           <option value="Matutino">Manhã</option>
           <option value="Vespertino">Tarde</option>
         </NativeSelect.Field>
         <NativeSelect.Indicator insetEnd={{ base: '3px', md: '8px' }} />
-      </NativeSelect.Root>
+      </NativeSelect.Root>}
       <NativeSelect.Root w="auto" minW="0" flex={{ base: '1.25 1 0', md: '1 1 200px' }} maxW={{ md: '300px' }}>
         <NativeSelect.Field {...field} pe={{ base: '22px', md: '32px' }} textOverflow="ellipsis" aria-label="Objetivo: disciplina que quero cursar" value={goal} onChange={(e) => onView({ ...view, goal: e.target.value, show: e.target.value ? 'all' : view.show })}>
           <option value="">Quero cursar…</option>
@@ -297,15 +296,15 @@ function Toolbar({ planner: { state }, view, goal, onView, onEnter }: { planner:
 }
 
 function GoalNote({ planner: { state }, goal, onClear }: { planner: Planner; goal: string; onClear: () => void }) {
-  const { missing, available } = goalOf(state, goal);
+  const { missing, available } = plan.goalOf(state, goal);
   return (
     <Flex role="status" align="center" gap="10px" px="14px" py="8px" bg="#EBF8FF" color="#2A4365" rounded="8px">
       <Target size={18} aria-hidden style={{ flexShrink: 0 }} />
       <Text flex="1">
         {missing.length === 0 ? (
-          <><b>{nameOf(goal)}</b> já está liberada.</>
+          <><b>{curso.nameOf(goal)}</b> já está liberada.</>
         ) : (
-          <>Para cursar <b>{nameOf(goal)}</b>, {missing.length === 1 ? 'falta' : 'faltam'} <b>{plural(missing.length, 'disciplina', 'disciplinas')}</b>: {namesOf(missing, 5)}. {available.length === 1 ? 'Já está liberada' : 'Já estão liberadas'}: {namesOf(available)}.</>
+          <>Para cursar <b>{curso.nameOf(goal)}</b>, {missing.length === 1 ? 'falta' : 'faltam'} <b>{plural(missing.length, 'disciplina', 'disciplinas')}</b>: {curso.namesOf(missing, 5)}. {available.length === 1 ? 'Já está liberada' : 'Já estão liberadas'}: {curso.namesOf(available)}.</>
         )}
       </Text>
       <RawButton type="button" aria-label="Remover objetivo" p="4px" rounded="6px" onClick={onClear}>

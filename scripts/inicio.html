@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cmask id='furos' maskUnits='userSpaceOnUse' x='0' y='0' width='48' height='48'%3E%3Cg fill='%23fff'%3E%3Crect x='0' y='0' width='48' height='48'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='18' cy='28.5' r='3.2'/%3E%3Ccircle cx='12.5' cy='10' r='2.5'/%3E%3Ccircle cx='37' cy='15' r='1.8'/%3E%3C/g%3E%3C/mask%3E%3Cg fill='%232C7A7B' mask='url(%23furos)'%3E%3Cpath d='M23.54 26.79A5.8 5.8 0 1 1 12.42 30.1L7.12 11.54A5.6 5.6 0 0 1 17.85 8.35Z'/%3E%3Cpath d='M11.69 15.54A5.6 5.6 0 1 1 13.93 4.58L38.07 10.94A4.2 4.2 0 0 1 36.39 19.16Z'/%3E%3Ccircle cx='18' cy='28.5' r='7.8'/%3E%3Cpath d='M10.200 28.500h15.600L27 37H9z'/%3E%3Crect x='4' y='39.2' width='28' height='6' rx='1.5'/%3E%3Cpath d='M34.800 15h4.400v6.500h4.300a2 2 0 0 1 2 2V32l-4 2.500v-8.500h-9v8.500l-4-2.500v-8.500a2 2 0 0 1 2-2h4.300z'/%3E%3C/g%3E%3C/svg%3E" />
+    <meta name="description" content="Monte seus horários no IFSC e veja os choques e pré-requisitos antes da matrícula. Projeto independente." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="Controle de Matrículas" />
+    <meta property="og:description" content="Veja choques e pré-requisitos antes da matrícula. Projeto independente." />
+    <title>Controle de Matrículas: escolha seu curso</title>
+    <!-- Links antigos de escolhidas, de quando só havia Controle e Automação. -->
+    <script>if (/[#&]e=/.test(location.hash)) location.replace('/{{primeiro}}' + location.hash);</script>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff; color: #1a202c; font: 16px/1.5 Inter, system-ui, sans-serif; }
+      main { width: min(480px, 100% - 32px); padding: 24px 0; }
+      main > svg { color: #2c7a7b; }
+      h2 { margin: 24px 0 8px; font-size: 14px; }
+      h1 { margin: 12px 0 4px; font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; }
+      p { margin: 0; color: #4a5568; }
+      ul { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid #e2e8f0; }
+      a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 72px; border-top: 1px solid #e2e8f0; color: #2c7a7b; text-decoration: none; }
+      a:hover b { color: #2c7a7b; }
+      a:focus-visible { outline: 2px solid #2c7a7b; outline-offset: 2px; border-radius: 8px; }
+      b, small { display: block; }
+      b { color: #1a202c; }
+      small { font-size: 14px; color: #4a5568; }
+      .note { margin-top: 24px; font-size: 12.5px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><mask id="furos" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"/><g fill="#000"><circle cx="18" cy="28.5" r="3.2"/><circle cx="12.5" cy="10" r="2.5"/><circle cx="37" cy="15" r="1.8"/></g></mask><g fill="currentColor" mask="url(#furos)"><path d="M23.54 26.79A5.8 5.8 0 1 1 12.42 30.1L7.12 11.54A5.6 5.6 0 0 1 17.85 8.35Z"/><path d="M11.69 15.54A5.6 5.6 0 1 1 13.93 4.58L38.07 10.94A4.2 4.2 0 0 1 36.39 19.16Z"/><circle cx="18" cy="28.5" r="7.8"/><path d="M10.200 28.500h15.600L27 37H9z"/><rect x="4" y="39.2" width="28" height="6" rx="1.5"/><path d="M34.800 15h4.400v6.500h4.300a2 2 0 0 1 2 2V32l-4 2.500v-8.500h-9v8.500l-4-2.500v-8.500a2 2 0 0 1 2-2h4.300z"/></g></svg>
+      <h1>Qual é o seu curso?</h1>
+      <p>Monte seus horários e veja choques e pré-requisitos antes da matrícula.</p>
+{{cursos}}
+      <p class="note">Projeto independente, sem vínculo com o IFSC. A matrícula é feita no SIGAA.</p>
+    </main>
+  </body>
+</html>

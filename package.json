@@ -7,9 +7,11 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "node src/lib/planner.test.ts && node src/lib/boletim.test.ts && node src/lib/arm.test.ts",
-    "validate": "node scripts/validate-data.mjs",
-    "build": "tsc --noEmit && vite build",
+    "test": "node --test --test-reporter=dot \"src/**/*.test.ts\"",
+    "validate": "node scripts/validate-data.ts",
+    "rotas": "node scripts/rotas.ts",
+    "conferir": "node scripts/conferir-site.ts",
+    "build": "tsc --noEmit && node scripts/build.ts",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
 import { ArrowLeft, Check, ChevronDown, Info, Link2Off, Trash2, TriangleAlert } from 'lucide-react';
-import { BY_CODE, lessonsPerWeek, nameOf, planText, scheduleText, warningsOf, type Warning } from '../lib/planner.ts';
+import { curso, plan } from '../atual.ts';
+import type { Warning } from '../lib/planejador.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C, planColor } from '../theme.ts';
 import { ColinhaDialog } from './ColinhaDialog.tsx';
@@ -14,7 +15,7 @@ import { WeekGrid } from './WeekGrid.tsx';
 
 export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: () => void }) {
   const { planned } = planner.state;
-  const warnings = warningsOf(planner.state);
+  const warnings = plan.warningsOf(planner.state);
   const back = (
     <Action look="outline" display={{ base: planned.size ? 'none' : 'inline-flex', lg: 'inline-flex' }} onClick={onBack}>
       <ArrowLeft aria-hidden /> Escolher disciplinas
@@ -24,7 +25,7 @@ export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: ()
     <Page>
       <Flex justify="space-between" align="flex-end" gap="12px" wrap="wrap">
         <StepHeading title={planner.name && planned.size ? `${planner.name}, seus horários ficaram assim!` : 'Seus horários'}>
-          {plural(planned.size, 'disciplina', 'disciplinas')} · {plural(lessonsPerWeek(planned), 'aula', 'aulas')}/semana
+          {plural(planned.size, 'disciplina', 'disciplinas')} · {plural(plan.lessonsPerWeek(planned), 'aula', 'aulas')}/semana
         </StepHeading>
         <Flex gap="8px" wrap="wrap">
           {back}
@@ -107,13 +108,13 @@ function WarningRow({ warning, onRemove, onWaive }: { warning: Warning; onRemove
         <b>{title}.</b> {warning.text}
       </Text>
       {warning.waive && (
-        <Action look="outline" h="30px" px="10px" fontSize="13px" color={accent} aria-pressed={warning.kind === 'waiver'} aria-label={`Vou pedir quebra de pré-requisito para ${nameOf(warning.waive)}`} onClick={() => onWaive(warning.waive!)}>
+        <Action look="outline" h="30px" px="10px" fontSize="13px" color={accent} aria-pressed={warning.kind === 'waiver'} aria-label={`Vou pedir quebra de pré-requisito para ${curso.nameOf(warning.waive)}`} onClick={() => onWaive(warning.waive!)}>
           {warning.kind === 'waiver' && <Check aria-hidden />} Vou pedir quebra
         </Action>
       )}
       {warning.remove.map((code) => (
         <Action key={code} look="outline" h="30px" px="10px" fontSize="13px" color={accent} onClick={() => onRemove(code)}>
-          Tirar {nameOf(code)}
+          Tirar {curso.nameOf(code)}
         </Action>
       ))}
     </Flex>
@@ -128,11 +129,11 @@ function Chosen({ planner }: { planner: Planner }) {
         <Heading as="h2" fontSize="17px" fontWeight="700" color={C.dark}>
           Escolhidas
         </Heading>
-        <CopyButton small text={planText(state)} label="Copiar lista" done="Copiada" />
+        <CopyButton small text={plan.planText(state)} label="Copiar lista" done="Copiada" />
       </Flex>
       <Flex as="ul" listStyleType="none" direction="column" gap="8px">
         {[...state.planned].map((code) => {
-          const c = BY_CODE.get(code)!;
+          const c = curso.byCode.get(code)!;
           const status = courseStatus(state, code);
           return (
             <Flex as="li" key={code} data-chosen={code} gap="10px" align="center" p="9px 10px" borderWidth="1px" borderColor={C.border} rounded="8px" borderLeft={`4px solid ${planColor(state.planned, code)}`}>
@@ -141,7 +142,7 @@ function Chosen({ planner }: { planner: Planner }) {
                   <b>{c.name}</b>
                 </Text>
                 <Text fontSize="12px" color={C.muted}>
-                  {scheduleText(c)}
+                  {plan.scheduleText(c)}
                 </Text>
                 {status.tone !== 'purple' && <Tag tone={status.tone}>{status.label.replace('escolhida · ', '')}</Tag>}
               </Box>

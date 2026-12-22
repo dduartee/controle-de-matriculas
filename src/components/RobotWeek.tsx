@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box } from '@chakra-ui/react';
 import { AXES, armLayout, center, jog, mix, points, sCurve, segment, slowest, solve, timing, type ArmLayout, type Joint, type Joints, type Pose, type Pt, type Rect, type Segment, type SketchBlock } from '../lib/arm.ts';
-import { DAYS } from '../lib/planner.ts';
+import { DAYS } from '../campi/types.ts';
 import { C } from '../theme.ts';
 
 /** Desenho, sem dados reais. As duas do choque ficam por último. */

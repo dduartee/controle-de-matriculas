@@ -1,7 +1,8 @@
 import { Fragment } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { Check, House } from 'lucide-react';
-import { warningsOf, type State } from '../lib/planner.ts';
+import { plan } from '../atual.ts';
+import type { State } from '../lib/planejador.ts';
 import { C, STEPS_H } from '../theme.ts';
 import { RawButton, plural } from './ui.tsx';
 
@@ -14,7 +15,7 @@ interface StepInfo { n: Step; title: string; info: string; done: boolean; alert?
 
 /** Feita = tem o que a etapa pede, não só visitada; quem começa o curso não tem aprovadas e passa ao escolher. O fim fecha ao abrir a grade sem avisos graves. */
 function stepsOf(state: State, step: Step): StepInfo[] {
-  const warnings = warningsOf(state);
+  const warnings = plan.warningsOf(state);
   const clashes = warnings.filter((w) => w.kind === 'clash').length;
   const blocked = warnings.filter((w) => w.kind === 'prereq').length;
   const problems = [clashes && plural(clashes, 'choque', 'choques'), blocked && `${blocked} sem pré-requisito`].filter(Boolean);

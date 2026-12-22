@@ -1,13 +1,12 @@
 // Colinha: a grade e as escolhidas numa imagem PNG, desenhada no próprio navegador.
 // Só entram as escolhidas, nunca as aprovadas nem o boletim: a imagem pode ser compartilhada.
-import { LOGO } from './logo.ts';
-import { SITE } from './observability.ts';
 import regular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import bold from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
 import { C, planColor } from './colors.ts';
 import { esc, plural } from './text.ts';
-import type { Turno } from '../data/planner.types.ts';
-import { BY_CODE, DAYS, META, SLOTS, analyze, lanesOf, lessonsPerWeek, missingOf, nameOf, scheduleText, type Block, type State } from './planner.ts';
+import { curso, plan } from '../atual.ts';
+import { DAYS, type Turno } from '../campi/types.ts';
+import type { Block, State } from './planejador.ts';
 
 type Weight = 400 | 700;
 interface Line { text: string; size: number; weight: Weight; color: string }
@@ -19,6 +18,8 @@ export const VIEWS = {
   days: { label: 'Dia a dia', hint: 'As aulas de cada dia, em ordem' },
 } as const;
 export type View = keyof typeof VIEWS;
+/** Com um turno só, a tabela unificada seria igual à de Horários. */
+export const VIEW_IDS = (Object.keys(VIEWS) as View[]).filter((v) => v !== 'unified' || curso.turnos.length > 1);
 /** Folha em pé, 3:4, para o celular: largura de desenho e largura da imagem em pixels. */
 const RATIO = 3 / 4;
 const WIDTH = 390;
@@ -81,26 +82,26 @@ const within = (w: number): Text => (t, size, weight, color) => wrap(t, w, size,
 function heading(W: number, count: string): Piece {
   const k = W / WIDTH;
   const svg =
-    `<svg x="0" y="0" width="22" height="22" viewBox="0 0 48 48" color="${C.teal}">${LOGO}</svg>` +
-    `<text x="29" y="9" font-size="10.5" font-weight="700" fill="${C.body}">Controle e <tspan text-decoration="line-through">Automação</tspan> de Matrículas</text>` +
-    `<text x="29" y="21" font-size="9.5" fill="${C.teal}">${SITE}</text>` +
+    `<svg x="0" y="0" width="22" height="22" viewBox="0 0 48 48" color="${C.teal}">${curso.logo}</svg>` +
+    `<text x="29" y="9" font-size="10.5" font-weight="700" fill="${C.body}">${curso.brand[0]} <tspan text-decoration="line-through">${curso.brand[1]}</tspan> ${curso.brand[2]}</text>` +
+    `<text x="29" y="21" font-size="9.5" fill="${C.teal}">${curso.host}</text>` +
     box(0, 29, (W - 2 * PAD) / k, 1, C.border) +
-    put([{ text: `Meus horários ${META.semesterLabel}`, size: 19, weight: 700, color: C.dark }, { text: count, size: 11, weight: 400, color: C.muted }], 0, 41);
+    put([{ text: `Meus horários ${curso.semesterLabel}`, size: 19, weight: 700, color: C.dark }, { text: count, size: 11, weight: 400, color: C.muted }], 0, 41);
   return { svg: `<g data-heading="" transform="translate(${PAD} ${11 * k}) scale(${k})">${svg}</g>`, h: 98 * k };
 }
 
 /** Desenha na largura `W`; `row` é a altura mínima das linhas da grade. Quem chama ajusta os dois até caber. */
 function layout(state: State, view: View, W: number, row: number): Piece {
   const full = W - PAD * 2;
-  const courses = [...state.planned].map((c) => BY_CODE.get(c)!);
+  const courses = [...state.planned].map((c) => curso.byCode.get(c)!);
   const colorOf = (code: string) => planColor(state.planned, code);
-  const { blocks, clashKeys } = analyze(state.planned);
+  const { blocks, clashKeys } = plan.analyze(state.planned);
   // "até" antes de "a partir de", como na grade do câmpus.
   const ordered = [...blocks].sort((a, b) => Number(a.entry.note?.kind === 'apartir') - Number(b.entry.note?.kind === 'apartir'));
-  const noted = (b: Block) => nameOf(b.code) + (b.entry.note ? ` (${glue(b.entry.note.label)})` : '');
+  const noted = (b: Block) => curso.nameOf(b.code) + (b.entry.note ? ` (${glue(b.entry.note.label)})` : '');
   const warnings = (code: string, text: Text) => [
     ...(blocks.some((b) => b.code === code && clashKeys.has(b.key)) ? text('Choque de horário', 11, 700, C.red) : []),
-    ...(missingOf(state, code).length > 0 ? text(state.waivers.has(code) ? 'Pedir quebra de pré-requisito' : 'Falta pré-requisito', 11, 700, C.amber) : []),
+    ...(plan.missingOf(state, code).length > 0 ? text(state.waivers.has(code) ? 'Pedir quebra de pré-requisito' : 'Falta pré-requisito', 11, 700, C.amber) : []),
   ];
 
   /** Nome da disciplina e, embaixo, uma linha por dia: quando, horário e sala. */
@@ -114,7 +115,7 @@ function layout(state: State, view: View, W: number, row: number): Piece {
     shown.forEach((c, i) => {
       if (i > 0) svg += box(x + 14, top, inner, 1, C.line);
       top += pad;
-      const head = [...text(c.name, 16, 700, C.dark), ...(c.hasSchedule ? [] : text(scheduleText(c), 13, 400, C.muted)), ...warnings(c.code, text)];
+      const head = [...text(c.name, 16, 700, C.dark), ...(c.hasSchedule ? [] : text(plan.scheduleText(c), 13, 400, C.muted)), ...warnings(c.code, text)];
       svg += put(head, x + 14, top);
       top += heightOf(head) + 3;
       const rows = [...c.schedule].sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.s0 - b.s0).map((e) => ({ label: e.day as string, entry: e, note: e.note ? ` (${glue(e.note.label)})` : '' }));
@@ -162,15 +163,16 @@ function layout(state: State, view: View, W: number, row: number): Piece {
     return { svg, h: top - y };
   };
 
-  /** Dias nas linhas e aulas nas colunas, a partir da aula `off`. Com dois turnos, o segundo continua à direita do primeiro. */
-  const table = (turnos: readonly Turno[], off: number, x: number, y: number, w: number): Piece => {
+  /** Dias nas linhas e aulas dos turnos nas colunas. Com dois turnos, o segundo continua à direita do primeiro. */
+  const table = (turnos: readonly Turno[], x: number, y: number, w: number): Piece => {
+    const off = curso.startOf(turnos[0]);
     const both = turnos.length > 1;
     const count = turnos.length * 4;
     const dayW = both ? 30 : 36;
     const [name, small, air] = both ? [10, 8, 18] : [NAME, SMALL, 12]; // letras e folga dos blocos
     const split = both ? 6 : 0; // espaço entre os turnos
     const col = (w - 16 - dayW - split) / count;
-    const lanes = lanesOf(ordered);
+    const lanes = plan.lanesOf(ordered);
     const cells = ordered.filter((b) => b.g0 >= off && b.g0 < off + count).map((b) => {
       const cw = col * (b.g1 - b.g0 + 1) - 4;
       const clash = clashKeys.has(b.key);
@@ -194,7 +196,7 @@ function layout(state: State, view: View, W: number, row: number): Piece {
       });
       top += 22;
     } else svg += put([{ text: turnos[0], size: 9, weight: 700, color: C.muted }], x + 8, top + 2);
-    SLOTS.slice(off, off + count).forEach((s, i) => {
+    curso.slots.slice(off, off + count).forEach((s, i) => {
       const n = (i % 4) + 1;
       // Oito colunas são estreitas: início e fim ficam um embaixo do outro.
       const hours = both ? [s.start, s.end] : [`${s.start}–${s.end}`];
@@ -219,13 +221,18 @@ function layout(state: State, view: View, W: number, row: number): Piece {
     return { svg: card(x, y, w, h) + svg, h: h + 10 };
   };
   const grid = (x: number, y: number, w: number): Piece => {
-    const a = table(['Matutino'], 0, x, y, w);
-    const b = table(['Vespertino'], 4, x, y + a.h, w);
-    return { svg: a.svg + b.svg, h: a.h + b.h };
+    let svg = '';
+    let h = 0;
+    for (const t of curso.turnos) {
+      const part = table([t], x, y + h, w);
+      svg += part.svg;
+      h += part.h;
+    }
+    return { svg, h };
   };
 
   const n = state.planned.size;
-  const lessons = lessonsPerWeek(state.planned);
+  const lessons = plan.lessonsPerWeek(state.planned);
   const top = heading(W, `${plural(n, 'disciplina', 'disciplinas')} · ${plural(lessons, 'aula', 'aulas')}/semana`);
   let y = top.h;
   let svg = top.svg;
@@ -245,7 +252,7 @@ function layout(state: State, view: View, W: number, row: number): Piece {
     const [a, b] = half ? [list(PAD, y, w, courses.slice(0, half)), list(PAD + w + 10, y, w, courses.slice(half))] : [list(PAD, y, full), { svg: '', h: 0 }];
     add({ svg: a.svg + b.svg, h: Math.max(a.h, b.h) });
   } else {
-    add(view === 'unified' ? table(['Matutino', 'Vespertino'], 0, PAD, y, full) : grid(PAD, y, full));
+    add(view === 'unified' ? table(curso.turnos, PAD, y, full) : grid(PAD, y, full));
     untimed();
   }
   return { svg, h: y };

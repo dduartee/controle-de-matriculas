@@ -1,9 +1,9 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Box, Dialog, Flex, Portal, Text } from '@chakra-ui/react';
 import { ExternalLink, FileUp, X } from 'lucide-react';
-import { parseBoletim, type Boletim } from '../lib/boletim.ts';
+import type { Boletim } from '../lib/boletim.ts';
 import { pdfText } from '../lib/pdfText.ts';
-import { nameOf } from '../lib/planner.ts';
+import { boletim, curso } from '../atual.ts';
 import { C } from '../theme.ts';
 import { Action, CheckMark, RawButton, plural } from './ui.tsx';
 
@@ -26,7 +26,7 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
   const [expected, setExpected] = useState<readonly string[]>([]);
 
   const show = (text: string) => {
-    const r = parseBoletim(text);
+    const r = boletim.parse(text);
     const found = r.approved.length + r.enrolled.length > 0;
     setResult(found ? r : null);
     const letters = text.replace(/\s/g, '').length;
@@ -194,7 +194,7 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
 function CourseName({ code, term }: { code: string; term?: string }) {
   return (
     <Box as="span" display="block" minW="0" fontSize="13px" lineHeight="1.3" color={C.dark}>
-      {nameOf(code)}
+      {curso.nameOf(code)}
       {term && (
         <Text as="span" display="block" fontSize="12px" color={C.muted}>
           {term}

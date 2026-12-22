@@ -1,7 +1,10 @@
 // Rodar: npm test (dados fictícios; não colocar boletim de ninguém aqui)
 import assert from 'node:assert/strict';
-import { parseBoletim } from './boletim.ts';
+import eca from '../campi/chapeco/eca/index.ts';
+import { BoletimSigaa } from './boletim.ts';
 import { pdfText } from './pdfText.ts';
+
+const parseBoletim = (text: string) => new BoletimSigaa(eca).parse(text);
 
 const page = `Aluno(a): JOÃO DA SILVA - 20300000000
 2031.2
@@ -70,5 +73,3 @@ const mobile = [
   '4 0 obj\n<</Length 19>>stream\nBT (Numerico) Tj ET \nendstream\nendobj',
 ].join('\n');
 assert.equal((await pdfText(new TextEncoder().encode(mobile))).trim().replace(/\s+/g, ' '), 'Calculo Numerico');
-
-console.log('boletim.test.ts: ok');

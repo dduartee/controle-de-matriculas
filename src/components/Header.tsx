@@ -1,5 +1,5 @@
 import { Box, Flex, Link, Text } from '@chakra-ui/react';
-import { META } from '../lib/planner.ts';
+import { curso } from '../atual.ts';
 import { C, FOCUS, HEADER_H } from '../theme.ts';
 import { Logo } from './Logo.tsx';
 
@@ -18,10 +18,10 @@ export function Header() {
         </Box>
         <Box flex="1" minW="0" py={{ base: '8px', lg: '0' }}>
           <Text fontSize={{ base: '16px', md: '18px' }} lineHeight="1.25" fontWeight="500" letterSpacing="-0.01em" color={C.dark}>
-            Controle e <s>Automação</s> de Matrículas
+            {curso.brand[0]} <s>{curso.brand[1]}</s> {curso.brand[2]}
           </Text>
           <Text fontSize="12px" color={C.muted}>
-            {META.semesterLabel} · <Text as="span" display={{ base: 'none', md: 'inline' }}>{META.course} · </Text>Projeto independente
+            {curso.semesterLabel} · <Text as="span" display={{ base: 'none', md: 'inline' }}>{curso.name} · </Text>Projeto independente
           </Text>
         </Box>
         <Link href={REPO} target="_blank" rel="noreferrer" aria-label="Ver código-fonte no GitHub" title="Ver código-fonte no GitHub" w="44px" h="44px" mr="-12px" flexShrink={0} justifyContent="center" color={C.body} rounded="8px" _hover={{ bg: C.subtle }} _focusVisible={FOCUS}>

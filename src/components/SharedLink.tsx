@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Dialog, Flex, Portal, Text } from '@chakra-ui/react';
 import { Check, Link } from 'lucide-react';
 import { forgetLink, linkOf, takeLink } from '../lib/link.ts';
-import { META, nameOf } from '../lib/planner.ts';
+import { curso } from '../atual.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C } from '../theme.ts';
 import { copyText } from './copy.tsx';
@@ -15,7 +15,7 @@ export function LinkButton({ planned }: { planned: ReadonlySet<string> }) {
     const url = linkOf(planned);
     if ('share' in navigator && matchMedia('(pointer: coarse)').matches) {
       try {
-        return await navigator.share({ title: `Horários ${META.semesterLabel}`, url });
+        return await navigator.share({ title: `Horários ${curso.semesterLabel}`, url });
       } catch (e) {
         if (e instanceof DOMException && e.name === 'AbortError') return; // a pessoa desistiu
       }
@@ -77,7 +77,7 @@ export function SharedLink({ planner, onOpened }: { planner: Planner; onOpened: 
             <Flex as="ul" listStyleType="none" wrap="wrap" gap="6px" mt="10px" aria-label="Disciplinas do link">
               {incoming.map((c) => (
                 <Text as="li" key={c}>
-                  <Tag tone="gray">{nameOf(c)}</Tag>
+                  <Tag tone="gray">{curso.nameOf(c)}</Tag>
                 </Text>
               ))}
             </Flex>

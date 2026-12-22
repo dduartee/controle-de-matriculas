@@ -1,11 +1,11 @@
 import { Box, Flex, Link, Text } from '@chakra-ui/react';
-import { META } from '../lib/planner.ts';
+import { curso } from '../atual.ts';
 import { C, FOCUS } from '../theme.ts';
 import { REPO } from './Header.tsx';
 
 const LINKS = [
-  ['Ver currículos no SIGAA', 'https://sigaa.ifsc.edu.br/sigaa/public/curso/curriculo.jsf?lc=pt_BR&id=2399549'],
-  ['Ver horários no site do IFSC', 'https://www.ifsc.edu.br/web/campus-chapeco/horario-de-aula'],
+  ['Ver currículos no SIGAA', curso.sigaaUrl],
+  ['Ver horários no site do IFSC', curso.campus.timetableUrl],
   ['Avisar de um erro', `${REPO}/issues`],
 ];
 
@@ -15,7 +15,7 @@ export function Footer() {
       <Flex maxW="1264px" mx="auto" px={{ base: '12px', md: '32px' }} py="20px" gap="12px 48px" direction={{ base: 'column', lg: 'row' }} justify="space-between">
         <Box>
           <Text fontWeight="700">Fontes</Text>
-          {META.sources.map((s) => (
+          {curso.sources.map((s) => (
             <Text key={s}>{s}.</Text>
           ))}
         </Box>

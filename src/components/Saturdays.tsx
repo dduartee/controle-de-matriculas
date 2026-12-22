@@ -1,21 +1,21 @@
 import { useState } from 'react';
 import { Box, Flex, Link, Text } from '@chakra-ui/react';
 import { CalendarDays, ChevronDown } from 'lucide-react';
-import { CALENDAR_URL, META, SATURDAYS } from '../lib/planner.ts';
+import { curso } from '../atual.ts';
 import { C, FOCUS } from '../theme.ts';
 import { RawButton, Tag, plural } from './ui.tsx';
 
 /** Uma linha com as datas sempre à vista; a explicação abre. */
 export function Saturdays() {
-  const dates = SATURDAYS[META.semesterLabel];
+  const dates = curso.campus.saturdaysIn(curso.semesterLabel);
   const [open, setOpen] = useState(false);
-  if (!dates) return null;
+  if (dates.length === 0) return null;
   return (
     <Box as="section" aria-label="Sábados letivos" px={{ base: '10px', md: '18px' }} bg="white" borderWidth="1px" borderColor={C.border} rounded="12px">
       <Flex gap="6px" align="center" minH="44px">
         <CalendarDays size={18} color={C.teal} aria-hidden style={{ flexShrink: 0 }} />
         <Text fontSize={{ base: '13px', md: '14px' }} fontWeight="700" color={C.dark}>
-          {plural(dates.length, 'sábado letivo', 'sábados letivos')}<Text as="span" display={{ base: 'none', md: 'inline' }}> em {META.semesterLabel}</Text>
+          {plural(dates.length, 'sábado letivo', 'sábados letivos')}<Text as="span" display={{ base: 'none', md: 'inline' }}> em {curso.semesterLabel}</Text>
         </Text>
         {dates.map((d) => (
           <Tag key={d} tone="teal">{d}</Tag>
@@ -25,8 +25,8 @@ export function Saturdays() {
         </RawButton>
       </Flex>
       <Text display={open ? 'block' : 'none'} pb="12px" pl={{ md: '24px' }} fontSize="13px" color={C.muted}>
-        Pode haver aula nesses dias. O câmpus ainda não informou de quais disciplinas, e as datas podem mudar.{' '}
-        <Link href={CALENDAR_URL} target="_blank" rel="noreferrer" color={C.teal} textDecoration="underline" rounded="4px" _focusVisible={FOCUS}>
+        {curso.campus.saturdaysNote}{' '}
+        <Link href={curso.campus.calendarUrl} target="_blank" rel="noreferrer" color={C.teal} textDecoration="underline" rounded="4px" _focusVisible={FOCUS}>
           Ver calendário
         </Link>
       </Text>

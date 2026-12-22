@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Box, Button, Flex, Heading, Text, chakra, type BoxProps, type ButtonProps, type FlexProps } from '@chakra-ui/react';
 import { plural } from '../lib/text.ts';
 import { Check, Minus } from 'lucide-react';
-import { SLOTS, analyze, clashesOf, isWaived, missingOf, nameOf, namesOf, statusOf, type State } from '../lib/planner.ts';
+import { curso, plan } from '../atual.ts';
+import type { State } from '../lib/planejador.ts';
 import { C, FOCUS, SHADOW, TONES, type Tone } from '../theme.ts';
 
 export { plural };
@@ -75,11 +76,11 @@ export interface CourseStatus { label: string; tone: Tone }
 export function courseStatus(state: State, code: string): CourseStatus {
   if (state.approved.has(code)) return { label: 'aprovada', tone: 'teal' };
   const chosen = state.planned.has(code);
-  const missing = missingOf(state, code);
-  const clash = clashesOf(state, code).length > 0;
+  const missing = plan.missingOf(state, code);
+  const clash = plan.clashesOf(state, code).length > 0;
   const parts = [
-    chosen ? 'escolhida' : statusOf(state, code) === 'available' && 'liberada',
-    missing.length > 0 && (isWaived(state, code) ? 'vai pedir quebra' : `falta ${namesOf(missing, 1)}`),
+    chosen ? 'escolhida' : plan.statusOf(state, code) === 'available' && 'liberada',
+    missing.length > 0 && (plan.isWaived(state, code) ? 'vai pedir quebra' : `falta ${curso.namesOf(missing, 1)}`),
     clash && 'choque',
   ].filter(Boolean);
   const tone: Tone = clash ? 'red' : chosen ? (missing.length ? 'amber' : 'purple') : missing.length ? 'gray' : 'green';
@@ -89,14 +90,14 @@ export function courseStatus(state: State, code: string): CourseStatus {
 /** Semana em miniatura, com os dias nas colunas como na grade; `preview` mostra tracejado onde a disciplina cairia. */
 export function MiniWeek({ state, preview, days, colorOf }: { state: State; preview: string | null; days: readonly string[]; colorOf: (code: string) => string }) {
   const ghost = preview && !state.planned.has(preview) ? preview : null;
-  const week = analyze(state.planned);
-  const next = ghost ? analyze([...state.planned, ghost]) : week;
+  const week = plan.analyze(state.planned);
+  const next = ghost ? plan.analyze([...state.planned, ghost]) : week;
   return (
-    <Box role="img" aria-label={`Semana com ${plural(week.blocks.length, 'bloco', 'blocos')}${ghost ? ` e a prévia de ${nameOf(ghost)}` : ''}`} display="flex" gap="3px" flexShrink={0}>
+    <Box role="img" aria-label={`Semana com ${plural(week.blocks.length, 'bloco', 'blocos')}${ghost ? ` e a prévia de ${curso.nameOf(ghost)}` : ''}`} display="flex" gap="3px" flexShrink={0}>
       {/* Um horário a cada duas aulas, onde os blocos costumam começar; todos não caberiam legíveis. */}
       <Flex direction="column" gap="2px" pt="15px" pr="2px" data-mini-times>
-        {SLOTS.filter((s) => s.index % 2 === 0).map((s) => (
-          <Text key={s.id} h={{ base: '14px', md: '18px' }} mt={s.index === 4 ? '3px' : 0} fontSize="10px" lineHeight="9px" textAlign="right" color={C.muted}>
+        {curso.slots.filter((s) => s.index % 2 === 0).map((s) => (
+          <Text key={s.id} h={{ base: '14px', md: '18px' }} mt={curso.opensTurno(s.index) ? '3px' : 0} fontSize="10px" lineHeight="9px" textAlign="right" color={C.muted}>
             {s.start}
           </Text>
         ))}
@@ -106,7 +107,7 @@ export function MiniWeek({ state, preview, days, colorOf }: { state: State; prev
           <Text fontSize="11px" lineHeight="13px" textAlign="center" color={C.muted}>
             {day}
           </Text>
-          {Array.from({ length: 8 }, (_, g) => {
+          {curso.slots.map((_, g) => {
             const here = next.blocks.filter((b) => b.entry.day === day && b.g0 <= g && g <= b.g1);
             const mine = here.find((b) => b.code === ghost);
             const other = here.find((b) => b.code !== ghost);
@@ -117,7 +118,7 @@ export function MiniWeek({ state, preview, days, colorOf }: { state: State; prev
                 key={g}
                 w={{ base: '22px', md: '32px' }}
                 h={{ base: '6px', md: '8px' }}
-                mt={g === 4 ? '3px' : 0}
+                mt={curso.opensTurno(g) ? '3px' : 0}
                 rounded="2px"
                 bg={mine ? (clash ? '#FED7D7' : other ? color : 'white') : color}
                 border={mine ? `1.5px dashed ${clash ? C.red : C.purple}` : undefined}

@@ -11,5 +11,5 @@ Apps de mensagem não executam JavaScript, então a prévia das escolhidas preci
 
 - Se a função da página não conseguir montar a prévia, redireciona para `#e=` e as escolhidas abrem do mesmo jeito.
 - As funções usam as mesmas regras do app (`src/lib/`), que por isso não podem depender do navegador ao serem importadas.
-- `vercel.json` usa `routes`, não `rewrites`: a regra precisa valer antes do arquivo estático `/`.
+- `vercel.json` é gerado do catálogo (`npm run rotas`) e usa `routes`, não `rewrites`: a regra precisa valer antes do arquivo estático `/`.
 - `vercel dev` ignora essa rota; para conferi-la é preciso uma prévia na Vercel.

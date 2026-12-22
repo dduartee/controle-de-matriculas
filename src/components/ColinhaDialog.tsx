@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Box, Dialog, Flex, Portal, Text } from '@chakra-ui/react';
 import { Download, Share2, X } from 'lucide-react';
-import { VIEWS, colinhaPng, type View } from '../lib/colinha.ts';
+import { VIEWS, VIEW_IDS, colinhaPng, type View } from '../lib/colinha.ts';
 import { linkOf } from '../lib/link.ts';
-import { META, analyze, fold, lessonsPerWeek, type State } from '../lib/planner.ts';
+import { curso, plan } from '../atual.ts';
+import { fold, type State } from '../lib/planejador.ts';
 import { C } from '../theme.ts';
 import { Action, RawButton, plural } from './ui.tsx';
 
 /** Ex.: colinha-12-aulas-3-dias-lista.png */
 function fileName(planned: State['planned'], view: View): string {
-  const days = new Set(analyze(planned).blocks.map((b) => b.entry.day)).size;
-  return `${fold(`colinha ${plural(lessonsPerWeek(planned), 'aula', 'aulas')} ${plural(days, 'dia', 'dias')} ${VIEWS[view].label}`).replaceAll(' ', '-')}.png`;
+  const days = new Set(plan.analyze(planned).blocks.map((b) => b.entry.day)).size;
+  return `${fold(`colinha ${plural(plan.lessonsPerWeek(planned), 'aula', 'aulas')} ${plural(days, 'dia', 'dias')} ${VIEWS[view].label}`).replaceAll(' ', '-')}.png`;
 }
 
 /** Botão + janela: escolhe a forma da colinha, mostra a prévia e baixa ou compartilha a imagem. */
@@ -47,7 +48,7 @@ export function ColinhaDialog({ state }: { state: State }) {
 
   // Nem todo navegador compartilha arquivos, e só em endereço seguro (https ou localhost); sem isso, fica só o de baixar.
   // O link vai no texto, que vira a legenda da imagem; alguns apps ignoram o campo url quando há arquivo.
-  const message = file && { files: [file], text: `Meus horários ${META.semesterLabel}. Abra para ver ou alterar uma cópia: ${linkOf(state.planned)}` };
+  const message = file && { files: [file], text: `Meus horários ${curso.semesterLabel}. Abra para ver ou alterar uma cópia: ${linkOf(state.planned)}` };
   const canShare = !!message && !!navigator.canShare?.(message);
   const share = () =>
     navigator.share(message!).catch((e: unknown) => {
@@ -76,7 +77,7 @@ export function ColinhaDialog({ state }: { state: State }) {
               <Flex direction={{ base: 'column', md: 'row' }} gap="16px" px="20px" pb="12px" overflowY="auto">
                 <Flex direction="column" gap="12px" w={{ md: '270px' }} flexShrink={0}>
                   <Box role="radiogroup" aria-label="Como mostrar" display="grid" gap="6px" gridTemplateColumns={{ base: 'repeat(2, 1fr)', md: '1fr' }}>
-                    {(Object.keys(VIEWS) as View[]).map((v) => (
+                    {VIEW_IDS.map((v) => (
                       <RawButton key={v} type="button" p="8px 10px" {...option(v === view)} onClick={() => setView(v)}>
                         <Text as="span" display="block" fontWeight="700" fontSize="13px">
                           {VIEWS[v].label}

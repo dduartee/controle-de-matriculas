@@ -27,4 +27,3 @@ for (const ramp of [0.1, 0.3, 0.5]) {
   for (let t = 0; t <= 1.001; t += 0.01) { const s = A.sCurve(t, ramp); assert.ok(s >= last - 1e-9 && s <= 1 + 1e-9, 'curva S só avança'); last = s; }
   assert.equal(A.sCurve(0, ramp), 0); assert.equal(A.sCurve(1, ramp), 1);
 }
-console.log('arm.test.ts: ok');

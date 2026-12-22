@@ -1,6 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
-    { "src": "/", "has": [{ "type": "query", "key": "e" }], "dest": "/api/pagina" }
+    {"src":"/chapeco/eca/?","has":[{"type":"host","value":"controle-matriculas-mec.vercel.app"},{"type":"query","key":"e","value":"(?<e>.*)"}],"status":307,"headers":{"Location":"https://controle-matriculas-eca.vercel.app/?e=$e"}},
+    {"src":"/chapeco/eca/?","has":[{"type":"host","value":"controle-matriculas-mec.vercel.app"}],"status":307,"headers":{"Location":"https://controle-matriculas-eca.vercel.app/"}},
+    {"src":"/xanxere/mec/?","has":[{"type":"host","value":"controle-matriculas-eca.vercel.app"},{"type":"query","key":"e","value":"(?<e>.*)"}],"status":307,"headers":{"Location":"https://controle-matriculas-mec.vercel.app/?e=$e"}},
+    {"src":"/xanxere/mec/?","has":[{"type":"host","value":"controle-matriculas-eca.vercel.app"}],"status":307,"headers":{"Location":"https://controle-matriculas-mec.vercel.app/"}},
+    {"src":"/","has":[{"type":"host","value":"controle-matriculas-eca.vercel.app"},{"type":"query","key":"e"}],"dest":"/api/pagina?curso=chapeco/eca"},
+    {"src":"/","has":[{"type":"host","value":"controle-matriculas-eca.vercel.app"}],"status":307,"headers":{"Location":"/chapeco/eca"}},
+    {"src":"/","has":[{"type":"host","value":"controle-matriculas-mec.vercel.app"},{"type":"query","key":"e"}],"dest":"/api/pagina?curso=xanxere/mec"},
+    {"src":"/","has":[{"type":"host","value":"controle-matriculas-mec.vercel.app"}],"status":307,"headers":{"Location":"/xanxere/mec"}},
+    {"src":"/","has":[{"type":"query","key":"e"}],"dest":"/api/pagina?curso=chapeco/eca"},
+    {"src":"/((?!api/)[a-z0-9-]+/[a-z0-9-]+)/?","has":[{"type":"query","key":"e"}],"dest":"/api/pagina?curso=$1"}
   ]
 }

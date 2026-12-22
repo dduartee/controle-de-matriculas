@@ -1,5 +1,6 @@
 import { Dialog, Flex, Portal, Text } from '@chakra-ui/react';
-import { nameOf, type Pending } from '../lib/planner.ts';
+import { curso } from '../atual.ts';
+import type { Pending } from '../lib/planejador.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C } from '../theme.ts';
 import { Action, Tag, plural } from './ui.tsx';
@@ -8,7 +9,7 @@ function copy(p: Pending) {
   if (p.kind === 'clear')
     return { title: 'Limpar tudo?', text: 'Isso apaga as aprovadas e as escolhidas deste navegador.', only: 'Limpar tudo', deps: [] };
   const [title, only] =
-    p.kind === 'course' ? [`Desmarcar ${nameOf(p.code)}?`, 'Só esta'] : [`Desmarcar o ${p.sem}º semestre?`, 'Só este semestre'];
+    p.kind === 'course' ? [`Desmarcar ${curso.nameOf(p.code)}?`, 'Só esta'] : [`Desmarcar o ${p.sem}º semestre?`, 'Só este semestre'];
   return {
     title,
     only,
@@ -37,7 +38,7 @@ export function ConfirmDialog({ planner }: { planner: Planner }) {
                 <Flex as="ul" listStyleType="none" wrap="wrap" gap="6px" mt="10px" aria-label="Dependentes aprovadas">
                   {c.deps.map((d) => (
                     <Text as="li" key={d}>
-                      <Tag tone="gray">{nameOf(d)}</Tag>
+                      <Tag tone="gray">{curso.nameOf(d)}</Tag>
                     </Text>
                   ))}
                 </Flex>

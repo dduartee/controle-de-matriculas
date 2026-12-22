@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
 import { ArrowRight } from 'lucide-react';
 import type { Boletim } from '../lib/boletim.ts';
-import { SEMS, approvedFromLast, semCourses } from '../lib/planner.ts';
+import { curso, plan } from '../atual.ts';
 import { C } from '../theme.ts';
 import { ImportBoletim } from './ImportBoletim.tsx';
 import { Action, Card, CheckMark, RawButton, StepHeading, plural } from './ui.tsx';
@@ -17,7 +17,7 @@ interface Props {
 export function Onboarding({ onApply, onImport, onSkip }: Props) {
   const [last, setLast] = useState<ReadonlySet<string>>(new Set());
   const [withEarlier, setWithEarlier] = useState(false);
-  const { prereqs, earlier } = approvedFromLast(last);
+  const { prereqs, earlier } = plan.approvedFromLast(last);
   const inferred = new Set(prereqs);
   const codes = [...new Set([...last, ...prereqs, ...(withEarlier ? earlier : [])])];
 
@@ -46,13 +46,13 @@ export function Onboarding({ onApply, onImport, onSkip }: Props) {
       </Card>
 
       <Card display="flex" flexDirection="column" gap="14px">
-        {SEMS.map((sem) => (
+        {curso.sems.map((sem) => (
           <Flex key={sem} as="section" aria-label={`${sem}º semestre`} direction={{ base: 'column', md: 'row' }} gap={{ base: '6px', md: '12px' }}>
             <Heading as="h2" w={{ md: '104px' }} flexShrink={0} pt={{ md: '8px' }} fontSize="14px" lineHeight="1.3" fontWeight="700" color={C.dark}>
               {sem}º semestre
             </Heading>
             <Box flex="1" display="grid" gap="6px" gridTemplateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
-              {semCourses(sem).map((c) => {
+              {curso.semCourses(sem).map((c) => {
                 const picked = last.has(c.code);
                 const on = picked || inferred.has(c.code) || (withEarlier && earlier.includes(c.code));
                 return (
@@ -80,6 +80,7 @@ export function Onboarding({ onApply, onImport, onSkip }: Props) {
                     <CheckMark on={picked} color={C.teal} />
                     <Text as="span" minW="0" fontSize="13px" lineHeight="1.25" color={C.dark} overflowWrap="anywhere">
                       {c.name}
+                      {c.optional && <Text as="span" color={C.muted}> (optativa)</Text>}
                     </Text>
                   </RawButton>
                 );

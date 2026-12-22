@@ -1,8 +1,11 @@
 # Controle e ~~Automação~~ de Matrículas
 
-Veja sua semana montada antes de fazer a matrícula em Engenharia de Controle e Automação.
+Veja sua semana montada antes de fazer a matrícula no IFSC.
 
-**Abrir o site:** https://controle-matriculas-eca.vercel.app
+| Curso | Câmpus | Site |
+|---|---|---|
+| Engenharia de Controle e Automação | Chapecó | https://controle-matriculas-eca.vercel.app |
+| Engenharia Mecânica | Xanxerê | https://controle-matriculas-mec.vercel.app |
 
 > **Projeto independente, sem vínculo com nenhuma instituição.** É um apoio para visualizar os horários.
 
@@ -35,21 +38,22 @@ Tudo roda e fica no seu navegador. Não há conta, cadastro nem banco de dados.
 
 ## Dados
 
-Horários e requisitos vêm de documentos públicos do IFSC: a [grade de horários do câmpus](https://www.ifsc.edu.br/web/campus-chapeco/horario-de-aula) e os [currículos no SIGAA](https://sigaa.ifsc.edu.br/sigaa/public/curso/curriculo.jsf?lc=pt_BR&id=2399549). As datas de cada fonte aparecem no rodapé do app. Em caso de diferença, vale o documento oficial.
+Horários e requisitos vêm de documentos públicos do IFSC: as grades de horários dos câmpus e os currículos no SIGAA ([Controle e Automação](https://sigaa.ifsc.edu.br/sigaa/public/curso/curriculo.jsf?lc=pt_BR&id=2399549), [Mecânica](https://sigaa.ifsc.edu.br/sigaa/public/curso/curriculo.jsf?lc=pt_BR&id=13325678)). As datas de cada fonte aparecem no rodapé do app. Em caso de diferença, vale o documento oficial.
 
-Achou um erro? Abra uma issue com o nome da disciplina.
+Achou um erro? Abra uma issue com o curso e o nome da disciplina.
 
 ## Rodar
 
 ```sh
 npm install
-npm run dev      # desenvolvimento
+npm run dev      # desenvolvimento, em Controle e Automação
+CURSO=xanxere/mec npm run dev # o mesmo, em Mecânica
 npm test         # regras e leitura do boletim
 npm run validate # confere os dados de horário
-npm run build    # gera um único arquivo: dist/index.html
+npm run build    # gera uma página por curso em dist/
 ```
 
-As regras ficam em `src/lib/`, a interface em `src/components/` e os dados de 2027/1 em `src/data/planner.data.json`. Os termos usados estão em `GLOSSARY.md`, a organização do código em [`docs/arquitetura.md`](docs/arquitetura.md) e o motivo de cada decisão em [`docs/adr/`](docs/adr/).
+As regras ficam em `src/lib/`, a interface em `src/components/` e cada curso tem sua pasta em `src/campi/`. Para acrescentar um curso, siga a [arquitetura](docs/arquitetura.md); para domínios e publicação, o [guia](docs/publicacao.md). Os termos usados estão em `GLOSSARY.md`, a organização do código em [`docs/arquitetura.md`](docs/arquitetura.md) e o motivo de cada decisão em [`docs/adr/`](docs/adr/).
 
 ## Licença
 

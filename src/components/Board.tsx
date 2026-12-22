@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Box, Text, chakra } from '@chakra-ui/react';
-import { BY_CODE } from '../lib/planner.ts';
+import { curso } from '../atual.ts';
 import { C } from '../theme.ts';
 import { plural } from './ui.tsx';
 
@@ -48,7 +48,7 @@ export function Board({ rows, card, line, label }: { rows: Row[]; card: (code: s
   }, []);
 
   const lines = Object.keys(rects).flatMap((to) => {
-    const c = BY_CODE.get(to)!;
+    const c = curso.byCode.get(to)!;
     return [...c.prerequisites.map((from) => ({ from, to, co: false })), ...c.corequisites.map((from) => ({ from, to, co: true }))].filter((l) => rects[l.from]);
   });
 
