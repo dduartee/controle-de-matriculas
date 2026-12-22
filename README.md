@@ -12,7 +12,7 @@ Veja sua semana montada antes de fazer a matrícula em Engenharia de Controle e 
 - Baixe ou compartilhe a colinha, uma imagem dos horários para consultar na hora da matrícula.
 - Envie suas escolhidas por link, para continuar em outro aparelho ou outra pessoa alterar.
 
-Tudo roda no navegador: o boletim e as escolhas não são enviados a lugar nenhum. Ao abrir, o app busca neste repositório se há dados mais novos. O site publicado também conta visitas e mede a velocidade com a Vercel, sem cookies; o HTML baixado ou gerado por você não mede nada.
+O app roda no navegador, e o boletim nunca é enviado. As escolhas só saem dele se você compartilhar: o link das escolhidas leva os códigos das disciplinas (`?e=`), e o site os usa para montar a prévia que aparece em apps como o WhatsApp. Ao abrir, o app busca neste repositório se há dados mais novos. O site publicado também conta visitas e mede a velocidade com a Vercel, sem cookies; o HTML baixado ou gerado por você não mede nada.
 
 ## Dados
 

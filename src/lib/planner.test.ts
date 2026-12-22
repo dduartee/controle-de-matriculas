@@ -111,11 +111,12 @@ assert.equal(P.parseSaved('{"approved":[],"planned":[],"boletim":{"XX":{"term":"
 assert.equal(P.namesOf(['CA1', 'CA2', 'CA3'], 1), 'Cálculo I e mais 2');
 
 // link das escolhidas: vai e volta na mesma ordem, sem aprovadas nem códigos estranhos
-const linked = P.toHash(new Set(['MET', 'CAN']));
-assert.equal(linked, '#e=MET.CAN');
-assert.deepEqual(P.fromHash(linked), ['MET', 'CAN']);
-assert.deepEqual(P.fromHash('#e=MET.XX.<b>.MET'), ['MET']);
-assert.deepEqual([P.fromHash(''), P.fromHash('#e='), P.fromHash('#outra')], [[], [], []]);
+const linked = P.toLink(new Set(['MET', 'CAN']));
+assert.equal(linked, '?e=MET.CAN');
+assert.deepEqual(P.fromLink(linked), ['MET', 'CAN']);
+assert.deepEqual(P.fromLink('#e=MET.XX.<b>.MET'), ['MET']);
+assert.deepEqual(P.fromLink('?utm=x&e=MET.CAN'), ['MET', 'CAN']);
+assert.deepEqual([P.fromLink(''), P.fromLink('#e='), P.fromLink('#outra')], [[], [], []]);
 assert.deepEqual([...P.replacePlanned(bol, ['CA1', 'MET']).planned], ['MET']);
 assert.equal(P.replacePlanned(bol, ['MET']).approved, bol.approved);
 
@@ -135,5 +136,12 @@ assert(P.SATURDAYS['2027/1'].length > 0);
 assert(isUsable(structuredClone(PLANNER), PLANNER));
 assert(!isUsable(null, PLANNER) && !isUsable({ ...PLANNER, courses: PLANNER.courses.slice(1) }, PLANNER) && !isUsable({ ...PLANNER, slots: [] }, PLANNER));
 assert.equal(newerData(PLANNER), PLANNER);
+
+// prévia do link: troca todas as etiquetas; sem disciplinas conhecidas, não mexe na página
+const { withPreview } = await import('./preview.ts');
+const page = (await import('node:fs')).readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const shared = withPreview(page, ['MET', 'CAN'], 'https://x.app');
+for (const tag of ['og:title" content="Meus horários 2027/1: 2 disciplinas"', 'og:url" content="https://x.app/?e=MET.CAN"', 'og:image" content="https://x.app/api/imagem?e=MET.CAN"', 'og:image:alt" content="Metrologia, Cálculo Numérico"', 'Abra para ver ou alterar uma cópia."']) assert.ok(shared.includes(tag), tag);
+assert.equal(withPreview(page, [], 'https://x.app'), page);
 
 console.log('planner.test.ts: ok');

@@ -67,11 +67,11 @@ export const serialize = (s: State): string =>
   JSON.stringify({ approved: [...s.approved], planned: [...s.planned], waivers: [...s.waivers], boletim: Object.fromEntries(s.boletim) });
 
 /** Parte final do link das escolhidas. Só elas vão no link: nunca aprovadas nem boletim. */
-export const toHash = (planned: ReadonlySet<string>): string => `#e=${[...planned].join('.')}`;
+export const toLink = (planned: ReadonlySet<string>): string => `?e=${[...planned].join('.')}`;
 
 /** Escolhidas que vieram num link, sem códigos desconhecidos nem repetidos; vazio se não for um link de escolhidas. */
-export const fromHash = (hash: string): string[] =>
-  hash.startsWith('#e=') ? [...new Set(hash.slice('#e='.length).split('.'))].filter((c) => BY_CODE.has(c)) : [];
+export const fromLink = (part: string): string[] =>
+  [...new Set((new URLSearchParams(part.slice(1)).get('e') ?? '').split('.'))].filter((c) => BY_CODE.has(c));
 
 /** Troca as escolhidas pelas do link; as que a pessoa já tem aprovadas ficam de fora. */
 export const replacePlanned = (s: State, codes: readonly string[]): State => ({ ...s, planned: new Set(codes.filter((c) => !s.approved.has(c))), waivers: new Set(), pending: null });

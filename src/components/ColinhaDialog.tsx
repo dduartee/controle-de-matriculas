@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Box, Dialog, Flex, Portal, Text } from '@chakra-ui/react';
 import { Download, Share2, X } from 'lucide-react';
 import { VIEWS, colinhaPng, type View } from '../lib/colinha.ts';
+import { linkOf } from '../lib/link.ts';
 import { META, type State } from '../lib/planner.ts';
 import { C } from '../theme.ts';
 import { Action, RawButton } from './ui.tsx';
@@ -39,9 +40,11 @@ export function ColinhaDialog({ state }: { state: State }) {
   }, [open, state, view]);
 
   // Nem todo navegador compartilha arquivos, e só em endereço seguro (https ou localhost); sem isso, fica só o de baixar.
-  const canShare = !!file && !!navigator.canShare?.({ files: [file] });
+  // O link vai no texto, que vira a legenda da imagem; alguns apps ignoram o campo url quando há arquivo.
+  const message = file && { files: [file], text: `Meus horários ${META.semesterLabel}. Abra para ver ou alterar uma cópia: ${linkOf(state.planned)}` };
+  const canShare = !!message && !!navigator.canShare?.(message);
   const share = () =>
-    navigator.share({ files: [file!] }).catch((e: unknown) => {
+    navigator.share(message!).catch((e: unknown) => {
       if (!(e instanceof DOMException && e.name === 'AbortError')) setShareFailed(true); // AbortError: a pessoa desistiu
     });
 
@@ -100,7 +103,7 @@ export function ColinhaDialog({ state }: { state: State }) {
                 </Action>
                 {canShare && (
                   <Action look="outline" onClick={share}>
-                    <Share2 aria-hidden /> Compartilhar
+                    <Share2 aria-hidden /> Enviar com link
                   </Action>
                 )}
                 <Action look="primary" disabled={!file} onClick={() => Object.assign(document.createElement('a'), { href: url, download: file!.name }).click()}>

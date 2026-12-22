@@ -105,7 +105,7 @@ Imagem da grade e das escolhidas, baixada na última etapa para consultar durant
 _Avoid_: comprovante, exportação
 
 **Link das escolhidas**:
-Endereço do site com os códigos das escolhidas, para continuar em outro aparelho ou mandar a alguém. É uma cópia: mudar de um lado não muda do outro. Nunca traz aprovadas nem dados do boletim.
+Endereço do site com os códigos das escolhidas, para continuar em outro aparelho ou mandar a alguém. É uma cópia: mudar de um lado não muda do outro. A prévia dele no WhatsApp mostra essas disciplinas. Nunca traz aprovadas nem dados do boletim.
 _Avoid_: link da grade, convite
 
 **Horário de oferta**:

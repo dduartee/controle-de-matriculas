@@ -1,14 +1,18 @@
 import { SITE } from './observability.ts';
-import { fromHash, toHash } from './planner.ts';
+import { fromLink, toLink } from './planner.ts';
 
 let received: string[] = [];
 
 /** Guarda as escolhidas do link e limpa o endereço, para recarregar a página não trazê-las de novo. */
 export function takeLink(): string[] {
-  const codes = fromHash(location.hash);
-  if (codes.length) {
-    received = codes;
-    history.replaceState(null, '', location.pathname + location.search);
+  const url = new URL(location.href);
+  const inHash = fromLink(url.hash); // links antigos, com #e=
+  const codes = inHash.length ? inHash : fromLink(url.search);
+  if (inHash.length) url.hash = '';
+  if (codes.length) received = codes;
+  if (inHash.length || url.searchParams.has('e')) {
+    url.searchParams.delete('e');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
   }
   return received;
 }
@@ -17,4 +21,4 @@ export const forgetLink = (): void => void (received = []);
 
 /** No HTML baixado, o link aponta para o site: um caminho do computador não abre para mais ninguém. */
 export const linkOf = (planned: ReadonlySet<string>): string =>
-  (location.protocol.startsWith('http') ? location.origin + location.pathname : `https://${SITE}/`) + toHash(planned);
+  (location.protocol.startsWith('http') ? location.origin + location.pathname : `https://${SITE}/`) + toLink(planned);
