@@ -3,7 +3,7 @@
 import regular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import bold from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
 import { C, planColor } from '../theme.ts';
-import type { Day, Turno } from '../data/planner.types.ts';
+import type { Turno } from '../data/planner.types.ts';
 import { BY_CODE, DAYS, META, SHOW_SIGAA, SIGAA_TURNO, SLOTS, analyze, lanesOf, lessonsPerWeek, missingOf, nameOf, scheduleText, sigaaDay, sigaaTimes, type Block, type State } from './planner.ts';
 
 type Weight = 400 | 700;
@@ -21,8 +21,6 @@ const SHAPES = { phone: { ratio: 3 / 4, min: 390, out: 1620 }, computer: { ratio
 const PAD = 14;
 const NAME = 12;
 const SMALL = 10;
-const LONG = { Seg: 'segunda', Ter: 'terça', Qua: 'quarta', Qui: 'quinta', Sex: 'sexta' } as const;
-const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const LH = 1.25;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -52,7 +50,7 @@ function wrap(text: string, max: number, size: number, weight: Weight, color: st
   return out.map((t) => ({ text: t.replaceAll('\u200b', ''), size: s, weight, color }));
 }
 
-function put(lines: readonly Line[], x: number, y: number, anchor: 'start' | 'middle' = 'start'): string {
+function put(lines: readonly Line[], x: number, y: number, anchor: 'start' | 'middle' | 'end' = 'start'): string {
   let top = y;
   return lines
     .map((l) => {
@@ -87,36 +85,33 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
     ...(missingOf(state, code).length > 0 ? text('Falta pré-requisito', 11, 700, C.amber) : []),
   ];
 
-  /** Uma linha por horário: dias (ou código do SIGAA) em destaque à esquerda, detalhes à direita. */
-  const list = (x: number, y: number, w: number): Piece => {
-    const left = wide ? 190 : 134;
-    const text = within(w - left - 14);
-    // Sem o código, os dias já estão em destaque; aqui só o horário e as datas.
-    const when = (days: { d: Day; note?: string }[], hours: string) =>
-      SHOW_SIGAA
-        ? `${cap(days.map(({ d, note }) => LONG[d] + (note ? ` (${glue(note)})` : '')).join(' e '))}, ${hours}`
-        : hours + days.filter((x) => x.note).map(({ d, note }) => ` (${glue(days.length > 1 ? `${LONG[d]} ${note}` : note!)})`).join('');
+  /** Nome da disciplina e, embaixo, uma linha por dia (ou por código do SIGAA): quando, horário e sala. */
+  const list = (x: number, y: number, w: number, shown = courses): Piece => {
+    const left = SHOW_SIGAA ? 112 : 58;
+    const inner = w - 28;
+    const pad = 9 + (row - 40) / 4;
+    const text = within(inner);
     let svg = '';
     let top = y;
-    courses.forEach((c, i) => {
-      const times = sigaaTimes(c);
-      const rows = (times.length ? times : [null]).map((t, k) => {
-        const same = t ? c.schedule.filter((e) => e.turno === t.entry.turno && e.s0 === t.entry.s0 && e.s1 === t.entry.s1) : [];
-        const note = (d: string) => same.find((e) => e.day === d)?.note;
-        const lines = [
-          ...(k === 0 ? text(c.name, 15, 700, C.dark) : []),
-          ...(t ? text(when(t.days.map((d) => ({ d, note: note(d)?.label })), `${t.entry.start}–${t.entry.end}`), 13, 400, C.body) : text(scheduleText(c), 12, 400, C.muted)),
-          ...(t ? text([...new Set(same.map((e) => e.room))].join(' · '), 11, 400, C.muted) : []),
-          ...(k === 0 ? warnings(c.code, text) : []),
-        ];
-        return { code: wrap(!t ? '—' : SHOW_SIGAA ? t.code : t.days.join(' '), left - 24, SHOW_SIGAA ? (wide ? 42 : 31) : wide ? 34 : 26, 700, colorOf(c.code)), lines };
-      });
-      if (i > 0) svg += box(x + 12, top, w - 24, 1, C.line);
+    shown.forEach((c, i) => {
+      if (i > 0) svg += box(x + 14, top, inner, 1, C.line);
+      top += pad;
+      const head = [...text(c.name, 16, 700, C.dark), ...(c.hasSchedule ? [] : text(scheduleText(c), 13, 400, C.muted)), ...warnings(c.code, text)];
+      svg += put(head, x + 14, top);
+      top += heightOf(head) + 3;
+      const rows = SHOW_SIGAA
+        ? sigaaTimes(c).map((t) => ({ label: t.code, entry: t.entry, note: c.schedule.filter((e) => e.note && e.turno === t.entry.turno && e.s0 === t.entry.s0 && e.s1 === t.entry.s1).map((e) => ` (${glue(`${e.day} ${e.note!.label}`)})`).join('') }))
+        : [...c.schedule].sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.s0 - b.s0).map((e) => ({ label: e.day as string, entry: e, note: e.note ? ` (${glue(e.note.label)})` : '' }));
       for (const r of rows) {
-        const h = Math.max(row, heightOf(r.lines) + 14, heightOf(r.code) + 8);
-        svg += put(r.code, x + 14, top + (h - heightOf(r.code)) / 2) + put(r.lines, x + left, top + (h - heightOf(r.lines)) / 2);
+        const room = wrap(r.entry.room.replaceAll(',', ', '), inner * 0.3, 12, 400, C.muted);
+        const hours = wrap(`${r.entry.start}–${r.entry.end}${r.note}`, inner - left - inner * 0.3 - 8, 14, 400, C.body);
+        const label = wrap(r.label, left - 8, 22, 700, colorOf(c.code));
+        const h = Math.max(heightOf(label), heightOf(hours), heightOf(room)) + 2;
+        const mid = (lines: Line[]) => top + (h - heightOf(lines)) / 2;
+        svg += put(label, x + 14, mid(label)) + put(hours, x + 14 + left, mid(hours)) + put(room, x + w - 14, mid(room), 'end');
         top += h;
       }
+      top += pad;
     });
     return { svg: card(x, y, w, top - y) + svg, h: top - y + 8 };
   };
@@ -213,8 +208,13 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
   if (view === 'days' && blocks.length > 0) {
     add(daily(PAD, y, full));
     untimed();
-  } else if (view === 'list' || blocks.length === 0) add(list(PAD, y, full));
-  else {
+  } else if (view === 'list' || blocks.length === 0) {
+    // Muitas disciplinas numa coluna só deixariam a letra ilegível.
+    const half = courses.length > (wide ? 5 : 8) ? Math.ceil(courses.length / 2) : 0;
+    const w = (full - 10) / 2;
+    const [a, b] = half ? [list(PAD, y, w, courses.slice(0, half)), list(PAD + w + 10, y, w, courses.slice(half))] : [list(PAD, y, full), { svg: '', h: 0 }];
+    add({ svg: a.svg + b.svg, h: Math.max(a.h, b.h) });
+  } else {
     add(grid(PAD, y, full));
     untimed();
   }
@@ -230,12 +230,20 @@ export function drawColinha(state: State, view: View, shape: Shape): string {
   // Muita coisa: alarga a folha (a letra diminui na imagem). Sobrou espaço: a grade cresce para ocupar.
   let page = layout(state, view, shape, W, row);
   while (page.h > room() && W < min * 5) page = layout(state, view, shape, (W *= 1.04), row);
-    for (;;) {
-      const next = layout(state, view, shape, W, row + 4);
-      if (next.h > room() || row > 110) break;
+  // Poucas disciplinas: estreita a folha, e a letra cresce na imagem.
+  if (view !== 'grid')
+    while (W > min * 0.75) {
+      const next = layout(state, view, shape, W / 1.04, row);
+      if (next.h > (W / 1.04) / ratio - FOOT) break;
       page = next;
-      row += 4;
+      W /= 1.04;
     }
+  for (;;) {
+    const next = layout(state, view, shape, W, row + 4);
+    if (next.h > room() || row > (view === 'grid' ? 110 : 200)) break;
+    page = next;
+    row += 4;
+  }
   const H = W / ratio;
   const foot: Line[] = [
     ...(!SHOW_SIGAA || view === 'days' ? [] : [{ text: '2 a 6: segunda a sexta · M: manhã · T: tarde · 1 a 4: aulas', size: SMALL, weight: 400 as const, color: C.muted }]),
