@@ -53,4 +53,14 @@ const raw = `%PDF-1.4
 4 0 obj <<>> stream\nBT /F1 9 Tf (\x00\x82) Tj ET\nendstream endobj`;
 assert.equal((await pdfText(enc(raw))).trim(), 'Á');
 
+// PDF do celular (Android): /Contents aponta para uma lista de blocos, não direto para o texto.
+const mobile = [
+  '%PDF-1.4',
+  '1 0 obj\n<</Type/Page/Contents 2 0 R /Resources<<>>>>\nendobj',
+  '2 0 obj\n[ 3 0 R  4 0 R ]\nendobj',
+  '3 0 obj\n<</Length 19>>stream\nBT (Calculo) Tj ET  \nendstream\nendobj',
+  '4 0 obj\n<</Length 19>>stream\nBT (Numerico) Tj ET \nendstream\nendobj',
+].join('\n');
+assert.equal((await pdfText(new TextEncoder().encode(mobile))).trim().replace(/\s+/g, ' '), 'Calculo Numerico');
+
 console.log('boletim.test.ts: ok');

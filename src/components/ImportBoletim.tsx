@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type MouseEvent } from 'react';
 import { Box, Dialog, Flex, Portal, Text } from '@chakra-ui/react';
 import { ExternalLink, FileUp, X } from 'lucide-react';
 import { parseBoletim, type Boletim } from '../lib/boletim.ts';
@@ -8,6 +8,14 @@ import { C } from '../theme.ts';
 import { Action, CheckMark, RawButton, plural } from './ui.tsx';
 
 const SIGAA_LOGIN = 'https://sig.ifsc.edu.br/sigaa/verTelaLogin.do';
+/** Janela separada à direita, com o app visível ao lado. Se o navegador bloquear, o link abre em outra aba. */
+const openSigaa = (e: MouseEvent) => {
+  const width = Math.min(1000, Math.round(screen.availWidth * 0.6));
+  const w = window.open(SIGAA_LOGIN, '_blank', `popup,width=${width},height=${screen.availHeight},left=${screen.availWidth - width},top=0`);
+  if (!w) return;
+  w.opener = null;
+  e.preventDefault();
+};
 
 /** Botão + janela: lê o boletim no próprio navegador e mostra o resultado antes de aplicar. */
 export function ImportBoletim({ current, onApply }: { current: number; onApply: (codes: string[], boletim: State['boletim']) => void }) {
@@ -21,7 +29,8 @@ export function ImportBoletim({ current, onApply }: { current: number; onApply: 
     const r = parseBoletim(text);
     const found = r.approved.length + r.enrolled.length > 0;
     setResult(found ? r : null);
-    setError(found ? '' : 'Não encontrei disciplinas da matriz nesse arquivo. Confira se é o Boletim Individual do SIGAA, salvo como PDF pelo navegador.');
+    const letters = text.replace(/\s/g, '').length;
+    setError(found ? '' : letters < 50 ? 'Não consegui ler texto nesse PDF. Ele pode ser uma imagem da página, como um print ou uma digitalização. Abra o boletim no navegador e use Imprimir → Salvar como PDF.' : 'Não encontrei disciplinas da matriz nesse arquivo. Confira se é o Boletim Individual do SIGAA, salvo como PDF pelo navegador.');
     setExpected([]);
   };
   const read = async (f: File) => {
@@ -29,7 +38,7 @@ export function ImportBoletim({ current, onApply }: { current: number; onApply: 
     try {
       text = await pdfText(new Uint8Array(await f.arrayBuffer()));
     } catch {
-      // PDF que não sabemos ler: cai na mesma mensagem de "nada encontrado"
+      // PDF que não sabemos ler: cai na mensagem de "não consegui ler texto"
     }
     show(text);
   };
@@ -80,7 +89,7 @@ export function ImportBoletim({ current, onApply }: { current: number; onApply: 
                 <Flex gap="8px" wrap="wrap">
                   {!result && (
                     <Action look="outline" asChild>
-                      <a href={SIGAA_LOGIN} target="_blank" rel="noreferrer">
+                      <a href={SIGAA_LOGIN} target="_blank" rel="noreferrer" onClick={openSigaa}>
                         <ExternalLink aria-hidden /> Abrir SIGAA
                       </a>
                     </Action>

@@ -170,9 +170,12 @@ export async function pdfText(file: Uint8Array<ArrayBuffer>): Promise<string> {
       if (!parsed.has(+ref[1])) parsed.set(+ref[1], parseCMap(await streamText(objs.get(+ref[1]))));
       fonts.set(name, parsed.get(+ref[1])!);
     }
-    const contents = /\/Contents\s*(?:\[([^\]]*)\]|(\d+\s+\d+\s+R))/.exec(page.head);
+    const contents = /\/Contents\s*(?:\[([^\]]*)\]|(\d+)\s+\d+\s+R)/.exec(page.head);
+    // A referência pode levar ao texto ou a uma lista de blocos (Android).
+    const target = objs.get(Number(contents?.[2]));
+    const refs = contents?.[1] ?? (target && !target.body ? target.head : `${contents?.[2]} 0 R`);
     let content = '';
-    for (const [, id] of (contents?.[1] ?? contents?.[2] ?? '').matchAll(/(\d+)\s+\d+\s+R/g)) content += `${await streamText(objs.get(+id))}\n`;
+    for (const [, id] of refs.matchAll(/(\d+)\s+\d+\s+R/g)) content += `${await streamText(objs.get(+id))}\n`;
     out.push(pageText(content, fonts));
   }
   return out.join('\n');
