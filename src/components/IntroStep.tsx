@@ -1,10 +1,10 @@
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
+import { Cena } from '#inicio';
 import { ArrowRight, CalendarDays, Eraser, FileUp, Flag, ListChecks, type LucideIcon } from 'lucide-react';
 import { curso } from '../atual.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C } from '../theme.ts';
 import { ImportBoletim } from './ImportBoletim.tsx';
-import { RobotWeek } from './RobotWeek.tsx';
 import { RawButton, plural } from './ui.tsx';
 
 /** Aba 0: diz o que é o app e leva cada pessoa ao ponto certo; quem já tem algo salvo continua ou recomeça. */
@@ -13,7 +13,7 @@ export function IntroStep({ planner, onApproved, onUpcoming, onSchedule }: { pla
   /** O que há salvo, em palavras; vazio para quem ainda não marcou nada. */
   const saved = [planned.size && plural(planned.size, 'escolhida', 'escolhidas'), approved.size && plural(approved.size, 'aprovada', 'aprovadas')].filter(Boolean).join(' · ');
   return (
-    <Box as="main" flex="1" bg="white" overflowX="clip" /* o braço pode passar da tela sem criar rolagem */>
+    <Box as="main" flex="1" bg="white" overflowX="clip" /* a cena pode passar da tela sem criar rolagem */>
       <Box maxW="1264px" mx="auto" px={{ base: '12px', md: '32px' }} pt={{ base: '24px', lg: '56px' }} pb={{ base: '24px', lg: '56px' }} display="grid" gridTemplateColumns={{ base: 'minmax(0, 1fr)', lg: 'minmax(0, 11fr) minmax(0, 9fr)' }} columnGap="72px" alignItems="center">
         <Box>
           <Heading as="h1" fontSize={{ base: '28px', lg: '44px' }} lineHeight="1.15" letterSpacing="-0.02em" fontWeight="700" color={C.dark} textWrap="balance">
@@ -22,7 +22,7 @@ export function IntroStep({ planner, onApproved, onUpcoming, onSchedule }: { pla
           <Text display={{ base: saved ? 'none' : 'block', lg: 'block' }} /* no celular, quem volta vê as opções sem rolar */ mt="10px" maxW="52ch" fontSize={{ base: '16px', lg: '18px' }} lineHeight="1.5" color={C.muted}>
             Escolha as disciplinas do curso e veja como ficam seus horários.
           </Text>
-          <RobotWeek />
+          <Cena />
         </Box>
         <Box>
           <Heading as="h2" mb="10px" fontSize="14px" lineHeight="1.35" fontWeight="700" color={C.dark}>

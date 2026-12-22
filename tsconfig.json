@@ -23,6 +23,9 @@
     "paths": {
       "#curso": [
         "./src/campi/chapeco/eca/index.ts"
+      ],
+      "#inicio": [
+        "./src/campi/chapeco/eca/inicio.ts"
       ]
     }
   },

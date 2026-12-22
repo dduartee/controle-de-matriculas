@@ -19,7 +19,7 @@ Veja sua semana montada antes de fazer a matrícula no IFSC.
 
 Tudo roda e fica no seu navegador. Não há conta, cadastro nem banco de dados.
 
-**O que fica salvo, só no seu aparelho:** as disciplinas aprovadas e escolhidas, os pedidos de quebra que você marcou e, se importar o boletim, o período de cada disciplina. "Limpar" apaga tudo isso.
+**O que fica salvo, só no seu aparelho:** as disciplinas aprovadas e escolhidas, os pedidos de quebra que você marcou e, se importar o boletim, o período de cada disciplina. "Limpar" apaga tudo isso. Ficam também dois detalhes do desenho do Início, sem dado seu: qual animação apareceu por último e se você já mexeu no braço robótico.
 
 **O boletim** é lido no próprio navegador e o PDF nunca é enviado. Notas, faltas e reprovações são descartadas na leitura. Do seu nome, só o primeiro aparece na saudação, e some ao recarregar a página.
 

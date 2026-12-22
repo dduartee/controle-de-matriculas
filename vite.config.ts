@@ -12,8 +12,9 @@ export function configOf(curso: Curso): UserConfig {
     icon: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" color="#2C7A7B">${curso.logo}</svg>`)}`,
     url: `https://${curso.host}/${curso.path}`, image: `https://${curso.host}/${curso.image}`,
   };
+  const file = (name: string) => fileURLToPath(new URL(`./src/campi/${curso.path}/${name}`, import.meta.url));
   return {
-    resolve: { alias: { '#curso': fileURLToPath(new URL(`./src/campi/${curso.path}/index.ts`, import.meta.url)) } },
+    resolve: { alias: { '#curso': file('index.ts'), '#inicio': file('inicio.ts') } },
     plugins: [react(), viteSingleFile(), { name: 'textos-do-curso', transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/\{\{(\w+)\}\}/g, (_, k: string) => texts[k]) } }],
     publicDir: false, // public/ é do site inteiro: scripts/build.ts copia para dist/
     build: {
