@@ -15,9 +15,10 @@ export const VIEWS = {
   days: { label: 'Dia a dia', hint: 'A agenda da semana, em ordem' },
 } as const;
 export type View = keyof typeof VIEWS;
-/** Proporção fixa: em pé (3:4) para o celular, deitada (4:3) para o computador. */
-export type Shape = 'phone' | 'computer';
-const SHAPES = { phone: { ratio: 3 / 4, min: 390, out: 1620 }, computer: { ratio: 4 / 3, min: 640, out: 2160 } };
+/** Folha em pé, 3:4, para o celular: largura de desenho e largura da imagem em pixels. */
+const RATIO = 3 / 4;
+const WIDTH = 390;
+const OUT = 1620;
 const PAD = 14;
 const NAME = 12;
 const SMALL = 10;
@@ -26,6 +27,7 @@ const LH = 1.25;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** Impede a quebra de linha no meio de um horário ou de uma data. */
 const glue = (s: string) => s.replaceAll(' ', '\u00a0');
+const roomOf = (e: { room: string }) => e.room.replace(/,(?=\S)/g, ', ');
 const heightOf = (lines: readonly Line[]) => lines.reduce((h, l) => h + l.size * LH, 0);
 
 let measure: CanvasRenderingContext2D | null = null;
@@ -71,9 +73,8 @@ type Text = (t: string, size: number, weight: Weight, color: string) => Line[];
 const within = (w: number): Text => (t, size, weight, color) => wrap(t, w, size, weight, color);
 
 /** Desenha na largura `W`; `row` é a altura mínima das linhas da grade. Quem chama ajusta os dois até caber. */
-function layout(state: State, view: View, shape: Shape, W: number, row: number): Piece {
+function layout(state: State, view: View, W: number, row: number): Piece {
   const full = W - PAD * 2;
-  const wide = shape === 'computer';
   const courses = [...state.planned].map((c) => BY_CODE.get(c)!);
   const colorOf = (code: string) => planColor(state.planned, code);
   const { blocks, clashKeys } = analyze(state.planned);
@@ -103,7 +104,7 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
         ? sigaaTimes(c).map((t) => ({ label: t.code, entry: t.entry, note: c.schedule.filter((e) => e.note && e.turno === t.entry.turno && e.s0 === t.entry.s0 && e.s1 === t.entry.s1).map((e) => ` (${glue(`${e.day} ${e.note!.label}`)})`).join('') }))
         : [...c.schedule].sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.s0 - b.s0).map((e) => ({ label: e.day as string, entry: e, note: e.note ? ` (${glue(e.note.label)})` : '' }));
       for (const r of rows) {
-        const room = wrap(r.entry.room.replaceAll(',', ', '), inner * 0.3, 12, 400, C.muted);
+        const room = wrap(roomOf(r.entry), inner * 0.3, 12, 400, C.muted);
         const hours = wrap(`${r.entry.start}–${r.entry.end}${r.note}`, inner - left - inner * 0.3 - 8, 14, 400, C.body);
         const label = wrap(r.label, left - 8, 22, 700, colorOf(c.code));
         const h = Math.max(heightOf(label), heightOf(hours), heightOf(room)) + 2;
@@ -118,7 +119,7 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
 
   /** Agenda: a altura de cada bloco acompanha a duração da aula. */
   const daily = (x: number, y: number, w: number): Piece => {
-    const left = wide ? 84 : 58;
+    const left = 58;
     let svg = '';
     let top = y;
     for (const d of DAYS) {
@@ -133,14 +134,14 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
         const clash = clashKeys.has(b.key);
         const hourW = 50;
         const text = within(w - left - hourW - 22);
-        const lines = [...text(noted(b), 15, 700, '#fff'), ...text(b.entry.room + (clash ? ' · choque de horário' : ''), 11, 400, '#fff')];
+        const lines = [...text(noted(b), 15, 700, '#fff'), ...text(roomOf(b.entry) + (clash ? ' · choque de horário' : ''), 11, 400, '#fff')];
         const h = Math.max((b.g1 - b.g0 + 1) * row * 0.42, heightOf(lines) + 10);
         svg += box(x + left, top, w - left, h, clash ? C.red : colorOf(b.code), 8);
         svg += put([{ text: b.entry.start, size: 14, weight: 700, color: '#fff' }, { text: b.entry.end, size: 11, weight: 400, color: '#fff' }], x + left + 10, top + (h - 31) / 2);
         svg += put(lines, x + left + hourW + 12, top + (h - heightOf(lines)) / 2);
         top += h + 4;
       }
-      svg += put([{ text: d, size: wide ? 30 : 24, weight: 700, color: C.dark }], x, start + 2);
+      svg += put([{ text: d, size: 24, weight: 700, color: C.dark }], x, start + 2);
       top += 8;
     }
     return { svg, h: top - y };
@@ -157,7 +158,7 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
       const lines = [
         ...text(b.entry.teacher, SMALL, 400, C.body),
         ...text(noted(b), NAME, 700, clash ? C.red : colorOf(b.code)),
-        ...text(b.entry.room, SMALL, 400, C.body),
+        ...text(roomOf(b.entry), SMALL, 400, C.body),
         ...(clash ? text('choque de horário', SMALL, 700, C.red) : []),
       ];
       return { b, cw, clash, lines, ...lanes.get(b.key)! };
@@ -210,7 +211,7 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
     untimed();
   } else if (view === 'list' || blocks.length === 0) {
     // Muitas disciplinas numa coluna só deixariam a letra ilegível.
-    const half = courses.length > (wide ? 5 : 8) ? Math.ceil(courses.length / 2) : 0;
+    const half = courses.length > 8 ? Math.ceil(courses.length / 2) : 0;
     const w = (full - 10) / 2;
     const [a, b] = half ? [list(PAD, y, w, courses.slice(0, half)), list(PAD + w + 10, y, w, courses.slice(half))] : [list(PAD, y, full), { svg: '', h: 0 }];
     add({ svg: a.svg + b.svg, h: Math.max(a.h, b.h) });
@@ -221,30 +222,29 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
   return { svg, h: y };
 }
 
-export function drawColinha(state: State, view: View, shape: Shape): string {
-  const { ratio, min } = SHAPES[shape];
+export function drawColinha(state: State, view: View): string {
   const FOOT = 40;
-  let W = min;
+  let W = WIDTH;
   let row = 40;
-  const room = () => W / ratio - FOOT;
+  const room = () => W / RATIO - FOOT;
   // Muita coisa: alarga a folha (a letra diminui na imagem). Sobrou espaço: a grade cresce para ocupar.
-  let page = layout(state, view, shape, W, row);
-  while (page.h > room() && W < min * 5) page = layout(state, view, shape, (W *= 1.04), row);
+  let page = layout(state, view, W, row);
+  while (page.h > room() && W < WIDTH * 5) page = layout(state, view, (W *= 1.04), row);
   // Poucas disciplinas: estreita a folha, e a letra cresce na imagem.
   if (view !== 'grid')
-    while (W > min * 0.75) {
-      const next = layout(state, view, shape, W / 1.04, row);
-      if (next.h > (W / 1.04) / ratio - FOOT) break;
+    while (W > WIDTH * 0.75) {
+      const next = layout(state, view, W / 1.04, row);
+      if (next.h > (W / 1.04) / RATIO - FOOT) break;
       page = next;
       W /= 1.04;
     }
   for (;;) {
-    const next = layout(state, view, shape, W, row + 4);
+    const next = layout(state, view, W, row + 4);
     if (next.h > room() || row > (view === 'grid' ? 110 : 200)) break;
     page = next;
     row += 4;
   }
-  const H = W / ratio;
+  const H = W / RATIO;
   const foot: Line[] = [
     ...(!SHOW_SIGAA || view === 'days' ? [] : [{ text: '2 a 6: segunda a sexta · M: manhã · T: tarde · 1 a 4: aulas', size: SMALL, weight: 400 as const, color: C.muted }]),
     { text: 'Confira no SIGAA antes de confirmar', size: SMALL, weight: 400, color: C.muted },
@@ -265,15 +265,14 @@ async function readUrl(url: string): Promise<string> {
 }
 
 /** A fonte vai embutida: um SVG usado como imagem não enxerga as da página. */
-export async function colinhaPng(state: State, view: View, shape: Shape): Promise<Blob> {
+export async function colinhaPng(state: State, view: View): Promise<Blob> {
   await Promise.all([400, 700].map((w) => document.fonts.load(`${w} 16px Inter`))); // as medidas dependem dela
   const faces = await Promise.all(([[400, regular], [700, bold]] as const).map(async ([w, url]) => `@font-face{font-family:Inter;font-weight:${w};src:url(${await dataUrl(url)})}`));
-  const { out, ratio } = SHAPES[shape];
-  const svg = drawColinha(state, view, shape).replace(/ width="[^"]*" height="[^"]*"/, ` width="${out}" height="${out / ratio}"`);
+  const svg = drawColinha(state, view).replace(/ width="[^"]*" height="[^"]*"/, ` width="${OUT}" height="${OUT / RATIO}"`);
   const img = new Image();
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('>', `><style>${faces.join('')}</style>`));
   await img.decode();
-  const canvas = Object.assign(document.createElement('canvas'), { width: out, height: out / ratio });
+  const canvas = Object.assign(document.createElement('canvas'), { width: OUT, height: OUT / RATIO });
   canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
   return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('PNG não gerado'))), 'image/png'));
 }
