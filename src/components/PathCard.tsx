@@ -10,6 +10,8 @@ const ROW = 60;
 const W = 124;
 const H = 50;
 const HEAD = 30;
+/** Linhas claras: ligam os cartões sem competir com os nomes. */
+const SOFT = 0.45;
 const LABEL: Record<PathNode, string> = { new: 'escolhida', approved: 'aprovada', missing: 'falta' };
 
 /** Mesma ordem da etapa Próximas: primeiro quem abre a sequência mais longa. */
@@ -20,8 +22,8 @@ export function PathCard({ state }: { state: State }) {
   const path = pathOf(state);
   const line = (from: string, to: string, co: boolean): LineStyle =>
     !co && path.has(from) && path.has(to)
-      ? { color: semColor(BY_CODE.get(to)!.semester), width: path.get(to) === 'new' ? 2.4 : 1.7 }
-      : { color: C.line, width: 1, opacity: 0.4 };
+      ? { color: semColor(BY_CODE.get(to)!.semester), width: path.get(to) === 'new' ? 2.4 : 1.7, opacity: SOFT }
+      : { color: C.line, width: 1, opacity: 0.2 };
 
   return (
     <Card as="section" aria-label="Caminho até as escolhidas">
@@ -95,7 +97,7 @@ function CompactPath({ path }: { path: Map<string, PathNode> }) {
               const d = a.col === b.col
                 ? `M${a.x} ${y1} C${a.x - 14} ${y1} ${b.x - 14} ${y2} ${b.x} ${y2}`
                 : `M${a.x + W} ${y1} C${(a.x + W + b.x) / 2} ${y1} ${(a.x + W + b.x) / 2} ${y2} ${b.x} ${y2}`;
-              return <path key={from + to} d={d} fill="none" stroke={semColor(BY_CODE.get(to)!.semester)} strokeWidth={path.get(to) === 'new' ? 2.4 : 1.7} />;
+              return <path key={from + to} d={d} fill="none" stroke={semColor(BY_CODE.get(to)!.semester)} strokeWidth={path.get(to) === 'new' ? 2.4 : 1.7} opacity={SOFT} />;
             })
           )}
         </svg>

@@ -44,11 +44,11 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
   const inChain = (code: string) => !root || code === root || before!.has(code) || !!after?.has(code);
 
   const line = (from: string, to: string, co: boolean): LineStyle => {
-    if (!root) return { color: C.line, width: 1.3 };
-    if (co) return from === root || to === root ? { color: C.muted, width: 1.8 } : { color: C.line, width: 1.2, opacity: 0.35 };
+    if (!root) return { color: C.line, width: 1.3, opacity: 0.6 };
+    if (co) return from === root || to === root ? { color: C.muted, width: 1.8 } : { color: C.line, width: 1.2, opacity: 0.2 };
     if (before!.has(from) && (to === root || before!.has(to))) return { color: C.blue, width: 2.2 };
     if (after?.has(to) && (from === root || after.has(from))) return { color: C.teal, width: 2.2 };
-    return { color: C.line, width: 1.2, opacity: 0.35 };
+    return { color: C.line, width: 1.2, opacity: 0.2 };
   };
 
   useEffect(() => {

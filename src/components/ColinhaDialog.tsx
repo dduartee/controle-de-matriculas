@@ -66,7 +66,7 @@ export function ColinhaDialog({ state }: { state: State }) {
               </Flex>
               <Flex direction={{ base: 'column', md: 'row' }} gap="16px" px="20px" pb="12px" overflowY="auto">
                 <Flex direction="column" gap="12px" w={{ md: '270px' }} flexShrink={0}>
-                  <Box role="radiogroup" aria-label="Como mostrar" display="grid" gap="6px" gridTemplateColumns={{ base: 'repeat(3, 1fr)', md: '1fr' }}>
+                  <Box role="radiogroup" aria-label="Como mostrar" display="grid" gap="6px" gridTemplateColumns={{ base: 'repeat(2, 1fr)', md: '1fr' }}>
                     {(Object.keys(VIEWS) as View[]).map((v) => (
                       <RawButton key={v} type="button" p="8px 10px" {...option(v === view)} onClick={() => setView(v)}>
                         <Text as="span" display="block" fontWeight="700" fontSize="13px">

@@ -15,7 +15,7 @@ export function IntroStep({ planner, onApproved, onUpcoming }: { planner: Planne
       <Box maxW="1264px" mx="auto" px={{ base: '12px', md: '32px' }} pt={{ base: '24px', lg: '56px' }} pb={{ base: '24px', lg: '56px' }} display="grid" gridTemplateColumns={{ base: 'minmax(0, 1fr)', lg: 'minmax(0, 11fr) minmax(0, 9fr)' }} columnGap="72px" alignItems="center">
         <Box>
           <Heading as="h1" fontSize={{ base: '28px', lg: '44px' }} lineHeight="1.15" letterSpacing="-0.02em" fontWeight="700" color={C.dark} textWrap="balance">
-            Monte seus horários de {META.semesterLabel}
+            Esteja no “controle” dos seus horários de {META.semesterLabel}
           </Heading>
           <Text mt="10px" maxW="52ch" fontSize={{ base: '16px', lg: '18px' }} lineHeight="1.5" color={C.muted}>
             Escolha as disciplinas do curso e veja como ficam seus horários.
