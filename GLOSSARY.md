@@ -128,6 +128,10 @@ _Avoid_: faixa, evento
 Indicação de que um horário vale só até ou a partir de uma data do período letivo (ex.: "até 22/4"). Entradas do mesmo dia e bloco com notas de sentidos opostos ("até" × "a partir") não são choque.
 _Avoid_: observação, exceção
 
+**Sábado letivo**:
+Sábado que o calendário acadêmico do câmpus conta como dia letivo; pode ter aula ou evento, e o câmpus pode mudar a data.
+_Avoid_: sábado de reposição, aula no sábado
+
 **Grade semanal**:
 Arranjo dos blocos das disciplinas escolhidas por dia e aula; é a representação, não o estado.
 _Avoid_: horário, agenda

@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Box, Drawer, Flex, Input, NativeSelect, Portal, Text, useMediaQuery } from '@chakra-ui/react';
-import { ArrowRight, Target, X } from 'lucide-react';
+import { Box, Drawer, Flex, Input, Link, NativeSelect, Portal, Text, useMediaQuery } from '@chakra-ui/react';
+import { ArrowRight, CalendarDays, Target, X } from 'lucide-react';
 import {
-  BY_CODE, COURSES, DAYS, META, SEMS,
+  BY_CODE, CALENDAR_URL, COURSES, DAYS, META, SATURDAYS, SEMS,
   ancestorsOf, byChain, descendantsOf, entryText, goalOf, lessonsPerWeek, matches, missingOf, nameOf, namesOf, statusOf, warningsOf,
   type Filter,
 } from '../lib/planner.ts';
@@ -172,6 +172,7 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
         </Text>
 
         <WeekBar planner={planner} preview={wide ? (hot ?? selected) : hot} onSchedule={onSchedule} />
+        <Saturdays />
 
         <Toolbar planner={planner} view={view} goal={goal} onView={onView} onEnter={openFirst} />
         {filtering && (
@@ -247,6 +248,32 @@ function WeekBar({ planner: { state }, preview, onSchedule }: { planner: Planner
       <Action look="primary" aria-label="Ver grade" onClick={onSchedule} px={{ base: '10px', md: '14px' }} minW="0">
         <Text as="span" display={{ base: 'none', md: 'inline' }}>Ver grade</Text> <ArrowRight aria-hidden />
       </Action>
+    </Flex>
+  );
+}
+
+function Saturdays() {
+  const dates = SATURDAYS[META.semesterLabel];
+  if (!dates) return null;
+  return (
+    <Flex as="section" aria-label="Sábados letivos" gap="12px" align="flex-start" px={{ base: '12px', md: '18px' }} py="12px" bg="white" borderWidth="1px" borderColor={C.border} rounded="12px">
+      <CalendarDays size={20} color={C.teal} aria-hidden style={{ flexShrink: 0 }} />
+      <Box flex="1" minW="0">
+        <Flex gap="6px" wrap="wrap" align="center">
+          <Text fontWeight="700" color={C.dark}>
+            {plural(dates.length, 'sábado letivo', 'sábados letivos')} em {META.semesterLabel}
+          </Text>
+          {dates.map((d) => (
+            <Tag key={d} tone="teal">{d}</Tag>
+          ))}
+        </Flex>
+        <Text mt="3px" fontSize="13px" color={C.muted}>
+          Reserve as datas. Ainda não se sabe quais disciplinas terão aula nesses dias, e o câmpus pode mudar as datas.{' '}
+          <Link href={CALENDAR_URL} target="_blank" rel="noreferrer" color={C.teal} textDecoration="underline" rounded="4px" _focusVisible={FOCUS}>
+            Ver calendário
+          </Link>
+        </Text>
+      </Box>
     </Flex>
   );
 }

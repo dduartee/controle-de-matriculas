@@ -14,6 +14,13 @@ export const namesOf = (codes: readonly string[], max = Infinity): string =>
   codes.slice(0, max).map(nameOf).join(', ') + (codes.length > max ? ` e mais ${codes.length - max}` : '');
 export const { days: DAYS, slots: SLOTS, meta: META } = PLANNER;
 
+/** Calendário acadêmico 2027 do câmpus Chapecó, que avisa que estas datas podem ser ajustadas. */
+export const CALENDAR_URL = 'https://www.ifsc.edu.br/web/campus-chapeco/calendario-academico';
+export const SATURDAYS: Record<string, readonly string[]> = {
+  '2027/1': ['15/5', '19/6'],
+  '2027/2': ['28/8', '11/9', '25/9', '16/10', '6/11'],
+};
+
 /* ---------- estado ---------- */
 
 export type Pending =

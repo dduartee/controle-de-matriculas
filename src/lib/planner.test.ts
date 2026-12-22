@@ -108,6 +108,14 @@ assert.equal(P.namesOf(['CA1', 'CA2', 'CA3'], 1), 'Cálculo I e mais 2');
 assert.deepEqual(['FI3', 'CAN', 'ESP'].map((c) => P.sigaaCode(P.BY_CODE.get(c)!)), ['2T1234', '45T34', '6M1234']);
 assert(P.COURSES.every((c) => (P.sigaaCode(c) !== '') === c.hasSchedule));
 
+// sábados letivos: toda data cai mesmo num sábado
+for (const [sem, dates] of Object.entries(P.SATURDAYS))
+  for (const d of dates) {
+    const [day, month] = d.split('/').map(Number);
+    assert.equal(new Date(Number(sem.slice(0, 4)), month - 1, day).getDay(), 6, `${d} não é sábado`);
+  }
+assert(P.SATURDAYS['2027/1'].length > 0);
+
 // dados publicados: só troca se vierem inteiros
 assert(isUsable(structuredClone(PLANNER), PLANNER));
 assert(!isUsable(null, PLANNER) && !isUsable({ ...PLANNER, courses: PLANNER.courses.slice(1) }, PLANNER) && !isUsable({ ...PLANNER, slots: [] }, PLANNER));
