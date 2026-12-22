@@ -3,18 +3,16 @@
 import regular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import bold from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
 import { C, planColor } from '../theme.ts';
-import type { Turno } from '../data/planner.types.ts';
-import { BY_CODE, DAYS, META, SIGAA_TURNO, SLOTS, analyze, lanesOf, lessonsPerWeek, missingOf, nameOf, scheduleText, sigaaCode, sigaaDay, sigaaTimes, type Block, type State } from './planner.ts';
+import type { Day, Turno } from '../data/planner.types.ts';
+import { BY_CODE, DAYS, META, SHOW_SIGAA, SIGAA_TURNO, SLOTS, analyze, lanesOf, lessonsPerWeek, missingOf, nameOf, scheduleText, sigaaDay, sigaaTimes, type Block, type State } from './planner.ts';
 
 type Weight = 400 | 700;
 interface Line { text: string; size: number; weight: Weight; color: string }
 
 export const VIEWS = {
   grid: { label: 'Grade', hint: 'A semana, com professor e sala' },
-  sigaa: { label: 'Códigos do SIGAA', hint: 'Horário como aparece na matrícula' },
-  list: { label: 'Lista', hint: 'As escolhidas, com dias e horários' },
-  days: { label: 'Dia a dia', hint: 'As aulas de cada dia, em ordem' },
-  all: { label: 'Grade e lista', hint: 'Tudo junto, com letra menor' },
+  list: { label: 'Lista', hint: 'Cada disciplina, com seus dias' },
+  days: { label: 'Dia a dia', hint: 'A agenda da semana, em ordem' },
 } as const;
 export type View = keyof typeof VIEWS;
 /** Proporção fixa: em pé (3:4) para o celular, deitada (4:3) para o computador. */
@@ -89,67 +87,69 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
     ...(missingOf(state, code).length > 0 ? text('Falta pré-requisito', 11, 700, C.amber) : []),
   ];
 
-  /** Cartões em `cols` colunas, cada um na mais curta. */
-  const cards = (x: number, y: number, w: number, cols: number, items: { color: string; lines: (text: Text) => Line[] }[]): Piece => {
-    const cw = (w - 8 * (cols - 1)) / cols;
-    const ends = Array<number>(cols).fill(0);
+  /** Uma linha por horário: dias (ou código do SIGAA) em destaque à esquerda, detalhes à direita. */
+  const list = (x: number, y: number, w: number): Piece => {
+    const left = wide ? 190 : 134;
+    const text = within(w - left - 14);
+    // Sem o código, os dias já estão em destaque; aqui só o horário e as datas.
+    const when = (days: { d: Day; note?: string }[], hours: string) =>
+      SHOW_SIGAA
+        ? `${cap(days.map(({ d, note }) => LONG[d] + (note ? ` (${glue(note)})` : '')).join(' e '))}, ${hours}`
+        : hours + days.filter((x) => x.note).map(({ d, note }) => ` (${glue(days.length > 1 ? `${LONG[d]} ${note}` : note!)})`).join('');
     let svg = '';
-    for (const it of items) {
-      const k = ends.indexOf(Math.min(...ends));
-      const lines = it.lines(within(cw - 26));
-      const h = heightOf(lines) + 16;
-      const cx = x + k * (cw + 8);
-      svg += box(cx, y + ends[k], cw, h, '#fff', 8, `stroke="${C.border}"`) + bar(cx, y + ends[k], h, it.color) + put(lines, cx + 14, y + ends[k] + 8);
-      ends[k] += h + 8;
-    }
-    return { svg, h: Math.max(...ends) };
+    let top = y;
+    courses.forEach((c, i) => {
+      const times = sigaaTimes(c);
+      const rows = (times.length ? times : [null]).map((t, k) => {
+        const same = t ? c.schedule.filter((e) => e.turno === t.entry.turno && e.s0 === t.entry.s0 && e.s1 === t.entry.s1) : [];
+        const note = (d: string) => same.find((e) => e.day === d)?.note;
+        const lines = [
+          ...(k === 0 ? text(c.name, 15, 700, C.dark) : []),
+          ...(t ? text(when(t.days.map((d) => ({ d, note: note(d)?.label })), `${t.entry.start}–${t.entry.end}`), 13, 400, C.body) : text(scheduleText(c), 12, 400, C.muted)),
+          ...(t ? text([...new Set(same.map((e) => e.room))].join(' · '), 11, 400, C.muted) : []),
+          ...(k === 0 ? warnings(c.code, text) : []),
+        ];
+        return { code: wrap(!t ? '—' : SHOW_SIGAA ? t.code : t.days.join(' '), left - 24, SHOW_SIGAA ? (wide ? 42 : 31) : wide ? 34 : 26, 700, colorOf(c.code)), lines };
+      });
+      if (i > 0) svg += box(x + 12, top, w - 24, 1, C.line);
+      for (const r of rows) {
+        const h = Math.max(row, heightOf(r.lines) + 14, heightOf(r.code) + 8);
+        svg += put(r.code, x + 14, top + (h - heightOf(r.code)) / 2) + put(r.lines, x + left, top + (h - heightOf(r.lines)) / 2);
+        top += h;
+      }
+    });
+    return { svg: card(x, y, w, top - y) + svg, h: top - y + 8 };
   };
 
-  const list = (x: number, y: number, w: number, cols: number) =>
-    cards(x, y, w, cols, courses.map((c) => ({
-      color: colorOf(c.code),
-      lines: (text) => [
-        ...text(c.name, 14, 700, C.dark),
-        ...(c.hasSchedule ? text(sigaaCode(c), 12, 700, colorOf(c.code)) : []),
-        ...text(scheduleText(c).split(' · ').map(glue).join(' · '), 12, 400, C.muted),
-        ...warnings(c.code, text),
-      ],
-    })));
-
-  const sigaa = (x: number, y: number, w: number, cols: number) =>
-    cards(x, y, w, cols, courses.map((c) => ({
-      color: colorOf(c.code),
-      lines: (text) => [
-        ...text(c.name, 13, 700, C.dark),
-        ...(c.hasSchedule ? [] : text(scheduleText(c), 12, 400, C.muted)),
-        ...sigaaTimes(c).flatMap((t) => {
-          const same = c.schedule.filter((e) => e.turno === t.entry.turno && e.s0 === t.entry.s0 && e.s1 === t.entry.s1);
-          const days = t.days.map((d) => LONG[d] + (same.find((e) => e.day === d)?.note ? ` (${same.find((e) => e.day === d)!.note!.label})` : ''));
-          return [
-            ...text(t.code, 20, 700, colorOf(c.code)),
-            ...text(`${cap(days.join(' e '))}, das ${t.entry.start} às ${t.entry.end}`, 12, 400, C.body),
-            ...text([...new Set(same.map((e) => e.room))].join(' · '), 11, 400, C.muted),
-          ];
-        }),
-        ...warnings(c.code, text),
-      ],
-    })));
-
-  const daily = (x: number, y: number, w: number, cols: number) =>
-    cards(x, y, w, cols, DAYS.map((d) => {
+  /** Agenda: a altura de cada bloco acompanha a duração da aula. */
+  const daily = (x: number, y: number, w: number): Piece => {
+    const left = wide ? 84 : 58;
+    let svg = '';
+    let top = y;
+    for (const d of DAYS) {
       const today = ordered.filter((b) => b.entry.day === d).sort((a, b) => a.g0 - b.g0);
-      return {
-        color: today.length ? C.teal : C.line,
-        lines: (text) => [
-          ...text(cap(LONG[d]), 14, 700, today.length ? C.dark : C.muted),
-          ...(today.length ? [] : text('livre', 12, 400, C.muted)),
-          ...today.flatMap((b) => [
-            ...text(`${b.entry.start}–${b.entry.end} ${noted(b)}`, 13, 700, clashKeys.has(b.key) ? C.red : colorOf(b.code)),
-            ...text(b.entry.room + (clashKeys.has(b.key) ? ' · choque de horário' : ''), 11, 400, C.muted),
-          ]),
-        ],
-      };
-    }));
+      const start = top;
+      if (today.length === 0) {
+        svg += put([{ text: d, size: 14, weight: 700, color: C.muted }], x, top + 2) + box(x + left, top + 11, w - left - 42, 1, C.line) + put([{ text: 'livre', size: 12, weight: 400, color: C.muted }], x + w - 32, top + 3);
+        top += 30;
+        continue;
+      }
+      for (const b of today) {
+        const clash = clashKeys.has(b.key);
+        const hourW = 50;
+        const text = within(w - left - hourW - 22);
+        const lines = [...text(noted(b), 15, 700, '#fff'), ...text(b.entry.room + (clash ? ' · choque de horário' : ''), 11, 400, '#fff')];
+        const h = Math.max((b.g1 - b.g0 + 1) * row * 0.42, heightOf(lines) + 10);
+        svg += box(x + left, top, w - left, h, clash ? C.red : colorOf(b.code), 8);
+        svg += put([{ text: b.entry.start, size: 14, weight: 700, color: '#fff' }, { text: b.entry.end, size: 11, weight: 400, color: '#fff' }], x + left + 10, top + (h - 31) / 2);
+        svg += put(lines, x + left + hourW + 12, top + (h - heightOf(lines)) / 2);
+        top += h + 4;
+      }
+      svg += put([{ text: d, size: wide ? 30 : 24, weight: 700, color: C.dark }], x, start + 2);
+      top += 8;
+    }
+    return { svg, h: top - y };
+  };
 
   const table = (turno: Turno, off: number, x: number, y: number, w: number): Piece => {
     const dayW = 36;
@@ -173,13 +173,13 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
     let top = y + 8;
     svg += put([{ text: turno, size: 9, weight: 700, color: C.muted }], x + 8, top + 2);
     SLOTS.slice(off, off + 4).forEach((s, i) => {
-      svg += put([{ text: `${i + 1}ª aula · ${SIGAA_TURNO[turno]}${i + 1}`, size: 11, weight: 700, color: C.dark }, { text: `${s.start}–${s.end}`, size: SMALL, weight: 400, color: C.muted }], x0 + col * (i + 0.5), top, 'middle');
+      svg += put([{ text: `${i + 1}ª aula${SHOW_SIGAA ? ` · ${SIGAA_TURNO[turno]}${i + 1}` : ''}`, size: 11, weight: 700, color: C.dark }, { text: `${s.start}–${s.end}`, size: SMALL, weight: 400, color: C.muted }], x0 + col * (i + 0.5), top, 'middle');
     });
     top += 32;
     for (const day of DAYS) {
       const today = cells.filter((c) => c.b.entry.day === day);
       const h = Math.max(row, ...today.map((c) => (heightOf(c.lines) + 12) * c.of));
-      svg += put([{ text: day, size: 13, weight: 700, color: today.length ? C.dark : C.muted }, { text: String(sigaaDay(day)), size: SMALL, weight: 400, color: C.muted }], x + 6 + dayW / 2, top + h / 2 - 14, 'middle');
+      svg += put([{ text: day, size: 13, weight: 700, color: today.length ? C.dark : C.muted }, ...(SHOW_SIGAA ? [{ text: String(sigaaDay(day)), size: SMALL, weight: 400 as const, color: C.muted }] : [])], x + 6 + dayW / 2, top + h / 2 - (SHOW_SIGAA ? 14 : 8), 'middle');
       for (let i = 0; i < 4; i++) svg += box(x0 + col * i + 1, top + 1, col - 2, h - 2, C.page, 4, `stroke="${C.border}"`);
       for (const c of today) {
         const lane = h / c.of;
@@ -204,23 +204,19 @@ function layout(state: State, view: View, shape: Shape, W: number, row: number):
   let y = PAD;
   let svg = put([{ text: `Minha grade ${META.semesterLabel}`, size: 19, weight: 700, color: C.dark }, { text: `${n} ${n === 1 ? 'disciplina' : 'disciplinas'} · ${lessons} ${lessons === 1 ? 'aula' : 'aulas'}/semana`, size: 11, weight: 400, color: C.muted }], PAD, y);
   y += 46;
-  const cols = Math.max(1, Math.floor(full / 290));
   const add = (p: Piece) => { svg += p.svg; y += p.h; };
-  if (view === 'sigaa') add(sigaa(PAD, y, full, cols));
-  else if (view === 'days') add(daily(PAD, y, full, cols));
-  else if (view === 'list' || blocks.length === 0) add(list(PAD, y, full, cols));
-  else if (view === 'grid') {
+  const rest = courses.filter((c) => !c.hasSchedule);
+  const untimed = () => {
+    const lines = rest.length ? wrap(`Sem horário: ${rest.map((c) => c.name).join(', ')}`, full, 11, 400, C.body) : [];
+    add({ svg: put(lines, PAD, y), h: heightOf(lines) });
+  };
+  if (view === 'days' && blocks.length > 0) {
+    add(daily(PAD, y, full));
+    untimed();
+  } else if (view === 'list' || blocks.length === 0) add(list(PAD, y, full));
+  else {
     add(grid(PAD, y, full));
-    const rest = courses.filter((c) => !c.hasSchedule);
-    if (rest.length) add({ svg: put(wrap(`Sem horário: ${rest.map((c) => c.name).join(', ')}`, full, 11, 400, C.body), PAD, y), h: heightOf(wrap(`Sem horário: ${rest.map((c) => c.name).join(', ')}`, full, 11, 400, C.body)) + 6 });
-  } else if (wide) {
-    const side = Math.max(210, full * 0.28);
-    const a = grid(PAD, y, full - side - 12);
-    const b = list(PAD + full - side, y, side, 1);
-    add({ svg: a.svg + b.svg, h: Math.max(a.h, b.h) });
-  } else {
-    add(grid(PAD, y, full));
-    add(list(PAD, y, full, Math.max(2, cols)));
+    untimed();
   }
   return { svg, h: y };
 }
@@ -234,7 +230,6 @@ export function drawColinha(state: State, view: View, shape: Shape): string {
   // Muita coisa: alarga a folha (a letra diminui na imagem). Sobrou espaço: a grade cresce para ocupar.
   let page = layout(state, view, shape, W, row);
   while (page.h > room() && W < min * 5) page = layout(state, view, shape, (W *= 1.04), row);
-  if (view === 'grid' || view === 'all')
     for (;;) {
       const next = layout(state, view, shape, W, row + 4);
       if (next.h > room() || row > 110) break;
@@ -243,7 +238,7 @@ export function drawColinha(state: State, view: View, shape: Shape): string {
     }
   const H = W / ratio;
   const foot: Line[] = [
-    ...(view === 'days' ? [] : [{ text: '2 a 6: segunda a sexta · M: manhã · T: tarde · 1 a 4: aulas', size: SMALL, weight: 400 as const, color: C.muted }]),
+    ...(!SHOW_SIGAA || view === 'days' ? [] : [{ text: '2 a 6: segunda a sexta · M: manhã · T: tarde · 1 a 4: aulas', size: SMALL, weight: 400 as const, color: C.muted }]),
     { text: 'Confira no SIGAA antes de confirmar', size: SMALL, weight: 400, color: C.muted },
   ];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Inter, sans-serif">${box(0, 0, W, H, C.page)}${page.svg}${put(foot, PAD, H - 10 - heightOf(foot))}</svg>`;

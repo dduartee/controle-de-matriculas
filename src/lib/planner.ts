@@ -246,6 +246,8 @@ export const entryText = (e: ScheduleEntry): string => `${e.day} ${e.start}–${
 export const scheduleText = (c: Course): string =>
   c.hasSchedule ? c.schedule.map(entryText).join(' · ') : `sem horário em ${META.semesterLabel}`;
 
+/** Mostra os códigos de horário do SIGAA na etapa 3 e na colinha. Desligado até conferir a regra com o SIGAA do IFSC. */
+export const SHOW_SIGAA: boolean = false;
 /** Letra do turno no código de horário do SIGAA. */
 export const SIGAA_TURNO: Record<Turno, string> = { Matutino: 'M', Vespertino: 'T' };
 /** Número do dia no SIGAA: segunda é 2, sexta é 6. */

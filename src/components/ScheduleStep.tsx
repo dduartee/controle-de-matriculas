@@ -1,6 +1,6 @@
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
 import { ArrowLeft, Info, Link2Off, Trash2, TriangleAlert } from 'lucide-react';
-import { BY_CODE, lessonsPerWeek, nameOf, planText, scheduleText, sigaaCode, warningsOf, type State, type Warning } from '../lib/planner.ts';
+import { BY_CODE, SHOW_SIGAA, lessonsPerWeek, nameOf, planText, scheduleText, sigaaCode, warningsOf, type State, type Warning } from '../lib/planner.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C, planColor } from '../theme.ts';
 import { ColinhaDialog } from './ColinhaDialog.tsx';
@@ -98,7 +98,7 @@ function Chosen({ planner }: { planner: Planner }) {
                   <b>{c.name}</b>
                 </Text>
                 <Text fontSize="12px" color={C.muted}>
-                  {c.hasSchedule && (
+                  {SHOW_SIGAA && c.hasSchedule && (
                     <Text as="span" fontWeight="700" title="Horário no padrão do SIGAA">
                       {sigaaCode(c)} ·{' '}
                     </Text>

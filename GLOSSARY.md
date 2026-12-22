@@ -97,7 +97,7 @@ _Avoid_: liberação, dispensa (é o resultado de validação no boletim)
 ## Horários e grade
 
 **Código de horário**:
-Horário no padrão do SIGAA: dias (2 a 6, segunda a sexta), turno (M ou T) e aulas (1 a 4). Ex.: 45T34 é quarta e quinta, 3ª e 4ª aulas da tarde.
+Horário no padrão do SIGAA: dias (2 a 6, segunda a sexta), turno (M ou T) e aulas (1 a 4). Ex.: 45T34 é quarta e quinta, 3ª e 4ª aulas da tarde. Ainda não aparece na tela (`SHOW_SIGAA`).
 _Avoid_: sigla do horário
 
 **Colinha**:
