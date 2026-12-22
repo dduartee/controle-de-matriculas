@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { Box, Button, Flex, Heading, Text, chakra, type BoxProps, type ButtonProps, type FlexProps } from '@chakra-ui/react';
+import { plural } from '../lib/text.ts';
 import { Check } from 'lucide-react';
 import { SLOTS, analyze, clashesOf, isWaived, missingOf, nameOf, namesOf, statusOf, type State } from '../lib/planner.ts';
 import { C, FOCUS, SHADOW, TONES, type Tone } from '../theme.ts';
 
-export const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+export { plural };
 
 export function Tag({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (

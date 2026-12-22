@@ -4,7 +4,8 @@ import { LOGO } from './logo.ts';
 import { SITE } from './observability.ts';
 import regular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import bold from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
-import { C, planColor } from '../theme.ts';
+import { C, planColor } from './colors.ts';
+import { esc, plural } from './text.ts';
 import type { Turno } from '../data/planner.types.ts';
 import { BY_CODE, DAYS, META, SHOW_SIGAA, SIGAA_TURNO, SLOTS, analyze, lanesOf, lessonsPerWeek, missingOf, nameOf, scheduleText, sigaaDay, sigaaTimes, type Block, type State } from './planner.ts';
 
@@ -27,7 +28,6 @@ const NAME = 12;
 const SMALL = 10;
 const LH = 1.25;
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** Impede a quebra de linha no meio de um horário ou de uma data. */
 const glue = (s: string) => s.replaceAll(' ', '\u00a0');
 const roomOf = (e: { room: string }) => e.room.replace(/,(?=\S)/g, ', ');
@@ -229,7 +229,7 @@ function layout(state: State, view: View, W: number, row: number): Piece {
 
   const n = state.planned.size;
   const lessons = lessonsPerWeek(state.planned);
-  const top = heading(W, `${n} ${n === 1 ? 'disciplina' : 'disciplinas'} · ${lessons} ${lessons === 1 ? 'aula' : 'aulas'}/semana`);
+  const top = heading(W, `${plural(n, 'disciplina', 'disciplinas')} · ${plural(lessons, 'aula', 'aulas')}/semana`);
   let y = top.h;
   let svg = top.svg;
   const add = (p: Piece) => { svg += p.svg; y += p.h; };

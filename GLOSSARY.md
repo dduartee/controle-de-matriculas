@@ -97,16 +97,24 @@ _Avoid_: liberação, dispensa (é o resultado de validação no boletim)
 ## Horários e grade
 
 **Código de horário**:
-Horário no padrão do SIGAA: dias (2 a 6, segunda a sexta), turno (M ou T) e aulas (1 a 4). Ex.: 45T34 é quarta e quinta, 3ª e 4ª aulas da tarde. Ainda não aparece na tela (`SHOW_SIGAA`).
+Horário no padrão do SIGAA: dias (2 a 6, segunda a sexta), turno (M ou T) e aulas (1 a 4). Ex.: 45T34 é quarta e quinta, 3ª e 4ª aulas da tarde.
 _Avoid_: sigla do horário
 
 **Colinha**:
-Imagem da grade e das escolhidas, baixada na última etapa para consultar durante a matrícula. Nunca traz aprovadas nem dados do boletim.
+Imagem da grade e das escolhidas, baixada ou enviada na última etapa para consultar durante a matrícula. Nunca traz aprovadas nem dados do boletim.
 _Avoid_: comprovante, exportação
 
+**Forma da colinha**:
+Jeito de organizar a mesma colinha: Horários (um quadro por turno), Horários unificados (os dois turnos num quadro só), Lista (por disciplina) ou Dia a dia (por dia).
+_Avoid_: modelo, layout, tipo
+
 **Link das escolhidas**:
-Endereço do site com os códigos das escolhidas, para continuar em outro aparelho ou mandar a alguém. É uma cópia: mudar de um lado não muda do outro. A prévia dele no WhatsApp mostra essas disciplinas. Nunca traz aprovadas nem dados do boletim.
+Endereço do site com os códigos das escolhidas, para continuar em outro aparelho ou mandar a alguém. É uma cópia: mudar de um lado não muda do outro. Nunca traz aprovadas nem dados do boletim.
 _Avoid_: link da grade, convite
+
+**Prévia do link**:
+Cartão com imagem, título e descrição que apps de mensagem mostram junto de um link. No link das escolhidas traz as disciplinas e a semana; nos outros, é a mesma para todos.
+_Avoid_: miniatura, card
 
 **Horário de oferta**:
 Entrada da oferta do período letivo para uma disciplina: dia, bloco, sala, professor, turma e, às vezes, nota de vigência.
@@ -190,5 +198,5 @@ _Avoid_: seta, linha
 ## Avisos
 
 **Aviso**:
-Mensagem derivada do estado atual sobre um problema ou conferência, classificada em grave (choque entre escolhidas, escolhida sem pré-requisito aprovado) ou informativo (sem horário, exigência de período, co-requisito fora da grade, aprovada irregular). Aviso grave oferece a ação "Tirar X".
+Mensagem derivada do estado atual sobre um problema ou conferência, classificada em grave (choque entre escolhidas, escolhida sem pré-requisito aprovado), quebra a pedir (escolhida bloqueada para a qual o estudante vai pedir quebra) ou informativo (sem horário, exigência de período, co-requisito fora da grade, aprovada irregular). Aviso grave oferece a ação "Tirar X".
 _Avoid_: alerta, erro, warning

@@ -1,4 +1,5 @@
 // Quem guardou o arquivo do app continua com os dados em dia: ele busca a versão publicada no repositório.
+import { SITE } from '../lib/observability.ts';
 import type { PlannerData } from './planner.types.ts';
 
 const DATA_URL = 'https://raw.githubusercontent.com/dduartee/controle-de-matriculas/main/src/data/planner.data.json';
@@ -36,6 +37,7 @@ export function newerData(builtIn: PlannerData): PlannerData {
 
 /** Busca os dados publicados; true se guardou uma versão mais nova que `now`. Sem internet, false. */
 export async function fetchLatest(now: PlannerData): Promise<boolean> {
+  if (location.hostname === SITE) return false; // o site já vem com os dados da main: nada a buscar fora
   try {
     const r = await fetch(DATA_URL, { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer' });
     const data: unknown = r.ok ? await r.json() : null;

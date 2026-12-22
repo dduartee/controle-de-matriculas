@@ -5,7 +5,7 @@ import { ImageResponse } from '@vercel/og';
 import { C, planColor } from '../src/lib/colors.ts';
 import { LOGO } from '../src/lib/logo.ts';
 import { DAYS, META, analyze, fromLink, lanesOf, lessonsPerWeek, nameOf } from '../src/lib/planner.ts';
-import { count } from '../src/lib/preview.ts';
+import { plural } from '../src/lib/text.ts';
 
 // Caminhos por extenso: é assim que a Vercel descobre quais arquivos levar junto.
 const fonts = Promise.all([
@@ -38,7 +38,7 @@ export async function GET(request: Request): Promise<Response> {
         <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', flexDirection: 'column', width: 605 }}>
             <div style={{ fontSize: 50, fontWeight: 700, letterSpacing: -1 }}>{`Meus horários ${META.semesterLabel}`}</div>
-            <div style={{ fontSize: 26, color: C.muted, marginBottom: 20 }}>{`${count(codes.length, 'disciplina', 'disciplinas')} · ${count(lessonsPerWeek(planned), 'aula', 'aulas')}/semana`}</div>
+            <div style={{ fontSize: 26, color: C.muted, marginBottom: 20 }}>{`${plural(codes.length, 'disciplina', 'disciplinas')} · ${plural(lessonsPerWeek(planned), 'aula', 'aulas')}/semana`}</div>
             {shown.map((c) => (
               <div key={c} style={{ display: 'flex', alignItems: 'center', height: 54 }}>
                 <div style={{ width: 9, height: 38, borderRadius: 4, background: planColor(planned, c), marginRight: 16 }} />

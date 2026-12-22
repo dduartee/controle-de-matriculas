@@ -12,7 +12,27 @@ Veja sua semana montada antes de fazer a matrícula em Engenharia de Controle e 
 - Baixe ou compartilhe a colinha, uma imagem dos horários para consultar na hora da matrícula.
 - Envie suas escolhidas por link, para continuar em outro aparelho ou outra pessoa alterar.
 
-O app roda no navegador, e o boletim nunca é enviado. As escolhas só saem dele se você compartilhar: o link das escolhidas leva os códigos das disciplinas (`?e=`), e o site os usa para montar a prévia que aparece em apps como o WhatsApp. Ao abrir, o app busca neste repositório se há dados mais novos. O site publicado também conta visitas e mede a velocidade com a Vercel, sem cookies; o HTML baixado ou gerado por você não mede nada.
+## Privacidade
+
+Tudo roda e fica no seu navegador. Não há conta, cadastro nem banco de dados.
+
+**O que fica salvo, só no seu aparelho:** as disciplinas aprovadas e escolhidas, os pedidos de quebra que você marcou e, se importar o boletim, o período de cada disciplina. "Limpar" apaga tudo isso.
+
+**O boletim** é lido no próprio navegador e o PDF nunca é enviado. Notas, faltas e reprovações são descartadas na leitura. Do seu nome, só o primeiro aparece na saudação, e some ao recarregar a página.
+
+**O que sai do navegador**
+
+| Quando | O que vai | Para onde |
+|---|---|---|
+| Você envia o link das escolhidas | Os códigos das disciplinas (`?e=`) | A quem você enviar e, quando o link é aberto, ao servidor na Vercel, que monta a prévia mostrada em apps como o WhatsApp |
+| Você compartilha a colinha | A imagem dos horários e o link | Ao app que você escolher |
+| Você abre o site | Visita e velocidade de carregamento: página, site de origem, localização aproximada, navegador e tipo de aparelho | À [Vercel](https://vercel.com/docs/analytics/privacy-policy), sem cookies |
+| Você abre o HTML baixado | Só um pedido dos horários mais novos | Ao GitHub |
+
+- Aprovadas, boletim e nome nunca entram no link, na colinha nem na contagem de visitas.
+- As escolhidas são retiradas do endereço antes de a visita ser contada.
+- Não guardamos os links. A Vercel, que hospeda o site, pode manter registros de acesso com o endereço aberto e uma cópia temporária da prévia.
+- Os links para o SIGAA e o IFSC abrem os sites deles, com as regras deles.
 
 ## Dados
 
@@ -30,7 +50,7 @@ npm run validate # confere os dados de horário
 npm run build    # gera um único arquivo: dist/index.html
 ```
 
-As regras ficam em `src/lib/`, a interface em `src/components/` e os dados de 2027/1 em `src/data/planner.data.json`. Os termos usados estão em `GLOSSARY.md`.
+As regras ficam em `src/lib/`, a interface em `src/components/` e os dados de 2027/1 em `src/data/planner.data.json`. Os termos usados estão em `GLOSSARY.md`, a organização do código em [`docs/arquitetura.md`](docs/arquitetura.md) e o motivo de cada decisão em [`docs/adr/`](docs/adr/).
 
 ## Licença
 
