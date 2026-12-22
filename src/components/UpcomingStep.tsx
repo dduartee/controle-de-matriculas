@@ -3,7 +3,7 @@ import { Box, Drawer, Flex, Input, Link, NativeSelect, Portal, Text, useMediaQue
 import { ArrowRight, CalendarDays, ChevronDown, Target, X } from 'lucide-react';
 import {
   BY_CODE, CALENDAR_URL, COURSES, DAYS, META, SATURDAYS, SEMS,
-  ancestorsOf, byChain, descendantsOf, entryText, goalOf, lessonsPerWeek, matches, missingOf, nameOf, namesOf, statusOf, warningsOf,
+  ancestorsOf, byUpcoming, descendantsOf, entryText, goalOf, lessonsPerWeek, matches, missingOf, nameOf, namesOf, statusOf, warningsOf,
   type Filter,
 } from '../lib/planner.ts';
 import type { Planner } from '../state/usePlanner.ts';
@@ -139,7 +139,7 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
   const rows = SEMS.map((sem) => ({
     sem,
     // Sem linhas para preservar, o celular esconde o que o filtro exclui.
-    codes: remaining.filter((c) => c.semester === sem && (lined || foundCodes.has(c.code))).map((c) => c.code).sort(byChain),
+    codes: remaining.filter((c) => c.semester === sem && (lined || foundCodes.has(c.code))).map((c) => c.code).sort(byUpcoming),
   })).filter((r) => r.codes.length);
 
   const details = selected && (
@@ -167,7 +167,7 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
         <StepHeading title={planner.name ? `${planner.name}, o que você vai pegar em ${META.semesterLabel}?` : `O que você quer cursar em ${META.semesterLabel}?`}>
           Marque as que quer cursar. Clique no cartão para ver os detalhes.
           {/* No celular a lista precisa aparecer já na primeira tela. */}
-          <Text as="span" display={{ base: 'none', md: 'inline' }}> Em cada semestre, aparecem primeiro as que são pré-requisito de mais disciplinas.</Text>
+          <Text as="span" display={{ base: 'none', md: 'inline' }}> Em cada semestre, aparecem primeiro as Atividades de Extensão e depois as que são pré-requisito de mais disciplinas.</Text>
         </StepHeading>
         <Text display={{ base: 'none', md: 'block' }} fontSize="13px" color={C.muted}>
           Dados do SIGAA e do site do IFSC. Confira antes da matrícula.

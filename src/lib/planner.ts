@@ -109,6 +109,10 @@ export function chainLengthOf(code: string): number {
 export const byChain = (a: string, b: string): number =>
   chainLengthOf(b) - chainLengthOf(a) || descendantsOf(b).size - descendantsOf(a).size;
 
+const isExtension = (code: string): boolean => nameOf(code).startsWith('Atividades de Extensão');
+/** Ordem dentro do semestre em Próximas: Atividades de Extensão sempre na frente, depois a maior sequência. */
+export const byUpcoming = (a: string, b: string): number => Number(isExtension(b)) - Number(isExtension(a)) || byChain(a, b);
+
 export const missingOf = (s: State, code: string): string[] => prereqsOf(code).filter((p) => !s.approved.has(p));
 
 export type Status = 'approved' | 'available' | 'blocked';

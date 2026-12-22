@@ -80,6 +80,10 @@ assert.deepEqual(P.missingOf(base, 'ADE'), ['AE2', 'MIC', 'ISM', 'TC1', 'ACE', '
 assert.deepEqual([P.pathOf(base).size, P.pathOf(base).get('ESP'), P.pathOf(base).get('CAN')], [31, 'missing', 'new']);
 
 // ordem no semestre: quem abre a sequência mais longa vem antes
+for (const sem of P.SEMS) {
+  const ext = P.semCourses(sem).map((c) => c.code).sort(P.byUpcoming).map((c) => P.nameOf(c).startsWith('Atividades de Extensão'));
+  assert(ext.lastIndexOf(true) < 1, `extensão em primeiro no semestre ${sem}`);
+}
 assert(P.byChain('CAN', 'FI3') < 0 && P.chainLengthOf('FI3') === 0);
 for (const c of P.COURSES) for (const d of P.dependentsOf(c.code)) assert(P.chainLengthOf(c.code) > P.chainLengthOf(d));
 
