@@ -1,7 +1,6 @@
 // Rodar: npm test
 import assert from 'node:assert/strict';
 import { PLANNER } from '../data/index.ts';
-import { isUsable, newerData } from '../data/latest.ts';
 import type { Day, Turno, TurnoSlotIndex } from '../data/planner.types.ts';
 import * as P from './planner.ts';
 
@@ -131,11 +130,6 @@ for (const [sem, dates] of Object.entries(P.SATURDAYS))
     assert.equal(new Date(Number(sem.slice(0, 4)), month - 1, day).getDay(), 6, `${d} não é sábado`);
   }
 assert(P.SATURDAYS['2027/1'].length > 0);
-
-// dados publicados: só troca se vierem inteiros
-assert(isUsable(structuredClone(PLANNER), PLANNER));
-assert(!isUsable(null, PLANNER) && !isUsable({ ...PLANNER, courses: PLANNER.courses.slice(1) }, PLANNER) && !isUsable({ ...PLANNER, slots: [] }, PLANNER));
-assert.equal(newerData(PLANNER), PLANNER);
 
 // prévia do link: troca todas as etiquetas; sem disciplinas conhecidas, não mexe na página
 const { withPreview } = await import('./preview.ts');

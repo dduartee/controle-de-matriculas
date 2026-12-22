@@ -254,7 +254,7 @@ function layout(state: State, view: View, W: number, row: number): Piece {
   return { svg, h: y };
 }
 
-export function drawColinha(state: State, view: View): string {
+function drawColinha(state: State, view: View): string {
   const FOOT = 40;
   let W = WIDTH;
   let row = 40;

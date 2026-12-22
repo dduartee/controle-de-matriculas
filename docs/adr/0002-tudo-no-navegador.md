@@ -6,7 +6,6 @@ O app é só do lado do cliente. Não há conta nem banco de dados, e nada do qu
 
 - **Contagem de visitas e velocidade de carregamento**, sem cookies e só no site. As escolhidas saem do endereço antes de a medição começar.
 - **Link das escolhidas**, só se o estudante enviar: quem o abre manda os códigos das disciplinas ao servidor, que monta a prévia (ADR 0004 e 0005).
-- **Busca de dados mais novos no GitHub**, só no HTML baixado e sem enviar nada do estudante (ADR 0003).
 
 Qualquer conexão nova é uma mudança desta decisão, não um detalhe.
 

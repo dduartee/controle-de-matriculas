@@ -5,7 +5,6 @@ import { ConfirmDialog } from './components/ConfirmDialog.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
 import { IntroStep } from './components/IntroStep.tsx';
-import { NewData } from './components/NewData.tsx';
 import { ScheduleStep } from './components/ScheduleStep.tsx';
 import { SharedLink } from './components/SharedLink.tsx';
 import { NAV_SPACE, Steps, type Step } from './components/Steps.tsx';
@@ -27,7 +26,6 @@ export default function App() {
     <Flex direction="column" minH="100vh" pb={NAV_SPACE} css={{ '--nav': NAV_SPACE }}>
       <Header />
       <Steps state={planner.state} step={step} onStep={go} />
-      <NewData />
 
       {step === 0 && <IntroStep planner={planner} onApproved={() => go(1)} onUpcoming={() => go(2)} onSchedule={() => go(3)} />}
       {step === 1 && <ApprovedStep planner={planner} onNext={() => go(2)} />}

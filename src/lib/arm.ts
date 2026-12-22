@@ -10,7 +10,7 @@ export type Joint = 'base' | 'shoulder' | 'elbow' | 'wrist';
 
 export interface SketchBlock { day: number; from: number; to: number; color: string; side?: 'left' | 'right' }
 
-export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 export const center = (r: Rect): Pt => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 
 export function armLayout(width: number, large: boolean, blocks: readonly SketchBlock[]) {

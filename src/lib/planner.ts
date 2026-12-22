@@ -4,7 +4,7 @@ import type { Course, Day, ScheduleEntry, Turno } from '../data/planner.types.ts
 
 export const COURSES: readonly Course[] = PLANNER.courses;
 export const BY_CODE = new Map(COURSES.map((c) => [c.code, c]));
-export const DEPENDENTS = new Map<string, string[]>(COURSES.map((c) => [c.code, []]));
+const DEPENDENTS = new Map<string, string[]>(COURSES.map((c) => [c.code, []]));
 for (const c of COURSES) for (const p of c.prerequisites) DEPENDENTS.get(p)?.push(c.code);
 export const SEMS: readonly number[] = [...new Set(COURSES.map((c) => c.semester))].sort((a, b) => a - b);
 
@@ -89,7 +89,7 @@ function walk(starts: readonly string[], next: (x: string) => readonly string[])
   return out;
 }
 
-export const prereqsOf = (code: string): readonly string[] => BY_CODE.get(code)?.prerequisites ?? [];
+const prereqsOf = (code: string): readonly string[] => BY_CODE.get(code)?.prerequisites ?? [];
 export const dependentsOf = (code: string): readonly string[] => DEPENDENTS.get(code) ?? [];
 export const ancestorsOf = (code: string): Set<string> => walk([code], prereqsOf);
 export const descendantsOf = (code: string): Set<string> => walk([code], dependentsOf);

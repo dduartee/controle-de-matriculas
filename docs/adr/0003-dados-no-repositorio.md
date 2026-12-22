@@ -1,9 +1,10 @@
 # Os dados do período são um JSON no repositório
 
-Currículo e horários ficam em `src/data/planner.data.json`, embutidos no build. O HTML baixado também busca esse arquivo na `main` do GitHub ao abrir e guarda a versão mais nova, para não ficar com horários antigos. O site não busca: cada mudança na `main` já o publica de novo.
+Currículo e horários ficam em `src/data/planner.data.json`, embutidos no build. Cada mudança na `main` publica o site de novo, então ele nunca precisa buscar dados fora.
+
+O app já buscou esse arquivo no GitHub ao abrir, para atualizar cópias baixadas do HTML. Saiu porque ninguém distribui o arquivo, e era uma conexão externa a mais (ADR 0002).
 
 ## Consequências
 
-- A `main` é uma interface pública: mudar o caminho ou o formato do JSON deixa sem atualização os arquivos já baixados.
-- O dado baixado só é aceito se tiver a mesma forma, os mesmos dias e aulas e nenhuma disciplina a menos. Senão, vale o embutido.
-- Corrigir um horário é um commit no JSON com `generatedAt` mais novo, conferido por `npm run validate`.
+- Corrigir um horário é um commit no JSON, conferido por `npm run validate`.
+- Uma cópia baixada do HTML fica com os horários do dia em que foi baixada.

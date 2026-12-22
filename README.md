@@ -27,7 +27,6 @@ Tudo roda e fica no seu navegador. Não há conta, cadastro nem banco de dados.
 | Você envia o link das escolhidas | Os códigos das disciplinas (`?e=`) | A quem você enviar e, quando o link é aberto, ao servidor na Vercel, que monta a prévia mostrada em apps como o WhatsApp |
 | Você compartilha a colinha | A imagem dos horários e o link | Ao app que você escolher |
 | Você abre o site | Visita e velocidade de carregamento: página, site de origem, localização aproximada, navegador e tipo de aparelho | À [Vercel](https://vercel.com/docs/analytics/privacy-policy), sem cookies |
-| Você abre o HTML baixado | Só um pedido dos horários mais novos | Ao GitHub |
 
 - Aprovadas, boletim e nome nunca entram no link, na colinha nem na contagem de visitas.
 - As escolhidas são retiradas do endereço antes de a visita ser contada.

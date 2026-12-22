@@ -3,7 +3,7 @@
 Termos do domínio em [`GLOSSARY.md`](../GLOSSARY.md); decisões e motivos em [`adr/`](adr/).
 
 ```
-            planner.data.json ──► src/data ◄── versão mais nova na main do GitHub (só no HTML baixado)
+            planner.data.json ──► src/data
                                      │
                                      ▼
   boletim em PDF ─► pdfText ─► boletim ─► planner ◄── link (?e=)
@@ -21,7 +21,7 @@ Termos do domínio em [`GLOSSARY.md`](../GLOSSARY.md); decisões e motivos em [`
 
 | Módulo | O que esconde |
 |---|---|
-| `src/data` | De onde vêm os dados: embutidos ou a versão mais nova guardada. Quem usa só vê `PLANNER`. |
+| `src/data` | Os dados do período, embutidos no build. Quem usa só vê `PLANNER`. |
 | `src/lib/planner.ts` | Todas as regras: liberar, choque, avisos, caminho e formato do link. Cada ação recebe o estado e devolve outro. |
 | `src/state/usePlanner.ts` | Ligação das regras com o React e o salvamento. É o único que lê e grava o estado salvo. |
 | `src/lib/pdfText.ts`, `boletim.ts` | Leitura do PDF e do texto do boletim. Saem só as disciplinas aprovadas e em curso, com o período letivo, e o primeiro nome para a saudação; notas, faltas e o resto ficam para trás. |
