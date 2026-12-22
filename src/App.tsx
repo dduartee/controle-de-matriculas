@@ -29,7 +29,7 @@ export default function App() {
       <Steps state={planner.state} step={step} onStep={go} />
       <NewData />
 
-      {step === 0 && <IntroStep planner={planner} onApproved={() => go(1)} onUpcoming={() => go(2)} />}
+      {step === 0 && <IntroStep planner={planner} onApproved={() => go(1)} onUpcoming={() => go(2)} onSchedule={() => go(3)} />}
       {step === 1 && <ApprovedStep planner={planner} onNext={() => go(2)} />}
       {step === 2 && <UpcomingStep planner={planner} view={view} onView={setView} onSchedule={() => go(3)} />}
       {step === 3 && <ScheduleStep planner={planner} onBack={() => go(2)} />}

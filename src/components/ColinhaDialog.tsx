@@ -3,9 +3,15 @@ import { Box, Dialog, Flex, Portal, Text } from '@chakra-ui/react';
 import { Download, Share2, X } from 'lucide-react';
 import { VIEWS, colinhaPng, type View } from '../lib/colinha.ts';
 import { linkOf } from '../lib/link.ts';
-import { META, type State } from '../lib/planner.ts';
+import { META, analyze, fold, lessonsPerWeek, type State } from '../lib/planner.ts';
 import { C } from '../theme.ts';
-import { Action, RawButton } from './ui.tsx';
+import { Action, RawButton, plural } from './ui.tsx';
+
+/** Ex.: colinha-12-aulas-3-dias-lista.png */
+function fileName(planned: State['planned'], view: View): string {
+  const days = new Set(analyze(planned).blocks.map((b) => b.entry.day)).size;
+  return `${fold(`colinha ${plural(lessonsPerWeek(planned), 'aula', 'aulas')} ${plural(days, 'dia', 'dias')} ${VIEWS[view].label}`).replaceAll(' ', '-')}.png`;
+}
 
 /** Botão + janela: escolhe a forma da colinha, mostra a prévia e baixa ou compartilha a imagem. */
 export function ColinhaDialog({ state }: { state: State }) {
@@ -26,7 +32,7 @@ export function ColinhaDialog({ state }: { state: State }) {
       (b) => {
         if (!live) return;
         setUrl((made = URL.createObjectURL(b)));
-        setFile(new File([b], `horarios-${META.semesterLabel.replace('/', '-')}-${view}.png`, { type: 'image/png' }));
+        setFile(new File([b], fileName(state.planned, view), { type: 'image/png' }));
       },
       () => live && setFailed(true)
     );
