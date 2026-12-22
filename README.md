@@ -27,3 +27,7 @@ npm run build    # gera um único arquivo: dist/index.html
 ```
 
 As regras ficam em `src/lib/`, a interface em `src/components/` e os dados de 2027/1 em `src/data/planner.data.json`. Os termos usados estão em `GLOSSARY.md`.
+
+## Licença
+
+Código sob a [licença MIT](LICENSE). Os horários e requisitos são informações públicas do IFSC e não fazem parte dela.
