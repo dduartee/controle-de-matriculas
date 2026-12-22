@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "node src/lib/planner.test.ts && node src/lib/boletim.test.ts",
+    "test": "node src/lib/planner.test.ts && node src/lib/boletim.test.ts && node src/lib/arm.test.ts",
     "validate": "node scripts/validate-data.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
