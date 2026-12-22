@@ -7,6 +7,7 @@ Veja sua semana montada antes de fazer a matrícula em Engenharia de Controle e 
 - Marque as disciplinas aprovadas ou importe o boletim do SIGAA em PDF.
 - Veja quais estão liberadas, o que cada uma abre no curso e os choques de horário.
 - Monte a grade semanal e acompanhe o caminho até as disciplinas escolhidas.
+- Baixe a colinha, uma imagem da grade para consultar na hora da matrícula.
 
 Tudo roda no navegador: o boletim e as escolhas não são enviados a lugar nenhum. Ao abrir, o app só busca neste repositório se há dados mais novos.
 

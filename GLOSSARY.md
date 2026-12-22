@@ -96,6 +96,10 @@ _Avoid_: liberação, dispensa (é o resultado de validação no boletim)
 
 ## Horários e grade
 
+**Colinha**:
+Imagem da grade e das escolhidas, baixada na última etapa para consultar durante a matrícula. Nunca traz aprovadas nem dados do boletim.
+_Avoid_: comprovante, exportação
+
 **Horário de oferta**:
 Entrada da oferta do período letivo para uma disciplina: dia, bloco, sala, professor, turma e, às vezes, nota de vigência.
 _Avoid_: aula, slot, evento

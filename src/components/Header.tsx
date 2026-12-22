@@ -1,6 +1,7 @@
 import { Box, Flex, Link, Text } from '@chakra-ui/react';
 import { META, warningsOf, type State } from '../lib/planner.ts';
 import { C, FOCUS, HEADER_H } from '../theme.ts';
+import { Logo } from './Logo.tsx';
 import { RawButton, plural } from './ui.tsx';
 
 export type Step = 1 | 2 | 3;
@@ -14,7 +15,10 @@ const GITHUB =
 export function Header({ state, step, onStep }: { state: State; step: Step; onStep: (s: Step) => void }) {
   return (
     <Box as="header" bg="white" borderBottomWidth="1px" borderColor={C.border} h={{ lg: `${HEADER_H}px` }}>
-      <Flex h="100%" maxW="1264px" mx="auto" px={{ base: '12px', md: '32px' }} align="center" justify="space-between" columnGap={{ base: '8px', lg: '20px' }} wrap={{ base: 'wrap', lg: 'nowrap' }}>
+      <Flex h="100%" maxW="1264px" mx="auto" px={{ base: '12px', md: '32px' }} align="center" justify="space-between" columnGap={{ base: '8px', lg: '12px' }} wrap={{ base: 'wrap', lg: 'nowrap' }}>
+        <Box w={{ base: '34px', md: '40px' }} h={{ base: '34px', md: '40px' }} flexShrink={0} color={C.teal}>
+          <Logo />
+        </Box>
         <Box flex="1" minW="0" py={{ base: '8px', lg: '0' }}>
           <Text fontSize={{ base: '16px', md: '18px' }} lineHeight="1.25" fontWeight="500" letterSpacing="-0.01em" color={C.dark}>
             Controle e <s>Automação</s> de Matrículas

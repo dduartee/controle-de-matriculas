@@ -3,6 +3,7 @@ import { ArrowLeft, Info, Link2Off, Trash2, TriangleAlert } from 'lucide-react';
 import { BY_CODE, lessonsPerWeek, nameOf, planText, scheduleText, warningsOf, type State, type Warning } from '../lib/planner.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C, planColor } from '../theme.ts';
+import { ColinhaButton } from './ColinhaButton.tsx';
 import { CopyButton } from './copy.tsx';
 import { PathCard } from './PathCard.tsx';
 import { Action, Card, Page, RawButton, StepHeading, Tag, courseStatus, plural } from './ui.tsx';
@@ -23,7 +24,15 @@ export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: ()
         <StepHeading title="Sua grade">
           {plural(planned.size, 'disciplina', 'disciplinas')} · {plural(lessonsPerWeek(planned), 'aula', 'aulas')}/semana
         </StepHeading>
-        {back}
+        <Flex gap="8px" wrap="wrap">
+          {back}
+          {planned.size > 0 && (
+            <>
+              <ColinhaButton state={planner.state} size="wide" label="Baixar para computador" />
+              <ColinhaButton state={planner.state} size="narrow" label="Baixar para celular" />
+            </>
+          )}
+        </Flex>
       </Flex>
       {warnings.length > 0 && (
         <Flex as="ul" listStyleType="none" direction="column" gap="8px" aria-label="Avisos">

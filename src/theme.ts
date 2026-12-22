@@ -40,9 +40,11 @@ export type Tone = keyof typeof TONES;
 const PALETTE = ['#1d4ed8', '#c2410c', '#7c3aed', '#047857', '#be123c', '#0e7490', '#a21caf', '#4d7c0f', '#b45309', '#4338ca'];
 /** Cor de cada semestre do curso, usada no caminho. */
 export const semColor = (sem: number): string => PALETTE[SEMS.indexOf(sem) % PALETTE.length];
-/** Cor de cada escolhida na grade, pela ordem de escolha. */
-export const planColor = (planned: ReadonlySet<string>, code: string): string =>
-  PALETTE[[...planned].indexOf(code) % PALETTE.length];
+/** Cor de cada escolhida na grade, pela ordem de escolha; depois da paleta, gera outras para nenhuma se repetir. */
+export const planColor = (planned: ReadonlySet<string>, code: string): string => {
+  const i = [...planned].indexOf(code);
+  return PALETTE[i] ?? `hsl(${Math.round(i * 137.5) % 360} 45% 32%)`;
+};
 
 export const system = createSystem(defaultConfig, {
   theme: { tokens: { fonts: { body: { value: "'Inter', system-ui, sans-serif" }, heading: { value: "'Inter', system-ui, sans-serif" } } } },
