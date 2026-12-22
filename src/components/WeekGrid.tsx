@@ -20,7 +20,7 @@ export function WeekGrid({ state }: { state: State }) {
   const day = picked ?? DAYS.find((d) => blocks.some((b) => b.entry.day === d)) ?? DAYS[0];
 
   return (
-    <Card as="section" aria-label="Grade semanal" flex="1" minW="0">
+    <Card as="section" aria-label="Horários da semana" flex="1" minW="0">
       {/* Celular: um dia por vez. */}
       <Flex role="group" aria-label="Dia" display={{ base: 'flex', md: 'none' }} gap="4px" mb="12px">
         {DAYS.map((d) => {

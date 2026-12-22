@@ -29,6 +29,8 @@ export function usePlanner() {
       replaceApproved: (codes: readonly string[], boletim: P.State['boletim']) => setState((s) => P.replaceApproved(s, codes, boletim)),
       toggleSemester: (sem: number) => setState((s) => P.toggleSemester(s, sem)),
       togglePlanned: (code: string) => setState((s) => P.togglePlanned(s, code)),
+      toggleWaiver: (code: string) => setState((s) => P.toggleWaiver(s, code)),
+      replacePlanned: (codes: readonly string[]) => setState((s) => P.replacePlanned(s, codes)),
       requestClear: () => setState(P.requestClear),
       resolvePending: (scope: P.ConfirmScope) => setState((s) => P.resolvePending(s, scope)),
     }),

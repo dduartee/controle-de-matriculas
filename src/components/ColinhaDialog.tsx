@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Box, Dialog, Flex, Portal, Text } from '@chakra-ui/react';
-import { Download, X } from 'lucide-react';
+import { Download, Share2, X } from 'lucide-react';
 import { VIEWS, colinhaPng, type View } from '../lib/colinha.ts';
 import { META, type State } from '../lib/planner.ts';
 import { C } from '../theme.ts';
 import { Action, RawButton } from './ui.tsx';
 
-/** Botão + janela: escolhe a forma da colinha, mostra a prévia e baixa a imagem. */
+/** Botão + janela: escolhe a forma da colinha, mostra a prévia e baixa ou compartilha a imagem. */
 export function ColinhaDialog({ state }: { state: State }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>('grid');
   const [url, setUrl] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [shareFailed, setShareFailed] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -18,17 +20,30 @@ export function ColinhaDialog({ state }: { state: State }) {
     let made = '';
     let live = true;
     setFailed(false);
+    setShareFailed(false);
     colinhaPng(state, view).then(
-      (b) => live && setUrl((made = URL.createObjectURL(b))),
+      (b) => {
+        if (!live) return;
+        setUrl((made = URL.createObjectURL(b)));
+        setFile(new File([b], `horarios-${META.semesterLabel.replace('/', '-')}-${view}.png`, { type: 'image/png' }));
+      },
       () => live && setFailed(true)
     );
     return () => {
       live = false;
       setUrl('');
+      setFile(null);
       // O navegador pode ainda estar salvando a imagem.
       if (made) setTimeout(() => URL.revokeObjectURL(made), 60_000);
     };
   }, [open, state, view]);
+
+  // Nem todo navegador compartilha arquivos, e só em endereço seguro (https ou localhost); sem isso, fica só o de baixar.
+  const canShare = !!file && !!navigator.canShare?.({ files: [file] });
+  const share = () =>
+    navigator.share({ files: [file!] }).catch((e: unknown) => {
+      if (!(e instanceof DOMException && e.name === 'AbortError')) setShareFailed(true); // AbortError: a pessoa desistiu
+    });
 
   const option = (on: boolean) => ({ role: 'radio', 'aria-checked': on, rounded: '8px', borderWidth: '1.5px', borderColor: on ? C.teal : C.border, bg: on ? C.tealSoft : 'white', color: C.dark, _hover: { borderColor: C.teal } });
   return (
@@ -74,11 +89,21 @@ export function ColinhaDialog({ state }: { state: State }) {
                   )}
                 </Flex>
               </Flex>
-              <Flex justify="flex-end" gap="8px" p="12px 20px 16px" borderTopWidth="1px" borderColor={C.border}>
-                <Action look="ghost" onClick={() => setOpen(false)}>
+              <Flex justify="flex-end" align="center" wrap="wrap" gap="8px" p="12px 20px 16px" borderTopWidth="1px" borderColor={C.border}>
+                {shareFailed && (
+                  <Text role="alert" flex="1 1 100%" fontSize="13px" color={C.red}>
+                    Não foi possível compartilhar. Baixe a imagem e envie pelo app que preferir.
+                  </Text>
+                )}
+                <Action look="ghost" display={{ base: canShare ? 'none' : 'inline-flex', md: 'inline-flex' }} onClick={() => setOpen(false)}>
                   Fechar
                 </Action>
-                <Action look="primary" disabled={!url} onClick={() => Object.assign(document.createElement('a'), { href: url, download: `grade-${META.semesterLabel.replace('/', '-')}-${view}.png` }).click()}>
+                {canShare && (
+                  <Action look="outline" onClick={share}>
+                    <Share2 aria-hidden /> Compartilhar
+                  </Action>
+                )}
+                <Action look="primary" disabled={!file} onClick={() => Object.assign(document.createElement('a'), { href: url, download: file!.name }).click()}>
                   <Download aria-hidden /> Baixar imagem
                 </Action>
               </Flex>

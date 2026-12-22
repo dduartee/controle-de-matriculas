@@ -6,14 +6,14 @@ import { Action, Tag, plural } from './ui.tsx';
 
 function copy(p: Pending) {
   if (p.kind === 'clear')
-    return { title: 'Limpar tudo?', text: 'As aprovadas e as escolhidas serão apagadas deste navegador.', only: 'Limpar tudo', deps: [] };
+    return { title: 'Limpar tudo?', text: 'Isso apaga as aprovadas e as escolhidas deste navegador.', only: 'Limpar tudo', deps: [] };
   const [title, only] =
     p.kind === 'course' ? [`Desmarcar ${nameOf(p.code)}?`, 'Só esta'] : [`Desmarcar o ${p.sem}º semestre?`, 'Só este semestre'];
   return {
     title,
     only,
     deps: p.deps,
-    text: `${plural(p.deps.length, 'dependente aprovada', 'dependentes aprovadas')}. Se continuarem marcadas, vão aparecer com aviso de pré-requisito faltando.`,
+    text: `${plural(p.deps.length, 'dependente aprovada', 'dependentes aprovadas')}. Se ficarem marcadas, vão mostrar que falta pré-requisito.`,
   };
 }
 

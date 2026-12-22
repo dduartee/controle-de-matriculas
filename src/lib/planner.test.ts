@@ -27,7 +27,7 @@ for (const [code, blocks] of Object.entries(FIXED)) {
 
 // caso inventado: três primeiros semestres aprovados, menos ESP
 const done = P.COURSES.filter((c) => c.semester <= 3 && c.code !== 'ESP').map((c) => c.code);
-const base: P.State = { approved: new Set(done), planned: new Set(['CAN', 'DEE', 'MET', 'RED', 'ADE', 'FI3']), boletim: new Map(), pending: null };
+const base: P.State = { approved: new Set(done), planned: new Set(['CAN', 'DEE', 'MET', 'RED', 'ADE', 'FI3']), waivers: new Set(), boletim: new Map(), pending: null };
 const none = P.emptyState();
 
 // aprovar puxa pré-requisitos e tira da grade
@@ -63,11 +63,15 @@ assert.equal(P.clashesOf(base, 'AE1').length > 0, true);
 assert.equal(P.lessonsPerWeek(base.planned), 18);
 assert.deepEqual(P.warningsOf(base).map((w) => w.kind), ['clash', 'prereq', 'prereq', 'info', 'info']);
 
-// pedido de quebra
+// vai pedir quebra: o aviso deixa de ser grave, a disciplina segue bloqueada e tirar a escolhida desfaz
+const waived = P.toggleWaiver(base, 'MET');
 assert.equal(P.warningsOf(base).find((w) => w.kind === 'prereq')?.waive, 'MET');
-assert(P.waiverText(base, 'MET').includes(`do pré-requisito Estatística e Probabilidade para poder cursar Metrologia em ${P.META.semesterLabel}.`));
-assert(!P.waiverText(base, 'MET').includes('mesmo período'));
-assert(P.waiverText(P.togglePlanned(base, 'ESP'), 'MET').includes('Pretendo cursar Estatística e Probabilidade no mesmo período letivo.'));
+assert.deepEqual(P.warningsOf(waived).map((w) => w.kind), ['clash', 'prereq', 'waiver', 'info', 'info']);
+assert(P.isWaived(waived, 'MET') && P.statusOf(waived, 'MET') === 'blocked');
+assert(!P.isWaived(P.toggleWaiver(waived, 'MET'), 'MET') && !P.isWaived(P.toggleApproved(waived, 'ESP'), 'MET'));
+assert(!P.isWaived(P.togglePlanned(P.togglePlanned(waived, 'MET'), 'MET'), 'MET'));
+assert.deepEqual(P.parseSaved(P.serialize(waived)), waived);
+assert.equal(P.parseSaved('{"approved":[],"planned":["MET"]}')!.waivers.size, 0);
 
 // objetivo e caminho
 assert.deepEqual(P.goalOf(base, 'TC1'), { missing: ['AGL', 'CAN', 'CI2', 'SSL'], available: ['AGL', 'CAN', 'CI2'] });
@@ -86,6 +90,8 @@ assert(from.prereqs.includes('CA2') && !from.prereqs.includes('CA1'));
 const ca3 = P.BY_CODE.get('CA3')!.semester;
 assert(from.earlier.length > 0 && from.earlier.every((c) => P.BY_CODE.get(c)!.semester < ca3 && !from.prereqs.includes(c)));
 assert.deepEqual(P.approvedFromLast(new Set()), { prereqs: [], earlier: [] });
+const codeOf = (name: string) => P.COURSES.find((c) => c.name === name)!.code;
+assert.deepEqual(P.approvedFromLast(new Set([codeOf('Programação III')])).prereqs.sort(), [codeOf('Programação I'), codeOf('Programação II')].sort());
 
 // busca sem acento, turno e estado salvo
 const f = { show: 'all', text: 'calculo num', turno: '' } as const;
@@ -103,6 +109,15 @@ assert.deepEqual(P.parseSaved(P.serialize(bol)), bol);
 assert.equal(P.parseSaved('{"approved":["CA1"],"planned":[]}')!.boletim.size, 0);
 assert.equal(P.parseSaved('{"approved":[],"planned":[],"boletim":{"XX":{"term":"1","ongoing":true},"CA1":null}}')!.boletim.size, 0);
 assert.equal(P.namesOf(['CA1', 'CA2', 'CA3'], 1), 'Cálculo I e mais 2');
+
+// link das escolhidas: vai e volta na mesma ordem, sem aprovadas nem códigos estranhos
+const linked = P.toHash(new Set(['MET', 'CAN']));
+assert.equal(linked, '#e=MET.CAN');
+assert.deepEqual(P.fromHash(linked), ['MET', 'CAN']);
+assert.deepEqual(P.fromHash('#e=MET.XX.<b>.MET'), ['MET']);
+assert.deepEqual([P.fromHash(''), P.fromHash('#e='), P.fromHash('#outra')], [[], [], []]);
+assert.deepEqual([...P.replacePlanned(bol, ['CA1', 'MET']).planned], ['MET']);
+assert.equal(P.replacePlanned(bol, ['MET']).approved, bol.approved);
 
 // código de horário do SIGAA
 assert.deepEqual(['FI3', 'CAN', 'ESP'].map((c) => P.sigaaCode(P.BY_CODE.get(c)!)), ['2T1234', '45T34', '6M1234']);

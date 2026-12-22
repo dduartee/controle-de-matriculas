@@ -1,5 +1,7 @@
 // Colinha: a grade e as escolhidas numa imagem PNG, desenhada no próprio navegador.
 // Só entram as escolhidas, nunca as aprovadas nem o boletim: a imagem pode ser compartilhada.
+import { LOGO } from './logo.ts';
+import { SITE } from './observability.ts';
 import regular from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import bold from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
 import { C, planColor } from '../theme.ts';
@@ -10,9 +12,9 @@ type Weight = 400 | 700;
 interface Line { text: string; size: number; weight: Weight; color: string }
 
 export const VIEWS = {
-  grid: { label: 'Grade', hint: 'A semana, com professor e sala' },
+  grid: { label: 'Horários', hint: 'A semana, com professor e sala' },
   list: { label: 'Lista', hint: 'Cada disciplina, com seus dias' },
-  days: { label: 'Dia a dia', hint: 'A agenda da semana, em ordem' },
+  days: { label: 'Dia a dia', hint: 'As aulas de cada dia, em ordem' },
 } as const;
 export type View = keyof typeof VIEWS;
 /** Folha em pé, 3:4, para o celular: largura de desenho e largura da imagem em pixels. */
@@ -72,6 +74,18 @@ interface Piece { svg: string; h: number }
 type Text = (t: string, size: number, weight: Weight, color: string) => Line[];
 const within = (w: number): Text => (t, size, weight, color) => wrap(t, w, size, weight, color);
 
+/** Topo com a marca do site, o título e a contagem. A folha muda de largura conforme as disciplinas; a escala compensa, e o topo sai sempre do mesmo tamanho na imagem. */
+function heading(W: number, count: string): Piece {
+  const k = W / WIDTH;
+  const svg =
+    `<svg x="0" y="0" width="22" height="22" viewBox="0 0 48 48" color="${C.teal}">${LOGO}</svg>` +
+    `<text x="29" y="9" font-size="10.5" font-weight="700" fill="${C.body}">Controle e <tspan text-decoration="line-through">Automação</tspan> de Matrículas</text>` +
+    `<text x="29" y="21" font-size="9.5" fill="${C.teal}">${SITE}</text>` +
+    box(0, 29, (W - 2 * PAD) / k, 1, C.border) +
+    put([{ text: `Meus horários ${META.semesterLabel}`, size: 19, weight: 700, color: C.dark }, { text: count, size: 11, weight: 400, color: C.muted }], 0, 41);
+  return { svg: `<g data-heading="" transform="translate(${PAD} ${11 * k}) scale(${k})">${svg}</g>`, h: 98 * k };
+}
+
 /** Desenha na largura `W`; `row` é a altura mínima das linhas da grade. Quem chama ajusta os dois até caber. */
 function layout(state: State, view: View, W: number, row: number): Piece {
   const full = W - PAD * 2;
@@ -83,7 +97,7 @@ function layout(state: State, view: View, W: number, row: number): Piece {
   const noted = (b: Block) => nameOf(b.code) + (b.entry.note ? ` (${glue(b.entry.note.label)})` : '');
   const warnings = (code: string, text: Text) => [
     ...(blocks.some((b) => b.code === code && clashKeys.has(b.key)) ? text('Choque de horário', 11, 700, C.red) : []),
-    ...(missingOf(state, code).length > 0 ? text('Falta pré-requisito', 11, 700, C.amber) : []),
+    ...(missingOf(state, code).length > 0 ? text(state.waivers.has(code) ? 'Pedir quebra de pré-requisito' : 'Falta pré-requisito', 11, 700, C.amber) : []),
   ];
 
   /** Nome da disciplina e, embaixo, uma linha por dia (ou por código do SIGAA): quando, horário e sala. */
@@ -197,9 +211,9 @@ function layout(state: State, view: View, W: number, row: number): Piece {
 
   const n = state.planned.size;
   const lessons = lessonsPerWeek(state.planned);
-  let y = PAD;
-  let svg = put([{ text: `Minha grade ${META.semesterLabel}`, size: 19, weight: 700, color: C.dark }, { text: `${n} ${n === 1 ? 'disciplina' : 'disciplinas'} · ${lessons} ${lessons === 1 ? 'aula' : 'aulas'}/semana`, size: 11, weight: 400, color: C.muted }], PAD, y);
-  y += 46;
+  const top = heading(W, `${n} ${n === 1 ? 'disciplina' : 'disciplinas'} · ${lessons} ${lessons === 1 ? 'aula' : 'aulas'}/semana`);
+  let y = top.h;
+  let svg = top.svg;
   const add = (p: Piece) => { svg += p.svg; y += p.h; };
   const rest = courses.filter((c) => !c.hasSchedule);
   const untimed = () => {
@@ -226,7 +240,7 @@ export function drawColinha(state: State, view: View): string {
   const FOOT = 40;
   let W = WIDTH;
   let row = 40;
-  const room = () => W / RATIO - FOOT;
+  const room = () => W / RATIO - FOOT * (W / WIDTH);
   // Muita coisa: alarga a folha (a letra diminui na imagem). Sobrou espaço: a grade cresce para ocupar.
   let page = layout(state, view, W, row);
   while (page.h > room() && W < WIDTH * 5) page = layout(state, view, (W *= 1.04), row);
@@ -234,7 +248,7 @@ export function drawColinha(state: State, view: View): string {
   if (view !== 'grid')
     while (W > WIDTH * 0.75) {
       const next = layout(state, view, W / 1.04, row);
-      if (next.h > (W / 1.04) / RATIO - FOOT) break;
+      if (next.h > (W / 1.04) / RATIO - FOOT * (W / 1.04 / WIDTH)) break;
       page = next;
       W /= 1.04;
     }
@@ -245,11 +259,12 @@ export function drawColinha(state: State, view: View): string {
     row += 4;
   }
   const H = W / RATIO;
+  const k = W / WIDTH; // rodapé sempre do mesmo tamanho na imagem, como o topo
   const foot: Line[] = [
     ...(!SHOW_SIGAA || view === 'days' ? [] : [{ text: '2 a 6: segunda a sexta · M: manhã · T: tarde · 1 a 4: aulas', size: SMALL, weight: 400 as const, color: C.muted }]),
     { text: 'Confira no SIGAA antes de confirmar', size: SMALL, weight: 400, color: C.muted },
   ];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Inter, sans-serif">${box(0, 0, W, H, C.page)}${page.svg}${put(foot, PAD, H - 10 - heightOf(foot))}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Inter, sans-serif">${box(0, 0, W, H, C.page)}${page.svg}<g transform="translate(${PAD} ${H - (10 + heightOf(foot)) * k}) scale(${k})">${put(foot, 0, 0)}</g></svg>`;
 }
 
 const cache = new Map<string, Promise<string>>();

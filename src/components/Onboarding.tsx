@@ -15,7 +15,7 @@ interface Props {
 /** Primeira visita: das disciplinas mais avançadas já cursadas deduz as aprovadas. */
 export function Onboarding({ onApply, onImport, onSkip }: Props) {
   const [last, setLast] = useState<ReadonlySet<string>>(new Set());
-  const [withEarlier, setWithEarlier] = useState(true);
+  const [withEarlier, setWithEarlier] = useState(false);
   const { prereqs, earlier } = approvedFromLast(last);
   const inferred = new Set(prereqs);
   const codes = [...new Set([...last, ...prereqs, ...(withEarlier ? earlier : [])])];
@@ -29,8 +29,8 @@ export function Onboarding({ onApply, onImport, onSkip }: Props) {
   return (
     <>
       <Flex justify="space-between" align="flex-end" gap="12px" wrap="wrap">
-        <StepHeading title="Quais foram as disciplinas mais para frente no curso que você já cursou?">
-          Marque só aquelas em que você passou. O app deduz as anteriores e você confere depois.
+        <StepHeading title="Até onde você já chegou no curso?">
+          Marque as disciplinas dos semestres mais altos em que já passou. Os pré-requisitos delas são marcados automaticamente, e você confere depois.
         </StepHeading>
         <Action look="outline" onClick={onSkip}>
           Pular
@@ -39,7 +39,7 @@ export function Onboarding({ onApply, onImport, onSkip }: Props) {
 
       <Card bg={C.tealSoft} display="flex" flexWrap="wrap" gap="10px 16px" alignItems="center" justifyContent="space-between" py="12px">
         <Text flex="1 1 240px">
-          <b>Tem o boletim do SIGAA em PDF?</b> Importe: as aprovadas são marcadas sozinhas, e você diz em quais das atuais espera passar.
+          <b>Tem o boletim do SIGAA em PDF?</b> Importe e as aprovadas são marcadas para você.
         </Text>
         <ImportBoletim current={0} onApply={onImport} />
       </Card>
@@ -59,7 +59,7 @@ export function Onboarding({ onApply, onImport, onSkip }: Props) {
                     key={c.code}
                     type="button"
                     aria-pressed={picked}
-                    aria-label={`${c.name}${on && !picked ? ', deduzida como aprovada' : ''}`}
+                    aria-label={`${c.name}${on && !picked ? ', marcada automaticamente' : ''}`}
                     data-last={c.code}
                     data-inferred={(on && !picked) || undefined}
                     onClick={() => toggle(c.code)}
@@ -88,14 +88,14 @@ export function Onboarding({ onApply, onImport, onSkip }: Props) {
         ))}
       </Card>
 
-      <Card position="sticky" bottom="8px" zIndex="5" borderWidth="1px" borderColor="#B2F5EA" boxShadow="0 4px 16px #00000026" display="flex" flexWrap="wrap" gap="10px 20px" alignItems="center" py="12px">
+      <Card position="sticky" bottom="calc(8px + var(--nav, 0px))" zIndex="5" borderWidth="1px" borderColor="#B2F5EA" boxShadow="0 4px 16px #00000026" display="flex" flexWrap="wrap" gap="10px 20px" alignItems="center" py="12px">
         <Box flex="1 1 260px" fontSize="13px">
           <Text role="status" fontSize="14px" color={C.dark}>
             {last.size === 0 ? (
-              'Nenhuma marcada ainda. Se você está começando o curso, pule.'
+              'Nenhuma marcada. Está começando o curso? Toque em Pular.'
             ) : (
               <>
-                <b>{plural(codes.length, 'aprovada', 'aprovadas')}</b>: {plural(last.size, 'marcada', 'marcadas')} e {plural(codes.length - last.size, 'deduzida', 'deduzidas')}
+                <b>{plural(codes.length, 'aprovada', 'aprovadas')}</b>: {last.size} que você marcou{codes.length > last.size && ` e ${plural(codes.length - last.size, 'automática', 'automáticas')}`}
               </>
             )}
           </Text>
@@ -103,7 +103,7 @@ export function Onboarding({ onApply, onImport, onSkip }: Props) {
             <RawButton type="button" role="checkbox" aria-checked={withEarlier} onClick={() => setWithEarlier(!withEarlier)} display="flex" alignItems="flex-start" gap="8px" mt="6px" rounded="4px">
               <CheckMark on={withEarlier} color={C.teal} />
               <span>
-                Também passei {earlier.length === 1 ? 'na outra' : `nas outras ${earlier.length}`} dos semestres anteriores (tracejadas na lista)
+                Também passei {earlier.length === 1 ? 'na outra disciplina' : `nas outras ${earlier.length} disciplinas`} dos semestres anteriores{withEarlier && ' (com borda tracejada)'}
               </span>
             </RawButton>
           )}

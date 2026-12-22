@@ -1,13 +1,13 @@
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
-import { ArrowLeft, Info, Link2Off, Trash2, TriangleAlert } from 'lucide-react';
-import { BY_CODE, SHOW_SIGAA, lessonsPerWeek, nameOf, planText, scheduleText, sigaaCode, warningsOf, type State, type Warning } from '../lib/planner.ts';
+import { ArrowLeft, Check, Info, Link2Off, Trash2, TriangleAlert } from 'lucide-react';
+import { BY_CODE, SHOW_SIGAA, lessonsPerWeek, nameOf, planText, scheduleText, sigaaCode, warningsOf, type Warning } from '../lib/planner.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C, planColor } from '../theme.ts';
 import { ColinhaDialog } from './ColinhaDialog.tsx';
 import { CopyButton } from './copy.tsx';
+import { LinkButton } from './SharedLink.tsx';
 import { PathCard } from './PathCard.tsx';
 import { Action, Card, Page, RawButton, StepHeading, Tag, courseStatus, plural } from './ui.tsx';
-import { WaiverDialog } from './WaiverDialog.tsx';
 import { WeekGrid } from './WeekGrid.tsx';
 
 export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: () => void }) {
@@ -21,24 +21,25 @@ export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: ()
   return (
     <Page>
       <Flex justify="space-between" align="flex-end" gap="12px" wrap="wrap">
-        <StepHeading title="Sua grade">
+        <StepHeading title="Seus horários">
           {plural(planned.size, 'disciplina', 'disciplinas')} · {plural(lessonsPerWeek(planned), 'aula', 'aulas')}/semana
         </StepHeading>
         <Flex gap="8px" wrap="wrap">
           {back}
+          {planned.size > 0 && <LinkButton planned={planned} />}
           {planned.size > 0 && <ColinhaDialog state={planner.state} />}
         </Flex>
       </Flex>
       {warnings.length > 0 && (
         <Flex as="ul" listStyleType="none" direction="column" gap="8px" aria-label="Avisos">
           {warnings.map((w) => (
-            <WarningRow key={w.text} state={planner.state} warning={w} onRemove={planner.togglePlanned} />
+            <WarningRow key={w.waive ?? w.text} warning={w} onRemove={planner.togglePlanned} onWaive={planner.toggleWaiver} />
           ))}
         </Flex>
       )}
       {planned.size === 0 ? (
         <Card>
-          <Text>Nenhuma disciplina escolhida ainda. Escolha na etapa Próximas para montar a grade e ver o caminho.</Text>
+          <Text>Você ainda não escolheu disciplinas. Volte a Próximas para montar seus horários.</Text>
         </Card>
       ) : (
         <>
@@ -56,10 +57,11 @@ export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: ()
 const LOOK = {
   clash: { title: 'Choque de horário', bg: C.redSoft, color: '#822727', accent: C.red, Icon: TriangleAlert },
   prereq: { title: 'Pré-requisito faltando', bg: C.amberSoft, color: '#7B341E', accent: C.amber, Icon: Link2Off },
+  waiver: { title: 'Vai pedir quebra', bg: '#EBF8FF', color: '#2A4365', accent: '#2B6CB0', Icon: Link2Off },
   info: { title: 'Para conferir', bg: '#EBF8FF', color: '#2A4365', accent: '#3182CE', Icon: Info },
 };
 
-function WarningRow({ state, warning, onRemove }: { state: State; warning: Warning; onRemove: (code: string) => void }) {
+function WarningRow({ warning, onRemove, onWaive }: { warning: Warning; onRemove: (code: string) => void; onWaive: (code: string) => void }) {
   const { title, bg, color, accent, Icon } = LOOK[warning.kind];
   return (
     <Flex as="li" gap="10px" wrap="wrap" align="center" p="10px 14px" bg={bg} color={color} rounded="8px" borderLeft={`4px solid ${accent}`}>
@@ -67,7 +69,11 @@ function WarningRow({ state, warning, onRemove }: { state: State; warning: Warni
       <Text flex="1 1 200px">
         <b>{title}.</b> {warning.text}
       </Text>
-      {warning.waive && <WaiverDialog state={state} code={warning.waive} color={accent} />}
+      {warning.waive && (
+        <Action look="outline" h="30px" px="10px" fontSize="13px" color={accent} aria-pressed={warning.kind === 'waiver'} aria-label={`Vou pedir quebra de pré-requisito para ${nameOf(warning.waive)}`} onClick={() => onWaive(warning.waive!)}>
+          {warning.kind === 'waiver' && <Check aria-hidden />} Vou pedir quebra
+        </Action>
+      )}
       {warning.remove.map((code) => (
         <Action key={code} look="outline" h="30px" px="10px" fontSize="13px" color={accent} onClick={() => onRemove(code)}>
           Tirar {nameOf(code)}
@@ -107,7 +113,7 @@ function Chosen({ planner }: { planner: Planner }) {
                 </Text>
                 {status.tone !== 'purple' && <Tag tone={status.tone}>{status.label.replace('escolhida · ', '')}</Tag>}
               </Box>
-              <RawButton type="button" aria-label={`Tirar ${c.name} da grade`} onClick={() => planner.togglePlanned(code)} p="9px" rounded="6px" bg={C.subtle} color={C.muted} _hover={{ color: C.red }}>
+              <RawButton type="button" aria-label={`Tirar ${c.name} dos horários`} onClick={() => planner.togglePlanned(code)} p="9px" rounded="6px" bg={C.subtle} color={C.muted} _hover={{ color: C.red }}>
                 <Trash2 size={16} aria-hidden />
               </RawButton>
             </Flex>

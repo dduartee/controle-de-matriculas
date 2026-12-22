@@ -35,7 +35,7 @@ Disciplina que o estudante já cursou com aprovação; conta para liberar pré-r
 _Avoid_: marcada, cursada, concluída
 
 **Mais avançadas**:
-Disciplinas mais para frente no curso em que o estudante já passou, pedidas na primeira visita; delas o app deduz as aprovadas (pré-requisitos e, se confirmado, o resto dos semestres anteriores).
+Disciplinas mais para frente no curso em que o estudante já passou, pedidas na primeira visita; delas o app deduz as aprovadas (só os pré-requisitos; o resto dos semestres anteriores entra apenas se o estudante marcar).
 _Avoid_: últimas cursadas, recentes
 
 **Boletim**:
@@ -43,8 +43,8 @@ Boletim Individual do SIGAA, importado em PDF; define as aprovadas pelo resultad
 _Avoid_: histórico, extrato
 
 **Em curso**:
-Disciplina matriculada no boletim, ainda sem resultado; só conta como aprovada se o estudante disser, ao importar, que espera passar. Aparece em azul, com o período letivo e "matriculado".
-_Avoid_: cursando, pendente
+Disciplina matriculada no boletim, ainda sem resultado; só conta como aprovada se o estudante disser, ao importar, que espera passar. Aparece em azul, com o período letivo e "em curso".
+_Avoid_: cursando, pendente, matriculado
 
 **Aprovada irregular**:
 Aprovada cujo pré-requisito não está aprovado (ex.: depois de desmarcar só o pré-requisito); gera aviso informativo.
@@ -91,7 +91,7 @@ Restante que o estudante quer cursar um dia; acende os pré-requisitos que ainda
 _Avoid_: alvo, meta
 
 **Quebra de pré-requisito**:
-Dispensa de um pré-requisito não aprovado, pedida à coordenação e decidida com o Colegiado; o app só monta o texto do pedido, e a disciplina continua bloqueada.
+Dispensa de um pré-requisito não aprovado, pedida à coordenação e decidida com o Colegiado; no app o estudante só marca que vai pedir ("Vou pedir quebra"), e nada é enviado. A disciplina continua bloqueada, mas o aviso deixa de ser grave.
 _Avoid_: liberação, dispensa (é o resultado de validação no boletim)
 
 ## Horários e grade
@@ -103,6 +103,10 @@ _Avoid_: sigla do horário
 **Colinha**:
 Imagem da grade e das escolhidas, baixada na última etapa para consultar durante a matrícula. Nunca traz aprovadas nem dados do boletim.
 _Avoid_: comprovante, exportação
+
+**Link das escolhidas**:
+Endereço do site com os códigos das escolhidas, para continuar em outro aparelho ou mandar a alguém. É uma cópia: mudar de um lado não muda do outro. Nunca traz aprovadas nem dados do boletim.
+_Avoid_: link da grade, convite
 
 **Horário de oferta**:
 Entrada da oferta do período letivo para uma disciplina: dia, bloco, sala, professor, turma e, às vezes, nota de vigência.
@@ -134,7 +138,8 @@ _Avoid_: sábado de reposição, aula no sábado
 
 **Grade semanal**:
 Arranjo dos blocos das disciplinas escolhidas por dia e aula; é a representação, não o estado.
-_Avoid_: horário, agenda
+Na tela chama-se "horários" (ex.: "Seus horários", "Ver horários"); "grade" fica para o código e para o documento do câmpus.
+_Avoid_: agenda; "grade" em texto de tela
 
 **Intervalo**:
 Pausa entre aulas (ex.: 09:35–09:55) e o almoço; não é aula nem bloco.
@@ -163,11 +168,11 @@ Pré-requisitos e dependentes de uma disciplina, destacados no hover ou foco da 
 _Avoid_: trilha, árvore, caminho
 
 **Caminho**:
-Conjunto das disciplinas escolhidas mais todos os seus pré-requisitos, agrupado por semestre do curso na aba Grade e caminho.
+Conjunto das disciplinas escolhidas mais todos os seus pré-requisitos, agrupado por semestre do curso na aba Horários.
 _Avoid_: trilha, rota, grafo, cadeia
 
 **Nova**:
-Nó do caminho que é uma disciplina escolhida.
+Nó do caminho que é uma disciplina escolhida. Na tela aparece como "escolhida"; "nova" fica só no código.
 _Avoid_: planejada, futura
 
 **Aprovada no caminho**:

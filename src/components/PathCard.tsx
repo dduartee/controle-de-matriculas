@@ -10,7 +10,7 @@ const ROW = 60;
 const W = 124;
 const H = 50;
 const HEAD = 30;
-const LABEL: Record<PathNode, string> = { new: 'nova', approved: 'aprovada', missing: 'falta' };
+const LABEL: Record<PathNode, string> = { new: 'escolhida', approved: 'aprovada', missing: 'falta' };
 
 /** Mesma ordem da etapa Próximas: primeiro quem abre a sequência mais longa. */
 const orderedCodes = (sem: number): string[] => semCourses(sem).map((c) => c.code).sort(byChain);
@@ -31,7 +31,7 @@ export function PathCard({ state }: { state: State }) {
             Caminho até as escolhidas
           </Heading>
           <Text fontSize="13px" color={C.muted}>
-            Cada semestre tem uma cor. Preenchida: nova. Tracejada: falta.
+            Cada cor é um semestre. As preenchidas são as escolhidas; as tracejadas ainda faltam.
           </Text>
         </Box>
         <Action look="outline" h="32px" fontSize="13px" aria-pressed={full} onClick={() => setFull(!full)}>

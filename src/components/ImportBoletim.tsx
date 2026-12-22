@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from 'react';
+import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Box, Dialog, Flex, Portal, Text } from '@chakra-ui/react';
 import { ExternalLink, FileUp, X } from 'lucide-react';
 import { parseBoletim, type Boletim } from '../lib/boletim.ts';
@@ -18,7 +18,7 @@ const openSigaa = (e: MouseEvent) => {
 };
 
 /** Botão + janela: lê o boletim no próprio navegador e mostra o resultado antes de aplicar. */
-export function ImportBoletim({ current, onApply }: { current: number; onApply: (codes: string[], boletim: State['boletim']) => void }) {
+export function ImportBoletim({ current, onApply, trigger }: { current: number; onApply: (codes: string[], boletim: State['boletim']) => void; trigger?: (open: () => void) => ReactNode }) {
   const file = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<Boletim | null>(null);
@@ -30,7 +30,7 @@ export function ImportBoletim({ current, onApply }: { current: number; onApply: 
     const found = r.approved.length + r.enrolled.length > 0;
     setResult(found ? r : null);
     const letters = text.replace(/\s/g, '').length;
-    setError(found ? '' : letters < 50 ? 'Não consegui ler texto nesse PDF. Ele pode ser uma imagem da página, como um print ou uma digitalização. Abra o boletim no navegador e use Imprimir → Salvar como PDF.' : 'Não encontrei disciplinas da matriz nesse arquivo. Confira se é o Boletim Individual do SIGAA, salvo como PDF pelo navegador.');
+    setError(found ? '' : letters < 50 ? 'Não consegui ler esse PDF. Ele parece ser uma imagem. Abra o boletim no SIGAA e use Imprimir → Salvar como PDF.' : 'Não encontrei disciplinas do curso nesse arquivo. Confira se é o Boletim Individual do SIGAA.');
     setExpected([]);
   };
   const read = async (f: File) => {
@@ -55,9 +55,13 @@ export function ImportBoletim({ current, onApply }: { current: number; onApply: 
 
   return (
     <>
-      <Action look="outline" onClick={start}>
-        <FileUp aria-hidden /> Importar boletim
-      </Action>
+      {trigger ? (
+        trigger(start)
+      ) : (
+        <Action look="outline" onClick={start}>
+          <FileUp aria-hidden /> Importar boletim
+        </Action>
+      )}
       <Dialog.Root placement="center" scrollBehavior="inside" open={open} onOpenChange={(d) => setOpen(d.open)}>
         <Portal>
           <Dialog.Backdrop />
@@ -73,7 +77,7 @@ export function ImportBoletim({ current, onApply }: { current: number; onApply: 
               </Flex>
               <Flex direction="column" gap="14px" px="20px" pb="6px" overflowY="auto">
                 <Dialog.Description color={C.body}>
-                  Abra o Boletim Individual no SIGAA e salve a página como PDF. O arquivo é lido só no seu navegador, nada é enviado.
+                  No SIGAA, abra o Boletim Individual e salve a página como PDF. O arquivo não sai do seu navegador.
                 </Dialog.Description>
                 <input
                   ref={file}
@@ -128,7 +132,7 @@ export function ImportBoletim({ current, onApply }: { current: number; onApply: 
                           })}
                         </Box>
                         <Text mt="8px" fontSize="13px" color="#2A4365">
-                          As que você marcar contam como aprovadas e ficam em azul.
+                          As marcadas contam como aprovadas e ficam em azul.
                         </Text>
                       </Box>
                     )}
@@ -148,7 +152,7 @@ export function ImportBoletim({ current, onApply }: { current: number; onApply: 
                     )}
                     {result.unknown.length > 0 && (
                       <Text fontSize="13px" color={C.muted}>
-                        Não reconhecidas na matriz, confira: {result.unknown.join(', ')}
+                        Não encontrei no curso, confira: {result.unknown.join(', ')}
                       </Text>
                     )}
                   </Flex>

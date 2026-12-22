@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Box, Button, Flex, Heading, Text, chakra, type BoxProps, type ButtonProps, type FlexProps } from '@chakra-ui/react';
 import { Check } from 'lucide-react';
-import { SLOTS, analyze, clashesOf, missingOf, nameOf, namesOf, statusOf, type State } from '../lib/planner.ts';
+import { SLOTS, analyze, clashesOf, isWaived, missingOf, nameOf, namesOf, statusOf, type State } from '../lib/planner.ts';
 import { C, FOCUS, SHADOW, TONES, type Tone } from '../theme.ts';
 
 export const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -21,7 +21,7 @@ export function Card(props: BoxProps) {
 /** Coluna central das etapas. */
 export function Page({ children, ...rest }: FlexProps) {
   return (
-    <Flex as="main" direction="column" gap="16px" w="100%" maxW="1264px" mx="auto" px={{ base: '12px', md: '32px' }} pt={{ base: '14px', md: '24px' }} pb="40px" {...rest}>
+    <Flex as="main" direction="column" gap={{ base: '10px', md: '16px' }} w="100%" maxW="1264px" mx="auto" px={{ base: '12px', md: '32px' }} pt={{ base: '14px', md: '24px' }} pb="40px" {...rest}>
       {children}
     </Flex>
   );
@@ -30,10 +30,10 @@ export function Page({ children, ...rest }: FlexProps) {
 export function StepHeading({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Box>
-      <Heading as="h1" fontSize={{ base: '21px', md: '25px' }} lineHeight="1.25" fontWeight="700" color={C.dark}>
+      <Heading as="h1" fontSize={{ base: '19px', md: '25px' }} lineHeight="1.25" fontWeight="700" color={C.dark}>
         {title}
       </Heading>
-      <Text mt="2px" fontSize="14px" color={C.muted}>
+      <Text mt="2px" fontSize={{ base: '13px', md: '14px' }} color={C.muted}>
         {children}
       </Text>
     </Box>
@@ -51,6 +51,11 @@ export function Action({ look, ...rest }: { look: keyof typeof ACTIONS } & Butto
   return (
     <Button type="button" h="38px" px="14px" gap="6px" rounded="6px" borderWidth="1px" fontSize="14px" fontWeight="500" flexShrink={0} css={{ '& svg': { width: '16px', height: '16px' } }} _focusVisible={FOCUS} {...ACTIONS[look]} {...rest} />
   );
+}
+
+/** Avança no caminho: flutua no canto enquanto a página rola e para no fim dela, sem cobrir o rodapé. Vai por último em `Page`. */
+export function NextStep(props: ButtonProps) {
+  return <Action look="primary" position="sticky" bottom="calc(16px + var(--nav, 0px))" zIndex="5" alignSelf="flex-end" h={{ base: '42px', lg: '48px' }} px={{ base: '16px', lg: '20px' }} rounded="full" fontSize={{ base: '14px', lg: '15px' }} fontWeight="700" boxShadow="0 6px 20px #1A202C40" {...props} />;
 }
 
 export const RawButton = chakra('button', { base: { cursor: 'pointer', textAlign: 'left', _focusVisible: FOCUS } });
@@ -73,7 +78,7 @@ export function courseStatus(state: State, code: string): CourseStatus {
   const clash = clashesOf(state, code).length > 0;
   const parts = [
     chosen ? 'escolhida' : statusOf(state, code) === 'available' && 'liberada',
-    missing.length > 0 && `falta ${namesOf(missing, 1)}`,
+    missing.length > 0 && (isWaived(state, code) ? 'vai pedir quebra' : `falta ${namesOf(missing, 1)}`),
     clash && 'choque',
   ].filter(Boolean);
   const tone: Tone = clash ? 'red' : chosen ? (missing.length ? 'amber' : 'purple') : missing.length ? 'gray' : 'green';
@@ -90,7 +95,7 @@ export function MiniWeek({ state, preview, days, colorOf }: { state: State; prev
       {/* Um horário a cada duas aulas, onde os blocos costumam começar; todos não caberiam legíveis. */}
       <Flex direction="column" gap="2px" pt="15px" pr="2px" data-mini-times>
         {SLOTS.filter((s) => s.index % 2 === 0).map((s) => (
-          <Text key={s.id} h="18px" mt={s.index === 4 ? '3px' : 0} fontSize="10px" lineHeight="9px" textAlign="right" color={C.muted}>
+          <Text key={s.id} h={{ base: '14px', md: '18px' }} mt={s.index === 4 ? '3px' : 0} fontSize="10px" lineHeight="9px" textAlign="right" color={C.muted}>
             {s.start}
           </Text>
         ))}
@@ -110,7 +115,7 @@ export function MiniWeek({ state, preview, days, colorOf }: { state: State; prev
               <Box
                 key={g}
                 w={{ base: '22px', md: '32px' }}
-                h="8px"
+                h={{ base: '6px', md: '8px' }}
                 mt={g === 4 ? '3px' : 0}
                 rounded="2px"
                 bg={mine ? (clash ? '#FED7D7' : other ? color : 'white') : color}

@@ -34,6 +34,8 @@ export interface BoletimEntry { term: string; ongoing: boolean }
 export interface State {
   approved: ReadonlySet<string>;
   planned: ReadonlySet<string>;
+  /** Escolhidas para as quais o estudante diz que vai pedir quebra de pré-requisito. */
+  waivers: ReadonlySet<string>;
   /** Vazio enquanto não houver boletim importado. */
   boletim: ReadonlyMap<string, BoletimEntry>;
   /** Ação que espera confirmação do estudante. */
@@ -42,25 +44,37 @@ export interface State {
 
 export type ConfirmScope = 'only' | 'deps' | 'cancel';
 
-export const emptyState = (): State => ({ approved: new Set(), planned: new Set(), boletim: new Map(), pending: null });
+export const emptyState = (): State => ({ approved: new Set(), planned: new Set(), waivers: new Set(), boletim: new Map(), pending: null });
 
 /** Lê o estado salvo, descartando códigos desconhecidos; null se não houver nada válido. */
 export function parseSaved(raw: string | null): State | null {
   if (!raw) return null;
   try {
-    const { approved, planned, boletim } = JSON.parse(raw) as { approved?: unknown; planned?: unknown; boletim?: unknown };
+    const { approved, planned, waivers, boletim } = JSON.parse(raw) as { approved?: unknown; planned?: unknown; waivers?: unknown; boletim?: unknown };
     if (!Array.isArray(approved) || !Array.isArray(planned)) return null;
     const known = (x: unknown): x is string => typeof x === 'string' && BY_CODE.has(x);
     const a = new Set(approved.filter(known));
     const entries = Object.entries(boletim ?? {}).filter(([c, e]) => known(c) && typeof e?.term === 'string' && typeof e.ongoing === 'boolean');
-    return { approved: a, planned: new Set(planned.filter(known).filter((x) => !a.has(x))), boletim: new Map(entries), pending: null };
+    const p = new Set(planned.filter(known).filter((x) => !a.has(x)));
+    const w = Array.isArray(waivers) ? waivers.filter(known).filter((x) => p.has(x)) : []; // ausente em dados salvos antes de existir
+    return { approved: a, planned: p, waivers: new Set(w), boletim: new Map(entries), pending: null };
   } catch {
     return null;
   }
 }
 
 export const serialize = (s: State): string => 
-  JSON.stringify({ approved: [...s.approved], planned: [...s.planned], boletim: Object.fromEntries(s.boletim) });
+  JSON.stringify({ approved: [...s.approved], planned: [...s.planned], waivers: [...s.waivers], boletim: Object.fromEntries(s.boletim) });
+
+/** Parte final do link das escolhidas. Só elas vão no link: nunca aprovadas nem boletim. */
+export const toHash = (planned: ReadonlySet<string>): string => `#e=${[...planned].join('.')}`;
+
+/** Escolhidas que vieram num link, sem códigos desconhecidos nem repetidos; vazio se não for um link de escolhidas. */
+export const fromHash = (hash: string): string[] =>
+  hash.startsWith('#e=') ? [...new Set(hash.slice('#e='.length).split('.'))].filter((c) => BY_CODE.has(c)) : [];
+
+/** Troca as escolhidas pelas do link; as que a pessoa já tem aprovadas ficam de fora. */
+export const replacePlanned = (s: State, codes: readonly string[]): State => ({ ...s, planned: new Set(codes.filter((c) => !s.approved.has(c))), waivers: new Set(), pending: null });
 
 /* ---------- vínculos ---------- */
 
@@ -118,7 +132,7 @@ export const approveAll = approve;
 /** Troca as aprovadas pelas do boletim, sem deduzir pré-requisitos: o boletim é a fonte. */
 export const replaceApproved = (s: State, codes: readonly string[], boletim: State['boletim']): State => {
   const approved = new Set(codes);
-  return { approved, planned: new Set([...s.planned].filter((c) => !approved.has(c))), boletim, pending: null };
+  return { ...s, approved, planned: new Set([...s.planned].filter((c) => !approved.has(c))), boletim, pending: null };
 };
 
 /** Contada como aprovada, mas ainda em curso no boletim. */
@@ -175,8 +189,17 @@ export function resolvePending(s: State, scope: ConfirmScope): State {
 export function togglePlanned(s: State, code: string): State {
   const planned = new Set(s.planned);
   if (!planned.delete(code) && !s.approved.has(code)) planned.add(code);
-  return { ...s, planned };
+  return { ...s, planned, waivers: new Set([...s.waivers].filter((c) => c !== code)) };
 }
+
+export function toggleWaiver(s: State, code: string): State {
+  const waivers = new Set(s.waivers);
+  if (!waivers.delete(code)) waivers.add(code);
+  return { ...s, waivers };
+}
+
+/** Escolhida bloqueada para a qual o estudante vai pedir quebra: segue bloqueada, mas o aviso deixa de ser grave. */
+export const isWaived = (s: State, code: string): boolean => s.waivers.has(code) && s.planned.has(code) && missingOf(s, code).length > 0;
 
 /* ---------- grade ---------- */
 
@@ -284,11 +307,11 @@ export const planText = (s: State): string =>
 /* ---------- avisos ---------- */
 
 export interface Warning {
-  kind: 'clash' | 'prereq' | 'info';
+  kind: 'clash' | 'prereq' | 'waiver' | 'info';
   text: string;
   /** Disciplinas que o aviso oferece tirar da grade. */
   remove: string[];
-  /** Escolhida para a qual dá para pedir quebra de pré-requisito. */
+  /** Escolhida bloqueada, que o estudante pode marcar que vai pedir quebra. */
   waive?: string;
 }
 
@@ -303,37 +326,18 @@ export function warningsOf(s: State): Warning[] {
     const c = BY_CODE.get(code)!;
     const { name } = c;
     const miss = missingOf(s, code);
-    if (miss.length) out.push({ kind: 'prereq', text: `${name} está na grade, mas falta ${namesOf(miss)}.`, remove: [code], waive: code });
+    if (miss.length) out.push({ kind: isWaived(s, code) ? 'waiver' : 'prereq', text: `Para cursar ${name}, falta ${namesOf(miss)}.`, remove: [code], waive: code });
     if (!c.hasSchedule) info(`${name} não tem horário em ${META.semesterLabel}. Confirme com a coordenação.`);
-    if (c.minSemester) info(`${name} exige estar a partir do ${c.minSemester}º semestre. O app não verifica isso.`);
+    if (c.minSemester) info(`${name} só pode ser cursada a partir do ${c.minSemester}º semestre. Confira se você já chegou lá.`);
     for (const q of c.corequisites)
-      if (!s.approved.has(q) && !s.planned.has(q)) info(`${name} tem co-requisito ${nameOf(q)}, que não está aprovada nem escolhida.`);
+      if (!s.approved.has(q) && !s.planned.has(q)) info(`${name} deve ser cursada junto com ${nameOf(q)} ou depois dela.`);
   }
   for (const code of s.approved) {
     const miss = missingOf(s, code);
-    if (miss.length) info(`${nameOf(code)} está aprovada, mas falta ${namesOf(miss)}. Confira se faltou marcar.`);
+    if (miss.length) info(`${nameOf(code)} está aprovada, mas falta ${namesOf(miss)}. Esqueceu de marcar?`);
   }
-  const weight = { clash: 0, prereq: 1, info: 2 };
+  const weight = { clash: 0, prereq: 1, waiver: 2, info: 3 };
   return out.sort((a, b) => weight[a.kind] - weight[b.kind]);
-}
-
-/** Pedido de quebra de pré-requisito para a coordenação, com lacunas para o estudante completar. */
-export function waiverText(s: State, code: string): string {
-  const missing = missingOf(s, code);
-  const together = missing.filter((m) => s.planned.has(m));
-  const many = missing.length > 1;
-  return [
-    'Prezada coordenação,',
-    '',
-    `Solicito a quebra ${many ? 'dos pré-requisitos' : 'do pré-requisito'} ${namesOf(missing)} para poder cursar ${nameOf(code)} em ${META.semesterLabel}.`,
-    ...(together.length ? [`Pretendo cursar ${namesOf(together)} no mesmo período letivo.`] : []),
-    '',
-    'Justificativa: ',
-    '',
-    'Nome: ',
-    'Matrícula: ',
-    `Curso: ${META.course}`,
-  ].join('\n');
 }
 
 /* ---------- filtros, objetivo e caminho ---------- */

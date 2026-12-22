@@ -21,8 +21,9 @@ export const C = {
   green: '#2F855A',
 } as const;
 
-/** Altura do cabeçalho no computador; a gaveta desconta dela. */
-export const HEADER_H = 65;
+/** Alturas no computador do cabeçalho e do caminho das etapas, que fica preso no topo; a gaveta desconta delas. */
+export const HEADER_H = 57;
+export const STEPS_H = 61;
 
 export const SHADOW = '0 1px 3px #0000001A, 0 1px 2px #0000000F';
 export const FOCUS = { outline: `2px solid ${C.teal}`, outlineOffset: '2px' };

@@ -108,11 +108,11 @@ export function CourseDetails({ planner, code, goal, showWeek, closeButton, onSe
       <Flex gap="8px" wrap="wrap" p="12px 20px" borderTopWidth="1px" borderColor={C.border}>
         <Action look={chosen ? 'danger' : 'primary'} flex="1" onClick={() => planner.togglePlanned(code)}>
           {chosen ? <Minus aria-hidden /> : <Plus aria-hidden />}
-          {chosen ? 'Tirar da grade' : 'Escolher'}
+          {chosen ? 'Tirar dos horários' : 'Escolher'}
         </Action>
         {chosen && (
           <Action look="primary" flex="1" onClick={onSchedule}>
-            Ver grade <ArrowRight aria-hidden />
+            Ver horários <ArrowRight aria-hidden />
           </Action>
         )}
         <Action look="ghost" w="100%" aria-pressed={goal === code} onClick={() => onGoal(goal === code ? '' : code)}>

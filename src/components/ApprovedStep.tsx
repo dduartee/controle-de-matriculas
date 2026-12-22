@@ -6,7 +6,7 @@ import type { Planner } from '../state/usePlanner.ts';
 import { C } from '../theme.ts';
 import { ImportBoletim } from './ImportBoletim.tsx';
 import { Onboarding } from './Onboarding.tsx';
-import { Action, Card, CheckMark, Page, RawButton, StepHeading } from './ui.tsx';
+import { Action, Card, CheckMark, NextStep, Page, RawButton, StepHeading } from './ui.tsx';
 
 export function ApprovedStep({ planner, onNext }: { planner: Planner; onNext: () => void }) {
   const { approved, planned } = planner.state;
@@ -14,11 +14,6 @@ export function ApprovedStep({ planner, onNext }: { planner: Planner; onNext: ()
   const empty = approved.size === 0 && planned.size === 0;
   // Só abre vazio; desmarcar a última disciplina na lista não traz a pergunta de volta.
   const [asking, setAsking] = useState(empty);
-  const next = (
-    <Action look="primary" onClick={onNext}>
-      Ver próximas <ArrowRight aria-hidden />
-    </Action>
-  );
   const leave = (action?: () => void) => {
     action?.();
     setAsking(false);
@@ -34,7 +29,7 @@ export function ApprovedStep({ planner, onNext }: { planner: Planner; onNext: ()
     <Page>
       <Flex justify="space-between" align="flex-end" gap="12px" wrap="wrap">
         <StepHeading title="Em quais disciplinas você já passou?">
-          Marcar uma disciplina marca também os pré-requisitos dela. {approved.size} de {COURSES.length} aprovadas{expected > 0 && <>, <Text as="span" color={C.blue} fontWeight="700">{expected} ainda em curso</Text></>}.
+          Ao marcar uma, os pré-requisitos dela também são marcados. {approved.size} de {COURSES.length} aprovadas{expected > 0 && <>, <Text as="span" color={C.blue} fontWeight="700">{expected} ainda em curso</Text></>}.
         </StepHeading>
         <Flex gap="8px" wrap="wrap">
           <ImportBoletim current={approved.size} onApply={planner.replaceApproved} />
@@ -49,7 +44,6 @@ export function ApprovedStep({ planner, onNext }: { planner: Planner; onNext: ()
               <Eraser aria-hidden /> Limpar
             </Action>
           )}
-          {next}
         </Flex>
       </Flex>
 
@@ -88,7 +82,9 @@ export function ApprovedStep({ planner, onNext }: { planner: Planner; onNext: ()
       {SEMS.map((sem) => (
         <Semester key={sem} planner={planner} sem={sem} />
       ))}
-      <Flex justify="flex-end">{next}</Flex>
+      <NextStep onClick={onNext}>
+        Ver próximas <ArrowRight aria-hidden />
+      </NextStep>
     </Page>
   );
 }
@@ -144,7 +140,7 @@ function Semester({ planner, sem }: { planner: Planner; sem: number }) {
                 </Text>
                 {entry && (on || entry.ongoing) && (
                   <Text as="span" display="block" mt="2px" fontSize="12px" color={entry.ongoing ? C.blue : '#285E61'}>
-                    {[entry.term, entry.ongoing && 'matriculado'].filter(Boolean).join(' · ')}
+                    {[entry.term, entry.ongoing && 'em curso'].filter(Boolean).join(' · ')}
                   </Text>
                 )}
                 {missing.length > 0 && (
