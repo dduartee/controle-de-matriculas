@@ -21,6 +21,7 @@ export function Footer() {
         </Box>
         <Box>
           <Text>Apoio para visualizar horários. A matrícula é feita no SIGAA.</Text>
+          <Text>O site conta visitas e mede a velocidade, sem cookies. Seu boletim e suas escolhas não são enviados.</Text>
           <Flex gap="4px 16px" wrap="wrap">
             {LINKS.map(([label, href]) => (
               <Link key={href} href={href} target="_blank" rel="noreferrer" color={C.teal} textDecoration="underline" rounded="4px" _focusVisible={FOCUS}>

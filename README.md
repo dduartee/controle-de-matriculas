@@ -11,7 +11,7 @@ Veja sua semana montada antes de fazer a matrícula em Engenharia de Controle e 
 - Monte a grade semanal e acompanhe o caminho até as disciplinas escolhidas.
 - Baixe a colinha, uma imagem da grade para consultar na hora da matrícula.
 
-Tudo roda no navegador: o boletim e as escolhas não são enviados a lugar nenhum. Ao abrir, o app só busca neste repositório se há dados mais novos.
+Tudo roda no navegador: o boletim e as escolhas não são enviados a lugar nenhum. Ao abrir, o app busca neste repositório se há dados mais novos. O site publicado também conta visitas e mede a velocidade com a Vercel, sem cookies; o HTML baixado ou gerado por você não mede nada.
 
 ## Dados
 
