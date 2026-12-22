@@ -2,6 +2,8 @@
 import { COURSES, fold, type BoletimEntry } from './planner.ts';
 
 export interface Boletim {
+  /** Primeiro nome do estudante, só para a saudação; vazio se não achar. */
+  name: string;
   /** Códigos da matriz com ao menos um resultado de aprovação. */
   approved: string[];
   /** Matriculadas ainda sem resultado. */
@@ -25,6 +27,11 @@ const key = (name: string) => fold(name).replace(/[^a-z0-9]/g, '');
 const BY_NAME = new Map(COURSES.map((c) => [key(c.name), c.code]));
 BY_NAME.set(key('Introdução à Engenharia de Controle e Automação'), 'IEC');
 
+/** "Aluno(a): JOÃO DA SILVA - 2030…" → "João". Sobrenome e matrícula são descartados aqui. */
+const STUDENT = /Aluno\s*\(a\)\s*:\s*(\p{L}[\p{L}'’-]+)[\p{L}\s.'’-]*-\s*\d/iu;
+const firstName = (text: string) =>
+  (STUDENT.exec(text.normalize('NFC'))?.[1] ?? '').toLocaleLowerCase('pt-BR').replace(/(^|[-'’])\p{L}/gu, (s) => s.toLocaleUpperCase('pt-BR'));
+
 /** Lê o texto extraído do PDF; o espaçamento não importa. */
 export function parseBoletim(text: string): Boletim {
   const flat = text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/\s+/g, ' ');
@@ -46,5 +53,5 @@ export function parseBoletim(text: string): Boletim {
   });
   const inOrder = (set: Set<string>) => COURSES.filter((c) => set.has(c.code)).map((c) => c.code);
   const entries = new Map(inOrder(new Set(termOf.keys())).map((c) => [c, { term: termOf.get(c)!, ongoing: !approved.has(c) }]));
-  return { approved: inOrder(approved), enrolled: inOrder(enrolled).filter((c) => !approved.has(c)), unknown: [...unknown], entries };
+  return { name: firstName(text), approved: inOrder(approved), enrolled: inOrder(enrolled).filter((c) => !approved.has(c)), unknown: [...unknown], entries };
 }

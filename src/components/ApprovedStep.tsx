@@ -22,17 +22,17 @@ export function ApprovedStep({ planner, onNext }: { planner: Planner; onNext: ()
   if (asking && empty)
     return (
       <Page>
-        <Onboarding onApply={(codes) => leave(() => planner.approveAll(codes))} onImport={(codes, boletim) => leave(() => planner.replaceApproved(codes, boletim))} onSkip={() => leave()} />
+        <Onboarding onApply={(codes) => leave(() => planner.approveAll(codes))} onImport={(codes, boletim) => leave(() => planner.importBoletim(codes, boletim))} onSkip={() => leave()} />
       </Page>
     );
   return (
     <Page>
       <Flex justify="space-between" align="flex-end" gap="12px" wrap="wrap">
-        <StepHeading title="Em quais disciplinas você já passou?">
+        <StepHeading title={`${planner.name && `Olá, ${planner.name}! `}Em quais disciplinas você já passou?`}>
           Ao marcar uma, os pré-requisitos dela também são marcados. {approved.size} de {COURSES.length} aprovadas{expected > 0 && <>, <Text as="span" color={C.blue} fontWeight="700">{expected} ainda em curso</Text></>}.
         </StepHeading>
         <Flex gap="8px" wrap="wrap">
-          <ImportBoletim current={approved.size} onApply={planner.replaceApproved} />
+          <ImportBoletim current={approved.size} onApply={planner.importBoletim} />
           {(approved.size > 0 || planned.size > 0) && (
             <Action
               look="ghost"

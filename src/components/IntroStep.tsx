@@ -43,7 +43,7 @@ export function IntroStep({ planner, onApproved, onUpcoming, onSchedule }: { pla
                 <ImportBoletim
                   current={approved.size}
                   onApply={(codes, boletim) => {
-                    planner.replaceApproved(codes, boletim);
+                    planner.importBoletim(codes, boletim);
                     onApproved();
                   }}
                   trigger={(open) => <Entry icon={FileUp} title="Tenho o boletim em PDF" info="Importe e confira as aprovadas" onClick={open} />}

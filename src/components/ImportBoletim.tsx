@@ -3,7 +3,7 @@ import { Box, Dialog, Flex, Portal, Text } from '@chakra-ui/react';
 import { ExternalLink, FileUp, X } from 'lucide-react';
 import { parseBoletim, type Boletim } from '../lib/boletim.ts';
 import { pdfText } from '../lib/pdfText.ts';
-import { nameOf, type State } from '../lib/planner.ts';
+import { nameOf } from '../lib/planner.ts';
 import { C } from '../theme.ts';
 import { Action, CheckMark, RawButton, plural } from './ui.tsx';
 
@@ -18,7 +18,7 @@ const openSigaa = (e: MouseEvent) => {
 };
 
 /** Botão + janela: lê o boletim no próprio navegador e mostra o resultado antes de aplicar. */
-export function ImportBoletim({ current, onApply, trigger }: { current: number; onApply: (codes: string[], boletim: State['boletim']) => void; trigger?: (open: () => void) => ReactNode }) {
+export function ImportBoletim({ current, onApply, trigger }: { current: number; onApply: (codes: string[], boletim: Boletim) => void; trigger?: (open: () => void) => ReactNode }) {
   const file = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<Boletim | null>(null);
@@ -110,6 +110,11 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
                 )}
                 {result && (
                   <Flex direction="column" gap="14px">
+                    {result.name && (
+                      <Text fontSize="16px" fontWeight="700" color={C.dark}>
+                        Olá, {result.name}!
+                      </Text>
+                    )}
                     {result.enrolled.length > 0 && (
                       <Box role="group" aria-label="Em curso" p="12px" bg="#EBF8FF" rounded="8px">
                         <Flex justify="space-between" align="baseline" gap="8px" mb="8px">
@@ -172,7 +177,7 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
                   disabled={codes.length === 0}
                   onClick={() => {
                     setOpen(false);
-                    onApply(codes, result!.entries);
+                    onApply(codes, result!);
                   }}
                 >
                   {codes.length ? `Usar ${plural(codes.length, 'aprovada', 'aprovadas')}` : 'Usar aprovadas'}

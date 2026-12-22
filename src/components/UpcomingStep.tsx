@@ -164,7 +164,7 @@ export function UpcomingStep({ planner, view, onView, onSchedule }: Props) {
   return (
     <Flex align="stretch" flex="1">
       <Page flex="1" minW="0" mx={side ? '0' : 'auto'} maxW={side ? 'none' : '1264px'}>
-        <StepHeading title={`O que você quer cursar em ${META.semesterLabel}?`}>
+        <StepHeading title={planner.name ? `${planner.name}, o que você vai pegar em ${META.semesterLabel}?` : `O que você quer cursar em ${META.semesterLabel}?`}>
           Marque as que quer cursar. Clique no cartão para ver os detalhes.
           {/* No celular a lista precisa aparecer já na primeira tela. */}
           <Text as="span" display={{ base: 'none', md: 'inline' }}> Em cada semestre, aparecem primeiro as que são pré-requisito de mais disciplinas.</Text>

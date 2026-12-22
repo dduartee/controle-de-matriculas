@@ -39,7 +39,7 @@ Disciplinas mais para frente no curso em que o estudante já passou, pedidas na 
 _Avoid_: últimas cursadas, recentes
 
 **Boletim**:
-Boletim Individual do SIGAA, importado em PDF; define as aprovadas pelo resultado de cada disciplina, casada pelo nome.
+Boletim Individual do SIGAA, importado em PDF; define as aprovadas pelo resultado de cada disciplina, casada pelo nome. O primeiro nome do estudante serve só para a saudação: some ao recarregar e nunca é salvo nem compartilhado.
 _Avoid_: histórico, extrato
 
 **Em curso**:

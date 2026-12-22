@@ -21,7 +21,7 @@ export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: ()
   return (
     <Page>
       <Flex justify="space-between" align="flex-end" gap="12px" wrap="wrap">
-        <StepHeading title="Seus horários">
+        <StepHeading title={planner.name && planned.size ? `${planner.name}, seus horários ficaram assim!` : 'Seus horários'}>
           {plural(planned.size, 'disciplina', 'disciplinas')} · {plural(lessonsPerWeek(planned), 'aula', 'aulas')}/semana
         </StepHeading>
         <Flex gap="8px" wrap="wrap">

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { parseBoletim } from './boletim.ts';
 import { pdfText } from './pdfText.ts';
 
-const page = `2031.2
+const page = `Aluno(a): JOÃO DA SILVA - 20300000000
+2031.2
 Código Disciplina Resultado Final Faltas Situação
 ROB000001\tROBÓTICA\t--\t1\tMATRICULADO
 MA1000002 MANUTENÇÃO -- 2 MATRICULADO
@@ -21,6 +22,7 @@ OPT000009 OPTATIVA INVENTADA 8,5 2 APROVADO
 SIGAA | Copyright`;
 const passed = (term: string) => ({ term, ongoing: false });
 const want = {
+  name: 'João',
   approved: ['IEC', 'MET', 'SHP', 'ECE', 'GEP'], enrolled: ['ROB', 'MAN'], unknown: ['OPTATIVA INVENTADA'],
   entries: new Map([
     ['IEC', passed('2030.2')], ['MET', passed('2030.2')], ['SHP', passed('2031.1')], ['ECE', passed('2030.2')], ['GEP', passed('2030.2')],
@@ -28,7 +30,13 @@ const want = {
   ]),
 };
 assert.deepEqual(parseBoletim(page), want);
-assert.deepEqual(parseBoletim('CA1 Cálculo I aprovado'), { approved: [], enrolled: [], unknown: [], entries: new Map() });
+assert.deepEqual(parseBoletim('CA1 Cálculo I aprovado'), { name: '', approved: [], enrolled: [], unknown: [], entries: new Map() });
+
+const nameIn = (line: string) => parseBoletim(line).name;
+assert.equal(nameIn('Aluno(a):  ANA-CLARA DE SOUZA - 2030 Curso: X'), 'Ana-Clara');
+assert.equal(nameIn('Aluno(a): JOA\u0303O SILVA - 2030'), 'João');
+assert.equal(nameIn('Aluno(a): Curso: ENGENHARIA - 280'), '');
+assert.equal(nameIn('Portal do Discente'), '');
 
 // PDF mínimo: glifos de 2 bytes com ToUnicode deslocado, conteúdo compactado
 const enc = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));

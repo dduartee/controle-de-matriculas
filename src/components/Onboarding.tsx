@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
 import { ArrowRight } from 'lucide-react';
-import { SEMS, approvedFromLast, semCourses, type State } from '../lib/planner.ts';
+import type { Boletim } from '../lib/boletim.ts';
+import { SEMS, approvedFromLast, semCourses } from '../lib/planner.ts';
 import { C } from '../theme.ts';
 import { ImportBoletim } from './ImportBoletim.tsx';
 import { Action, Card, CheckMark, RawButton, StepHeading, plural } from './ui.tsx';
 
 interface Props {
   onApply: (codes: string[]) => void;
-  onImport: (codes: string[], boletim: State['boletim']) => void;
+  onImport: (codes: string[], boletim: Boletim) => void;
   onSkip: () => void;
 }
 
