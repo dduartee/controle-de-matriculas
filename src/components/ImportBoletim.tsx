@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import { Box, Dialog, Flex, Portal, Text } from '@chakra-ui/react';
-import { FileUp, X } from 'lucide-react';
+import { ExternalLink, FileUp, X } from 'lucide-react';
 import { parseBoletim, type Boletim } from '../lib/boletim.ts';
 import { pdfText } from '../lib/pdfText.ts';
 import { nameOf, type State } from '../lib/planner.ts';
 import { C } from '../theme.ts';
 import { Action, CheckMark, RawButton, plural } from './ui.tsx';
+
+const SIGAA_LOGIN = 'https://sig.ifsc.edu.br/sigaa/verTelaLogin.do';
 
 /** Botão + janela: lê o boletim no próprio navegador e mostra o resultado antes de aplicar. */
 export function ImportBoletim({ current, onApply }: { current: number; onApply: (codes: string[], boletim: State['boletim']) => void }) {
@@ -75,9 +77,18 @@ export function ImportBoletim({ current, onApply }: { current: number; onApply: 
                     if (f) void read(f);
                   }}
                 />
-                <Action look={result ? 'outline' : 'primary'} alignSelf="flex-start" onClick={() => file.current?.click()}>
-                  <FileUp aria-hidden /> {result ? 'Escolher outro PDF' : 'Escolher PDF'}
-                </Action>
+                <Flex gap="8px" wrap="wrap">
+                  {!result && (
+                    <Action look="outline" asChild>
+                      <a href={SIGAA_LOGIN} target="_blank" rel="noreferrer">
+                        <ExternalLink aria-hidden /> Abrir SIGAA
+                      </a>
+                    </Action>
+                  )}
+                  <Action look={result ? 'outline' : 'primary'} onClick={() => file.current?.click()}>
+                    <FileUp aria-hidden /> {result ? 'Escolher outro PDF' : 'Escolher PDF'}
+                  </Action>
+                </Flex>
 
                 {error && (
                   <Text role="alert" p="10px 12px" bg={C.redSoft} color="#822727" rounded="8px">
