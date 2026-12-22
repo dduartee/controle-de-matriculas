@@ -2,6 +2,8 @@
 
 Veja sua semana montada antes de fazer a matrícula em Engenharia de Controle e Automação.
 
+**Abrir o site:** https://matriculas-eca.vercel.app
+
 > **Projeto independente, sem vínculo com nenhuma instituição.** É um apoio para visualizar os horários.
 
 - Marque as disciplinas aprovadas ou importe o boletim do SIGAA em PDF.
