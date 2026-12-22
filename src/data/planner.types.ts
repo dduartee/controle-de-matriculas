@@ -25,6 +25,7 @@ export interface Slot {
 
 /** Horários fixos: 07:45–08:40, 08:40–09:35, 09:55–10:50, 10:50–11:45,
  *  13:30–14:25, 14:25–15:20, 15:40–16:35, 16:35–17:30. */
+/** No SIGAA, V1 a V4 são T1 a T4 (tarde); a conversão fica em `sigaaCode`, em planner.ts. */
 export const SLOTS: readonly Slot[] = [
   { id: 'M1', turno: 'Matutino', index: 0, start: '07:45', end: '08:40' },
   { id: 'M2', turno: 'Matutino', index: 1, start: '08:40', end: '09:35' },

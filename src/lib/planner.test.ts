@@ -104,6 +104,10 @@ assert.equal(P.parseSaved('{"approved":["CA1"],"planned":[]}')!.boletim.size, 0)
 assert.equal(P.parseSaved('{"approved":[],"planned":[],"boletim":{"XX":{"term":"1","ongoing":true},"CA1":null}}')!.boletim.size, 0);
 assert.equal(P.namesOf(['CA1', 'CA2', 'CA3'], 1), 'Cálculo I e mais 2');
 
+// código de horário do SIGAA
+assert.deepEqual(['FI3', 'CAN', 'ESP'].map((c) => P.sigaaCode(P.BY_CODE.get(c)!)), ['2T1234', '45T34', '6M1234']);
+assert(P.COURSES.every((c) => (P.sigaaCode(c) !== '') === c.hasSchedule));
+
 // dados publicados: só troca se vierem inteiros
 assert(isUsable(structuredClone(PLANNER), PLANNER));
 assert(!isUsable(null, PLANNER) && !isUsable({ ...PLANNER, courses: PLANNER.courses.slice(1) }, PLANNER) && !isUsable({ ...PLANNER, slots: [] }, PLANNER));

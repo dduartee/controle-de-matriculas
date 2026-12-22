@@ -1,9 +1,9 @@
 import { Box, Flex, Heading, Text } from '@chakra-ui/react';
 import { ArrowLeft, Info, Link2Off, Trash2, TriangleAlert } from 'lucide-react';
-import { BY_CODE, lessonsPerWeek, nameOf, planText, scheduleText, warningsOf, type State, type Warning } from '../lib/planner.ts';
+import { BY_CODE, lessonsPerWeek, nameOf, planText, scheduleText, sigaaCode, warningsOf, type State, type Warning } from '../lib/planner.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C, planColor } from '../theme.ts';
-import { ColinhaButton } from './ColinhaButton.tsx';
+import { ColinhaDialog } from './ColinhaDialog.tsx';
 import { CopyButton } from './copy.tsx';
 import { PathCard } from './PathCard.tsx';
 import { Action, Card, Page, RawButton, StepHeading, Tag, courseStatus, plural } from './ui.tsx';
@@ -26,12 +26,7 @@ export function ScheduleStep({ planner, onBack }: { planner: Planner; onBack: ()
         </StepHeading>
         <Flex gap="8px" wrap="wrap">
           {back}
-          {planned.size > 0 && (
-            <>
-              <ColinhaButton state={planner.state} size="wide" label="Baixar para computador" />
-              <ColinhaButton state={planner.state} size="narrow" label="Baixar para celular" />
-            </>
-          )}
+          {planned.size > 0 && <ColinhaDialog state={planner.state} />}
         </Flex>
       </Flex>
       {warnings.length > 0 && (
@@ -103,6 +98,11 @@ function Chosen({ planner }: { planner: Planner }) {
                   <b>{c.name}</b>
                 </Text>
                 <Text fontSize="12px" color={C.muted}>
+                  {c.hasSchedule && (
+                    <Text as="span" fontWeight="700" title="Horário no padrão do SIGAA">
+                      {sigaaCode(c)} ·{' '}
+                    </Text>
+                  )}
                   {scheduleText(c)}
                 </Text>
                 {status.tone !== 'purple' && <Tag tone={status.tone}>{status.label.replace('escolhida · ', '')}</Tag>}
