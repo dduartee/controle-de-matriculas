@@ -26,6 +26,7 @@ Cada curso fica num domínio só porque o que a pessoa marca é salvo por domín
 | Comando | O que faz |
 |---|---|
 | `npm run rotas` | Grava `vercel.json` a partir do catálogo. Não edite esse arquivo à mão; um teste acusa se estiver desatualizado. |
+| `npm run lint` | Procura problemas no código com o ESLint. Ainda não faz parte da checagem de cada envio. |
 | `npm run build` | Monta `dist/` com todos os cursos. |
 | `npm run conferir` | Confere os domínios publicados: raiz, atalho, prévia e passagem entre cursos. Não altera nada. Aceita um curso: `npm run conferir -- xanxere/mec`. |
 
