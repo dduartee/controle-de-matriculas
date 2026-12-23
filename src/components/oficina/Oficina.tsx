@@ -16,7 +16,8 @@ function pick(): Cena {
   } catch {
     // localStorage bloqueado: sorteia entre todas
   }
-  const names = Object.keys(CENAS).filter((name) => name !== last), name = names[Math.floor(Math.random() * names.length)];
+  const names = Object.keys(CENAS).filter((name) => name !== last),
+    name = names[Math.floor(Math.random() * names.length)];
   try {
     localStorage.setItem(LAST_KEY, name);
   } catch {
@@ -42,13 +43,19 @@ export function Oficina() {
   }, []);
   useEffect(() => {
     if (!width) return;
-    const el = svg.current!, { height, back, frame } = cena.draw(width), calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const el = svg.current!,
+      { height, back, frame } = cena.draw(width),
+      calm = matchMedia('(prefers-reduced-motion: reduce)');
     el.setAttribute('width', String(width));
     el.setAttribute('height', String(Math.ceil(height)));
     el.innerHTML = `<g>${back}</g><g></g>`;
     const moving = el.lastElementChild!;
-    let frameId = 0, last = 0, visible = false;
-    const show = () => { moving.innerHTML = frame(calm.matches ? cena.still : time.current); };
+    let frameId = 0,
+      last = 0,
+      visible = false;
+    const show = () => {
+      moving.innerHTML = frame(calm.matches ? cena.still : time.current);
+    };
     const tick = (now: number) => {
       time.current = (time.current + Math.min(50, now - last) / 1000) % cena.seconds;
       last = now;
@@ -62,8 +69,14 @@ export function Oficina() {
       last = performance.now();
       frameId = requestAnimationFrame(tick);
     };
-    const toggle = () => { paused.current = !paused.current; update(); };
-    const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
+    const toggle = () => {
+      paused.current = !paused.current;
+      update();
+    };
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
     show();
     seen.observe(el);
     calm.addEventListener('change', update);
@@ -76,7 +89,12 @@ export function Oficina() {
     };
   }, [cena, width]);
   return (
-    <Box ref={box} mt={{ base: '18px', lg: '28px' }} mb={{ base: '22px', lg: '0' }} minH={{ base: '220px', lg: '266px' }}>
+    <Box
+      ref={box}
+      mt={{ base: '18px', lg: '28px' }}
+      mb={{ base: '22px', lg: '0' }}
+      minH={{ base: '220px', lg: '266px' }}
+    >
       <svg ref={svg} role="img" aria-label={cena.label} style={{ display: 'block' }} />
     </Box>
   );

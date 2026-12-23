@@ -140,6 +140,8 @@ export class Curso {
     this.chainLengthOf(b) - this.chainLengthOf(a) || this.descendantsOf(b).size - this.descendantsOf(a).size;
   /** Ordem dentro do semestre em Próximas: Atividades de Extensão sempre na frente, optativas no fim e, no meio, a maior sequência. */
   byUpcoming = (a: string, b: string): number =>
-    Number(this.#isExtension(b)) - Number(this.#isExtension(a)) || Number(this.isOptional(a)) - Number(this.isOptional(b)) || this.byChain(a, b);
+    Number(this.#isExtension(b)) - Number(this.#isExtension(a)) ||
+    Number(this.isOptional(a)) - Number(this.isOptional(b)) ||
+    this.byChain(a, b);
   #isExtension = (code: string): boolean => this.nameOf(code).startsWith('Atividades de Extensão');
 }

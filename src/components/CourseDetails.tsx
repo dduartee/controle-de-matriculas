@@ -5,12 +5,17 @@ import { curso, plan } from '../atual.ts';
 import { DAYS } from '../campi/types.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C, planColor } from '../theme.ts';
-import { Action, MiniWeek, RawButton, Tag, courseStatus } from './ui.tsx';
+import { courseStatus } from './courseStatus.ts';
+import { Action, MiniWeek, RawButton, Tag } from './ui.tsx';
 
 const LOWER = new Set(['de', 'da', 'do', 'dos', 'das', 'e']);
 /** Os dados trazem os docentes em caixa alta. */
 const personName = (raw: string) =>
-  raw.toLowerCase().split(/\s+/).map((w) => (LOWER.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+  raw
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => (LOWER.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
 
 interface Props {
   planner: Planner;
@@ -35,7 +40,14 @@ export function CourseDetails({ planner, code, goal, showWeek, closeButton, onSe
 
   return (
     <Flex direction="column" h="100%" minH="0" data-details={code}>
-      <Flex justify="space-between" align="flex-start" gap="8px" p="18px 14px 14px 20px" borderBottomWidth="1px" borderColor={C.border}>
+      <Flex
+        justify="space-between"
+        align="flex-start"
+        gap="8px"
+        p="18px 14px 14px 20px"
+        borderBottomWidth="1px"
+        borderColor={C.border}
+      >
         <Box>
           <Text fontSize="12px" color={C.muted}>
             {c.semester}º semestre · código {code}
@@ -69,7 +81,8 @@ export function CourseDetails({ planner, code, goal, showWeek, closeButton, onSe
             <Text key={i} color={C.dark}>
               {e.day} {e.start}–{e.end}
               <Text as="span" color={C.muted}>
-                {' '}· {e.room}
+                {' '}
+                · {e.room}
                 {e.note && ` · ${e.note.label}`}
               </Text>
             </Text>
@@ -137,12 +150,40 @@ function Section({ title, color, children }: { title: string; color?: string; ch
   );
 }
 
-function CourseList({ planner: { state }, codes, empty, onSelect }: { planner: Planner; codes: readonly string[]; empty: string; onSelect: (code: string) => void }) {
-  if (!codes.length) return <Text fontSize="13px" color={C.muted}>{empty}</Text>;
+function CourseList({
+  planner: { state },
+  codes,
+  empty,
+  onSelect,
+}: {
+  planner: Planner;
+  codes: readonly string[];
+  empty: string;
+  onSelect: (code: string) => void;
+}) {
+  if (!codes.length)
+    return (
+      <Text fontSize="13px" color={C.muted}>
+        {empty}
+      </Text>
+    );
   return codes.map((code) => {
     const ok = state.approved.has(code);
     return (
-      <RawButton key={code} type="button" disabled={ok} onClick={() => onSelect(code)} display="flex" alignItems="center" gap="8px" p="7px 10px" bg={C.page} rounded="8px" _hover={{ bg: C.subtle }} _disabled={{ cursor: 'default', bg: C.page }}>
+      <RawButton
+        key={code}
+        type="button"
+        disabled={ok}
+        onClick={() => onSelect(code)}
+        display="flex"
+        alignItems="center"
+        gap="8px"
+        p="7px 10px"
+        bg={C.page}
+        rounded="8px"
+        _hover={{ bg: C.subtle }}
+        _disabled={{ cursor: 'default', bg: C.page }}
+      >
         <Box as="span" color={ok ? C.green : C.muted} flexShrink={0}>
           {ok ? <CircleCheck size={16} aria-label="aprovada" /> : <CircleDashed size={16} aria-label="restante" />}
         </Box>

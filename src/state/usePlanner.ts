@@ -41,7 +41,7 @@ export function usePlanner() {
       requestClear: () => setState(plan.requestClear),
       resolvePending: (scope: P.ConfirmScope) => setState((s) => plan.resolvePending(s, scope)),
     }),
-    []
+    [],
   );
 
   // Limpar tudo apaga o boletim, e a saudação sai junto.

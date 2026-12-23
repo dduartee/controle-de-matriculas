@@ -14,5 +14,9 @@ export function withPreview(html: string, plan: Planejador, codes: readonly stri
     'og:image': `${origin}/api/imagem${query}&curso=${curso.path}`,
     'og:image:alt': curso.namesOf(codes),
   };
-  return Object.entries(tags).reduce((page, [name, value]) => page.replace(new RegExp(`(<meta property="${name}" content=")[^"]*`), (_, start: string) => start + esc(value)), html);
+  return Object.entries(tags).reduce(
+    (page, [name, value]) =>
+      page.replace(new RegExp(`(<meta property="${name}" content=")[^"]*`), (_, start: string) => start + esc(value)),
+    html,
+  );
 }

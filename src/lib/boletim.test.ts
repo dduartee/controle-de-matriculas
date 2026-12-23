@@ -26,14 +26,27 @@ SIGAA | Copyright`;
 const passed = (term: string) => ({ term, ongoing: false });
 const want = {
   name: 'João',
-  approved: ['IEC', 'MET', 'SHP', 'ECE', 'GEP'], enrolled: ['ROB', 'MAN'], unknown: ['OPTATIVA INVENTADA'],
+  approved: ['IEC', 'MET', 'SHP', 'ECE', 'GEP'],
+  enrolled: ['ROB', 'MAN'],
+  unknown: ['OPTATIVA INVENTADA'],
   entries: new Map([
-    ['IEC', passed('2030.2')], ['MET', passed('2030.2')], ['SHP', passed('2031.1')], ['ECE', passed('2030.2')], ['GEP', passed('2030.2')],
-    ['ROB', { term: '2031.2', ongoing: true }], ['MAN', { term: '2031.2', ongoing: true }],
+    ['IEC', passed('2030.2')],
+    ['MET', passed('2030.2')],
+    ['SHP', passed('2031.1')],
+    ['ECE', passed('2030.2')],
+    ['GEP', passed('2030.2')],
+    ['ROB', { term: '2031.2', ongoing: true }],
+    ['MAN', { term: '2031.2', ongoing: true }],
   ]),
 };
 assert.deepEqual(parseBoletim(page), want);
-assert.deepEqual(parseBoletim('CA1 Cálculo I aprovado'), { name: '', approved: [], enrolled: [], unknown: [], entries: new Map() });
+assert.deepEqual(parseBoletim('CA1 Cálculo I aprovado'), {
+  name: '',
+  approved: [],
+  enrolled: [],
+  unknown: [],
+  entries: new Map(),
+});
 
 const nameIn = (line: string) => parseBoletim(line).name;
 assert.equal(nameIn('Aluno(a):  ANA-CLARA DE SOUZA - 2030 Curso: X'), 'Ana-Clara');
@@ -44,8 +57,14 @@ assert.equal(nameIn('Portal do Discente'), '');
 // PDF mínimo: glifos de 2 bytes com ToUnicode deslocado, conteúdo compactado
 const enc = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
 const glyphs = (s: string) => [...s].map((c) => (c.charCodeAt(0) + 1).toString(16).padStart(4, '0')).join('');
-const content = page.split('\n').map((l, i) => `BT /F1 9 Tf 1 0 0 1 0 ${700 - i * 10} Tm <${glyphs(l)}> Tj ET`).join('\n');
-const zip = async (s: string) => new Uint8Array(await new Response(new Blob([enc(s)]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+const content = page
+  .split('\n')
+  .map((l, i) => `BT /F1 9 Tf 1 0 0 1 0 ${700 - i * 10} Tm <${glyphs(l)}> Tj ET`)
+  .join('\n');
+const zip = async (s: string) =>
+  new Uint8Array(
+    await new Response(new Blob([enc(s)]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer(),
+  );
 const z = Array.from(await zip(content), (b) => String.fromCharCode(b)).join('');
 const cmap = '1 begincodespacerange <0000> <FFFF> endcodespacerange 1 beginbfrange <0002> <0100> <0001> endbfrange';
 const pdf = `%PDF-1.4

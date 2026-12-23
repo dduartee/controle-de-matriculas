@@ -6,7 +6,8 @@ import { linkOf } from '../lib/link.ts';
 import { curso, plan } from '../atual.ts';
 import { fold, type State } from '../lib/planejador.ts';
 import { C } from '../theme.ts';
-import { Action, RawButton, plural } from './ui.tsx';
+import { plural } from '../lib/text.ts';
+import { Action, RawButton } from './ui.tsx';
 
 /** Ex.: colinha-12-aulas-3-dias-lista.png */
 function fileName(planned: State['planned'], view: View): string {
@@ -27,20 +28,20 @@ export function ColinhaDialog({ state }: { state: State }) {
     if (!open) return;
     let made = '';
     let live = true;
-    setFailed(false);
-    setShareFailed(false);
     colinhaPng(state, view).then(
       (b) => {
         if (!live) return;
         setUrl((made = URL.createObjectURL(b)));
         setFile(new File([b], fileName(state.planned, view), { type: 'image/png' }));
       },
-      () => live && setFailed(true)
+      () => live && setFailed(true),
     );
     return () => {
       live = false;
       setUrl('');
       setFile(null);
+      setFailed(false);
+      setShareFailed(false);
       // O navegador pode ainda estar salvando a imagem.
       if (made) setTimeout(() => URL.revokeObjectURL(made), 60_000);
     };
@@ -48,14 +49,26 @@ export function ColinhaDialog({ state }: { state: State }) {
 
   // Nem todo navegador compartilha arquivos, e só em endereço seguro (https ou localhost); sem isso, fica só o de baixar.
   // O link vai no texto, que vira a legenda da imagem; alguns apps ignoram o campo url quando há arquivo.
-  const message = file && { files: [file], text: `Meus horários ${curso.semesterLabel}. Abra para ver ou alterar uma cópia: ${linkOf(state.planned)}` };
+  const message = file && {
+    files: [file],
+    text: `Meus horários ${curso.semesterLabel}. Abra para ver ou alterar uma cópia: ${linkOf(state.planned)}`,
+  };
   const canShare = !!message && !!navigator.canShare?.(message);
   const share = () =>
     navigator.share(message!).catch((e: unknown) => {
       if (!(e instanceof DOMException && e.name === 'AbortError')) setShareFailed(true); // AbortError: a pessoa desistiu
     });
 
-  const option = (on: boolean) => ({ role: 'radio', 'aria-checked': on, rounded: '8px', borderWidth: '1.5px', borderColor: on ? C.teal : C.border, bg: on ? C.tealSoft : 'white', color: C.dark, _hover: { borderColor: C.teal } });
+  const option = (on: boolean) => ({
+    role: 'radio',
+    'aria-checked': on,
+    rounded: '8px',
+    borderWidth: '1.5px',
+    borderColor: on ? C.teal : C.border,
+    bg: on ? C.tealSoft : 'white',
+    color: C.dark,
+    _hover: { borderColor: C.teal },
+  });
   return (
     <>
       <Action look="primary" onClick={() => setOpen(true)}>
@@ -76,7 +89,13 @@ export function ColinhaDialog({ state }: { state: State }) {
               </Flex>
               <Flex direction={{ base: 'column', md: 'row' }} gap="16px" px="20px" pb="12px" overflowY="auto">
                 <Flex direction="column" gap="12px" w={{ md: '270px' }} flexShrink={0}>
-                  <Box role="radiogroup" aria-label="Como mostrar" display="grid" gap="6px" gridTemplateColumns={{ base: 'repeat(2, 1fr)', md: '1fr' }}>
+                  <Box
+                    role="radiogroup"
+                    aria-label="Como mostrar"
+                    display="grid"
+                    gap="6px"
+                    gridTemplateColumns={{ base: 'repeat(2, 1fr)', md: '1fr' }}
+                  >
                     {VIEW_IDS.map((v) => (
                       <RawButton key={v} type="button" p="8px 10px" {...option(v === view)} onClick={() => setView(v)}>
                         <Text as="span" display="block" fontWeight="700" fontSize="13px">
@@ -89,9 +108,22 @@ export function ColinhaDialog({ state }: { state: State }) {
                     ))}
                   </Box>
                 </Flex>
-                <Flex flex="1" minW="0" justify="center" align="center" bg={C.subtle} rounded="8px" p="10px" minH={{ base: '300px', md: '520px' }}>
+                <Flex
+                  flex="1"
+                  minW="0"
+                  justify="center"
+                  align="center"
+                  bg={C.subtle}
+                  rounded="8px"
+                  p="10px"
+                  minH={{ base: '300px', md: '520px' }}
+                >
                   {url ? (
-                    <img src={url} alt={`Prévia da colinha: ${VIEWS[view].label}`} style={{ maxWidth: '100%', maxHeight: '500px', borderRadius: 4, boxShadow: '0 1px 6px #0003' }} />
+                    <img
+                      src={url}
+                      alt={`Prévia da colinha: ${VIEWS[view].label}`}
+                      style={{ maxWidth: '100%', maxHeight: '500px', borderRadius: 4, boxShadow: '0 1px 6px #0003' }}
+                    />
                   ) : (
                     <Text role="status" color={C.muted}>
                       {failed ? 'Não foi possível gerar a imagem neste navegador.' : 'Gerando a prévia…'}
@@ -99,13 +131,25 @@ export function ColinhaDialog({ state }: { state: State }) {
                   )}
                 </Flex>
               </Flex>
-              <Flex justify="flex-end" align="center" wrap="wrap" gap="8px" p="12px 20px 16px" borderTopWidth="1px" borderColor={C.border}>
+              <Flex
+                justify="flex-end"
+                align="center"
+                wrap="wrap"
+                gap="8px"
+                p="12px 20px 16px"
+                borderTopWidth="1px"
+                borderColor={C.border}
+              >
                 {shareFailed && (
                   <Text role="alert" flex="1 1 100%" fontSize="13px" color={C.red}>
                     Não foi possível compartilhar. Baixe a imagem e envie pelo app que preferir.
                   </Text>
                 )}
-                <Action look="ghost" display={{ base: canShare ? 'none' : 'inline-flex', md: 'inline-flex' }} onClick={() => setOpen(false)}>
+                <Action
+                  look="ghost"
+                  display={{ base: canShare ? 'none' : 'inline-flex', md: 'inline-flex' }}
+                  onClick={() => setOpen(false)}
+                >
                   Fechar
                 </Action>
                 {canShare && (
@@ -113,7 +157,13 @@ export function ColinhaDialog({ state }: { state: State }) {
                     <Share2 aria-hidden /> Enviar com link
                   </Action>
                 )}
-                <Action look="primary" disabled={!file} onClick={() => Object.assign(document.createElement('a'), { href: url, download: file!.name }).click()}>
+                <Action
+                  look="primary"
+                  disabled={!file}
+                  onClick={() =>
+                    Object.assign(document.createElement('a'), { href: url, download: file!.name }).click()
+                  }
+                >
                   <Download aria-hidden /> Baixar imagem
                 </Action>
               </Flex>

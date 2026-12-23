@@ -1,6 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box } from '@chakra-ui/react';
-import { AXES, armLayout, center, jog, mix, points, sCurve, segment, slowest, solve, timing, type ArmLayout, type Joint, type Joints, type Pose, type Pt, type Rect, type Segment, type SketchBlock } from '../lib/arm.ts';
+import {
+  AXES,
+  armLayout,
+  center,
+  jog,
+  mix,
+  points,
+  sCurve,
+  segment,
+  slowest,
+  solve,
+  timing,
+  type ArmLayout,
+  type Joint,
+  type Joints,
+  type Pose,
+  type Pt,
+  type Rect,
+  type Segment,
+  type SketchBlock,
+} from '../lib/arm.ts';
 import { DAYS } from '../campi/types.ts';
 import { C } from '../theme.ts';
 
@@ -19,7 +39,10 @@ const [LEFT, RIGHT] = [BLOCKS.length - 2, BLOCKS.length - 1];
 const pairOf = (i: number) => (i === LEFT ? RIGHT : i === RIGHT ? LEFT : -1);
 /** Os que o braço coloca, na ordem, e como esperam na pilha (de baixo para cima). Os de segunda já começam no lugar: lá o cotovelo sairia da tela. */
 const DELIVERIES = [2, 3, 4, 5, LEFT, RIGHT];
-const PILE = [[LEFT, 4, 2], [RIGHT, 5, 3]];
+const PILE = [
+  [LEFT, 4, 2],
+  [RIGHT, 5, 3],
+];
 
 /** Abertura de cada dedo da garra, em medidas da logo. */
 const [CLOSED, HOLDING, OPEN] = [0, 1.5, 4.5];
@@ -56,18 +79,32 @@ export function RobotWeek() {
   useEffect(() => {
     if (!width) return;
     // Ao mudar de tamanho com a semana pronta, não monta de novo.
-    return run(svg.current!, armLayout(width, matchMedia('(min-width: 64em)').matches, BLOCKS), built.current, () => { built.current = true; });
+    return run(svg.current!, armLayout(width, matchMedia('(min-width: 64em)').matches, BLOCKS), built.current, () => {
+      built.current = true;
+    });
   }, [width]);
   return (
-    <Box ref={box} mt={{ base: '18px', lg: '28px' }} mb={{ base: '22px', lg: '0' }} minH={{ base: '220px', lg: '266px' }}>
-      <svg ref={svg} role="img" aria-label="Desenho de um braço robótico montando os horários da semana, com um choque na quarta" style={{ display: 'block', overflow: 'visible', position: 'relative', touchAction: 'manipulation' }} />
+    <Box
+      ref={box}
+      mt={{ base: '18px', lg: '28px' }}
+      mb={{ base: '22px', lg: '0' }}
+      minH={{ base: '220px', lg: '266px' }}
+    >
+      <svg
+        ref={svg}
+        role="img"
+        aria-label="Desenho de um braço robótico montando os horários da semana, com um choque na quarta"
+        style={{ display: 'block', overflow: 'visible', position: 'relative', touchAction: 'manipulation' }}
+      />
     </Box>
   );
 }
 
 /** Peça afunilada entre duas juntas, como na logo. */
 function linkPath(len: number, r1: number, r2: number): string {
-  const a = Math.acos((r1 - r2) / len), c = Math.cos(a), s = Math.sin(a);
+  const a = Math.acos((r1 - r2) / len),
+    c = Math.cos(a),
+    s = Math.sin(a);
   return `M${r1 * c} ${-r1 * s}L${len + r2 * c} ${-r2 * s}A${r2} ${r2} 0 0 1 ${len + r2 * c} ${r2 * s}L${r1 * c} ${r1 * s}A${r1} ${r1} 0 1 1 ${r1 * c} ${-r1 * s}Z`;
 }
 
@@ -83,10 +120,15 @@ function draw(l: ArmLayout): string {
     const r = l.cell(b, false);
     return `<rect class="gap" data-gap="${i}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/>`;
   });
-  const blocks = BLOCKS.map((_, i) => `<g class="block" data-block="${i}"><g><rect rx="6" fill="white"/><rect rx="6" fill="currentColor" fill-opacity=".16"/><rect rx="1.5" fill="currentColor"/><rect rx="2.5" fill="currentColor"/><rect rx="2.5" fill="currentColor" fill-opacity=".35"/></g></g>`);
-  const hole = (x: number, r: number) => `<g transform="translate(${x} 0)"><circle class="hole" r="${r * k}" stroke="none"/><circle class="ping" r="${r * k}"/></g>`;
+  const blocks = BLOCKS.map(
+    (_, i) =>
+      `<g class="block" data-block="${i}"><g><rect rx="6" fill="white"/><rect rx="6" fill="currentColor" fill-opacity=".16"/><rect rx="1.5" fill="currentColor"/><rect rx="2.5" fill="currentColor"/><rect rx="2.5" fill="currentColor" fill-opacity=".35"/></g></g>`,
+  );
+  const hole = (x: number, r: number) =>
+    `<g transform="translate(${x} 0)"><circle class="hole" r="${r * k}" stroke="none"/><circle class="ping" r="${r * k}"/></g>`;
   // A cópia transparente, mais larga, facilita pegar a peça com o dedo.
-  const link = (len: number, r1: number, r2: number) => `<path d="${linkPath(len, r1 * k, r2 * k)}" fill="none" stroke="transparent" stroke-width="14"/><path d="${linkPath(len, r1 * k, r2 * k)}"/>`;
+  const link = (len: number, r1: number, r2: number) =>
+    `<path d="${linkPath(len, r1 * k, r2 * k)}" fill="none" stroke="transparent" stroke-width="14"/><path d="${linkPath(len, r1 * k, r2 * k)}"/>`;
   return `<style>
     .block{cursor:pointer;transition:color .25s}
     .block.shake>g{animation:arm-shake .32s ease-in-out}
@@ -131,7 +173,16 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
   svg.innerHTML = draw(l);
   svg.classList.remove('ready', 'hint');
   const part = (name: string) => svg.querySelector(`[data-part=${name}]`)!;
-  const parts = { base: part('base'), hub: part('hub'), upper: part('upper'), fore: part('fore'), grip: part('grip'), fingerL: part('fingerL'), fingerR: part('fingerR'), palm: part('palm') };
+  const parts = {
+    base: part('base'),
+    hub: part('hub'),
+    upper: part('upper'),
+    fore: part('fore'),
+    grip: part('grip'),
+    fingerL: part('fingerL'),
+    fingerR: part('fingerR'),
+    palm: part('palm'),
+  };
   const blockEls = BLOCKS.map((_, i) => svg.querySelector<SVGGElement>(`[data-block="${i}"]`)!);
   const gapEls = BLOCKS.map((_, i) => svg.querySelector<SVGRectElement>(`[data-gap="${i}"]`)!);
   /** Quem pede menos movimento vê a semana pronta, e os blocos trocam de lugar na hora. */
@@ -175,22 +226,31 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
   type Running = Segment & { t: number; early: number; done: (() => void) | null };
   const running: Running[] = [];
   /** Onde o último trecho pedido termina, e onde os trechos já concluídos deixaram o braço. */
-  let planned = l.rest, settled = l.rest;
+  let planned = l.rest,
+    settled = l.rest;
   let tip: Pt = l.rest;
   let joints = solve(l, l.rest);
-  let open = CLOSED, openTo = CLOSED;
+  let open = CLOSED,
+    openTo = CLOSED;
   let timer: { left: number; done: () => void } | null = null;
-  const wait = (ms: number) => new Promise<void>((done) => { timer = { left: ms, done }; });
+  const wait = (ms: number) =>
+    new Promise<void>((done) => {
+      timer = { left: ms, done };
+    });
   /** `early` é a parte final do trecho em que o próximo já pode começar; 0 para no ponto. */
-  const move = (to: Pt, { line = false, early = 0, load = 1 } = {}) => new Promise<void>((done) => {
-    const pose: Pose = { base: line ? planned.base : l.baseFor(to.x), x: to.x, y: to.y };
-    running.push({ ...segment(l, planned, pose, line, load), t: 0, early, done });
-    planned = pose;
-  });
+  const move = (to: Pt, { line = false, early = 0, load = 1 } = {}) =>
+    new Promise<void>((done) => {
+      const pose: Pose = { base: line ? planned.base : l.baseFor(to.x), x: to.x, y: to.y };
+      running.push({ ...segment(l, planned, pose, line, load), t: 0, early, done });
+      planned = pose;
+    });
   const advance = (dt: number) => {
     for (const s of [...running]) {
       s.t += dt / s.time;
-      if (s.done && s.t >= 1 - s.early) { s.done(); s.done = null; }
+      if (s.done && s.t >= 1 - s.early) {
+        s.done();
+        s.done = null;
+      }
     }
     const add = (a: Pose, b: Pose): Pose => ({ base: a.base + b.base, x: a.x + b.x, y: a.y + b.y });
     while (running[0]?.t >= 1) settled = add(settled, running.shift()!.at(1));
@@ -231,12 +291,25 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
     goal[i] = chipAt(pileSpot(i));
     arrange();
   };
-  const put = (i: number) => carry(i, pileSpot(i), center(l.cell(BLOCKS[i], place[pairOf(i)] === 'week')), () => leavePile(i), () => toWeek(i));
+  const put = (i: number) =>
+    carry(
+      i,
+      pileSpot(i),
+      center(l.cell(BLOCKS[i], place[pairOf(i)] === 'week')),
+      () => leavePile(i),
+      () => toWeek(i),
+    );
   const take = (i: number) => {
     const from = center(goal[i]);
     goal[i] = chipAt(from); // encolhe para caber na garra
     addToPile(i);
-    return carry(i, from, pileSpot(i), () => {}, () => toPile(i));
+    return carry(
+      i,
+      from,
+      pileSpot(i),
+      () => {},
+      () => toPile(i),
+    );
   };
   let busy = false;
   const setIdle = (idle: boolean) => {
@@ -268,7 +341,13 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
     if (removed.has(pairOf(i)) && place[i] === 'week') i = pairOf(i); // clicar na que ficou traz o choque de volta
     if (queued.has(i)) return;
     if (still) {
-      if (place[i] === 'week') { addToPile(i); toPile(i); } else { leavePile(i); toWeek(i); }
+      if (place[i] === 'week') {
+        addToPile(i);
+        toPile(i);
+      } else {
+        leavePile(i);
+        toWeek(i);
+      }
     } else {
       queued.add(i);
       queue.push(i);
@@ -281,13 +360,17 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
   let manual: Joints | null = null;
   let homing: { from: Joints; t: number; time: number; ramp: number; done: () => void } | null = null;
   let drag: { joint: Joint; id: number; start: Pt; last: number; moved: boolean; el: Element } | null = null;
-  const release = () => { drag?.el.classList.remove('on'); drag = null; };
+  const release = () => {
+    drag?.el.classList.remove('on');
+    drag = null;
+  };
   /** Antes de trabalhar de novo, volta à posição de descanso. */
-  const goHome = () => new Promise<void>((done) => {
-    release();
-    if (!manual) return done();
-    homing = { from: joints, t: 0, ...timing(slowest(l, joints, solve(l, settled))), done };
-  });
+  const goHome = () =>
+    new Promise<void>((done) => {
+      release();
+      if (!manual) return done();
+      homing = { from: joints, t: 0, ...timing(slowest(l, joints, solve(l, settled))), done };
+    });
   /** Posição do cursor no eixo: ao longo do trilho ou em volta da junta. */
   const along = (joint: Joint, p: Pt) => {
     if (joint === 'base') return p.x;
@@ -298,12 +381,16 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
     const r = svg.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
-  const onFound = () => { rememberFound(); svg.classList.remove('hint'); };
+  const onFound = () => {
+    rememberFound();
+    svg.classList.remove('hint');
+  };
   const onDown = (e: PointerEvent) => {
     const el = (e.target as Element).closest<SVGElement>('[data-joint]');
     if (!el || busy || drag || e.button) return;
     e.preventDefault();
-    const joint = el.dataset.joint as Joint, start = cursor(e);
+    const joint = el.dataset.joint as Joint,
+      start = cursor(e);
     drag = { joint, id: e.pointerId, start, last: along(joint, start), moved: false, el };
     el.classList.add('on');
     svg.setPointerCapture(e.pointerId);
@@ -314,11 +401,17 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
   };
   const onMove = (e: PointerEvent) => {
     if (e.pointerId !== drag?.id) return;
-    const p = cursor(e), now = along(drag.joint, p);
+    const p = cursor(e),
+      now = along(drag.joint, p);
     if (!drag.moved && Math.hypot(p.x - drag.start.x, p.y - drag.start.y) < 4) return;
     if (drag.moved) {
       const by = now - drag.last;
-      manual = jog(l, manual ?? joints, drag.joint, drag.joint === 'base' ? by : Math.atan2(Math.sin(by), Math.cos(by)));
+      manual = jog(
+        l,
+        manual ?? joints,
+        drag.joint,
+        drag.joint === 'base' ? by : Math.atan2(Math.sin(by), Math.cos(by)),
+      );
     }
     drag.last = now;
     drag.moved = true;
@@ -327,7 +420,8 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
   };
   const onUp = (e: PointerEvent) => {
     if (e.pointerId !== drag?.id) return;
-    if (e.type === 'pointerup' && !drag.moved && drag.joint === 'wrist') { // clicar na garra abre e fecha
+    if (e.type === 'pointerup' && !drag.moved && drag.joint === 'wrist') {
+      // clicar na garra abre e fecha
       openTo = openTo === CLOSED ? OPEN : CLOSED;
       onFound();
       wake();
@@ -345,11 +439,19 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
       moving = true;
       return next;
     };
-    if (timer && (timer.left -= dt) <= 0) { const { done } = timer; timer = null; done(); }
+    if (timer && (timer.left -= dt) <= 0) {
+      const { done } = timer;
+      timer = null;
+      done();
+    }
     if (homing) {
       homing.t += dt / homing.time;
       joints = mix(homing.from, solve(l, settled), sCurve(homing.t, homing.ramp));
-      if (homing.t >= 1) { const { done } = homing; homing = manual = null; done(); }
+      if (homing.t >= 1) {
+        const { done } = homing;
+        homing = manual = null;
+        done();
+      }
     } else if (manual) {
       const next = { ...joints };
       for (const n of AXES) next[n] = toward(joints[n], manual[n], 24, n === 'base' ? 0.1 : 0.0005);
@@ -358,7 +460,8 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
     open = toward(open, openTo, 22, 0.01);
 
     const { elbow, wrist } = points(l, joints);
-    const pivot = (el: Element, p: Pt, angle = 0) => attrs(el, { transform: `translate(${p.x} ${p.y}) rotate(${(angle * 180) / Math.PI})` });
+    const pivot = (el: Element, p: Pt, angle = 0) =>
+      attrs(el, { transform: `translate(${p.x} ${p.y}) rotate(${(angle * 180) / Math.PI})` });
     const shoulder = { x: joints.base, y: l.shoulder };
     pivot(parts.base, shoulder);
     pivot(parts.hub, shoulder);
@@ -374,7 +477,9 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
       if (place[i] === 'grip') Object.assign(r, chipAt(tip));
       else for (const n of ['x', 'y', 'w', 'h'] as const) r[n] = toward(r[n], goal[i][n], 13, 0.1);
       const [paper, tint, edge, title, info] = blockEls[i].firstElementChild!.children;
-      const pad = Math.min(10, r.w * 0.18), line = Math.min(7, r.h * 0.16), inner = r.w - 2 * pad;
+      const pad = Math.min(10, r.w * 0.18),
+        line = Math.min(7, r.h * 0.16),
+        inner = r.w - 2 * pad;
       attrs(blockEls[i], { transform: `translate(${r.x} ${r.y})` });
       attrs(paper, { width: r.w, height: r.h });
       attrs(tint, { width: r.w, height: r.h });
@@ -384,7 +489,9 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
     });
     return moving;
   };
-  let stopped = false, frameId = 0, last = 0;
+  let stopped = false,
+    frameId = 0,
+    last = 0;
   const frame = (now: number) => {
     const moving = step(Math.min(40, Math.max(0, now - last)));
     last = now;
@@ -398,7 +505,9 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
   /** Simula o começo antes de desenhar: a página abre com o braço já em movimento, levando o primeiro bloco. */
   const startMoving = async () => {
     void work();
-    const [first] = DELIVERIES, from = l.baseFor(pileSpot(first).x), to = l.baseFor(center(l.cell(BLOCKS[first], false)).x);
+    const [first] = DELIVERIES,
+      from = l.baseFor(pileSpot(first).x),
+      to = l.baseFor(center(l.cell(BLOCKS[first], false)).x);
     const underway = () => place[first] === 'grip' && Math.abs(joints.base - from) > Math.abs(to - from) * 0.3;
     for (let n = 0; n < 400 && !stopped && !underway(); n++) {
       step(8);
@@ -413,7 +522,10 @@ function run(svg: SVGSVGElement, l: ArmLayout, built: boolean, onBuilt: () => vo
   svg.addEventListener('pointermove', onMove);
   svg.addEventListener('pointerup', onUp);
   svg.addEventListener('pointercancel', onUp);
-  if (ready) { setIdle(true); step(0); } else void startMoving();
+  if (ready) {
+    setIdle(true);
+    step(0);
+  } else void startMoving();
   return () => {
     stopped = true;
     cancelAnimationFrame(frameId);

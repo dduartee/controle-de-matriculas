@@ -15,13 +15,16 @@ export interface Boletim {
   entries: Map<string, BoletimEntry>;
 }
 
-const PASSED = 'APROVAD[OA]|APROVEITAD[OA]|APROVEITAMENTO|DISPENSAD[OA]|CUMPRIU|TRANSFERID[OA]|INCORPORAD[OA]|VALIDAD[OA]';
+const PASSED =
+  'APROVAD[OA]|APROVEITAD[OA]|APROVEITAMENTO|DISPENSAD[OA]|CUMPRIU|TRANSFERID[OA]|INCORPORAD[OA]|VALIDAD[OA]';
 const ONGOING = 'MATRICULAD[OA]|CURSANDO';
 const OTHER = 'REPROVAD[OA]|REP|TRANCAD[OA]|CANCELAD[OA]|DESISTENTE|EXCLUID[OA]|INDEFERID[OA]';
 const CODE = /(?<![A-Z0-9])[A-Z]{2}[A-Z0-9]\d{6}(?!\d)/g;
 /** Título de cada bloco do boletim ("2026.2"); a barra antes excluiria datas como 01/12/2026. */
 const TERM = /(?<![\d./])(20\d\d) ?[./] ?([12])(?!\d)/g;
-const ROW = new RegExp(`^(.*?)\\s*(?:(?:-+|\\d{1,2}[.,]\\d+)\\s*)?(?:\\d+\\s*)?(?<![A-Z])(?:(${PASSED})|(${ONGOING})|(?:${OTHER}))(?![A-Z])`);
+const ROW = new RegExp(
+  `^(.*?)\\s*(?:(?:-+|\\d{1,2}[.,]\\d+)\\s*)?(?:\\d+\\s*)?(?<![A-Z])(?:(${PASSED})|(${ONGOING})|(?:${OTHER}))(?![A-Z])`,
+);
 
 /** O SIGAA abrevia os códigos de outro jeito (ES1028003 = ESP), então o casamento é pelo nome. */
 const key = (name: string) => fold(name).replace(/[^a-z0-9]/g, '');
@@ -29,7 +32,9 @@ const key = (name: string) => fold(name).replace(/[^a-z0-9]/g, '');
 /** "Aluno(a): JOÃO DA SILVA - 2030…" → "João". Sobrenome e matrícula são descartados aqui. */
 const STUDENT = /Aluno\s*\(a\)\s*:\s*(\p{L}[\p{L}'’-]+)[\p{L}\s.'’-]*-\s*\d/iu;
 const firstName = (text: string) =>
-  (STUDENT.exec(text.normalize('NFC'))?.[1] ?? '').toLocaleLowerCase('pt-BR').replace(/(^|[-'’])\p{L}/gu, (s) => s.toLocaleUpperCase('pt-BR'));
+  (STUDENT.exec(text.normalize('NFC'))?.[1] ?? '')
+    .toLocaleLowerCase('pt-BR')
+    .replace(/(^|[-'’])\p{L}/gu, (s) => s.toLocaleUpperCase('pt-BR'));
 
 /** Adaptador do Boletim Individual do SIGAA, igual em todos os câmpus, para as disciplinas de um curso. */
 export class BoletimSigaa {
@@ -38,7 +43,12 @@ export class BoletimSigaa {
 
   constructor(curso: Curso) {
     this.#curso = curso;
-    this.#byName = new Map([...curso.courses.map((c) => [c.name, c.code]), ...Object.entries(curso.aliases)].map(([name, code]) => [key(name), code]));
+    this.#byName = new Map(
+      [...curso.courses.map((c) => [c.name, c.code]), ...Object.entries(curso.aliases)].map(([name, code]) => [
+        key(name),
+        code,
+      ]),
+    );
   }
 
   /** Lê o texto extraído do PDF; o espaçamento não importa. */
@@ -61,7 +71,15 @@ export class BoletimSigaa {
       if (row[2] || !approved.has(code)) termOf.set(code, terms.filter((t) => t.at < m.index).at(-1)?.term ?? '');
     });
     const inOrder = (set: Set<string>) => this.#curso.courses.filter((c) => set.has(c.code)).map((c) => c.code);
-    const entries = new Map(inOrder(new Set(termOf.keys())).map((c) => [c, { term: termOf.get(c)!, ongoing: !approved.has(c) }]));
-    return { name: firstName(text), approved: inOrder(approved), enrolled: inOrder(enrolled).filter((c) => !approved.has(c)), unknown: [...unknown], entries };
+    const entries = new Map(
+      inOrder(new Set(termOf.keys())).map((c) => [c, { term: termOf.get(c)!, ongoing: !approved.has(c) }]),
+    );
+    return {
+      name: firstName(text),
+      approved: inOrder(approved),
+      enrolled: inOrder(enrolled).filter((c) => !approved.has(c)),
+      unknown: [...unknown],
+      entries,
+    };
   }
 }

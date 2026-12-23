@@ -8,7 +8,10 @@ export type Pending =
   | { kind: 'clear' };
 
 /** O que o boletim diz de uma disciplina: período letivo (como no SIGAA, "2026.2") e se ainda está em curso. */
-export interface BoletimEntry { term: string; ongoing: boolean }
+export interface BoletimEntry {
+  term: string;
+  ongoing: boolean;
+}
 
 export interface State {
   approved: ReadonlySet<string>;
@@ -23,10 +26,21 @@ export interface State {
 
 export type ConfirmScope = 'only' | 'deps' | 'cancel';
 
-export const emptyState = (): State => ({ approved: new Set(), planned: new Set(), waivers: new Set(), boletim: new Map(), pending: null });
+export const emptyState = (): State => ({
+  approved: new Set(),
+  planned: new Set(),
+  waivers: new Set(),
+  boletim: new Map(),
+  pending: null,
+});
 
 export const serialize = (s: State): string =>
-  JSON.stringify({ approved: [...s.approved], planned: [...s.planned], waivers: [...s.waivers], boletim: Object.fromEntries(s.boletim) });
+  JSON.stringify({
+    approved: [...s.approved],
+    planned: [...s.planned],
+    waivers: [...s.waivers],
+    boletim: Object.fromEntries(s.boletim),
+  });
 
 /** Parte final do link das escolhidas. Só elas vão no link: nunca aprovadas nem boletim. */
 export const toLink = (planned: ReadonlySet<string>): string => `?e=${[...planned].join('.')}`;
@@ -42,9 +56,19 @@ export interface Block {
   g1: number;
 }
 
-export interface Clash { a: string; b: string; day: Day; start: string; end: string }
+export interface Clash {
+  a: string;
+  b: string;
+  day: Day;
+  start: string;
+  end: string;
+}
 
-export interface Analysis { blocks: Block[]; clashes: Clash[]; clashKeys: Set<string> }
+export interface Analysis {
+  blocks: Block[];
+  clashes: Clash[];
+  clashKeys: Set<string>;
+}
 
 function overlaps(a: ScheduleEntry, b: ScheduleEntry): boolean {
   if (a.day !== b.day || a.turno !== b.turno || a.s0 > b.s1 || b.s0 > a.s1) return false;
@@ -52,7 +76,8 @@ function overlaps(a: ScheduleEntry, b: ScheduleEntry): boolean {
   return !(a.note && b.note && a.note.kind !== b.note.kind);
 }
 
-export const entryText = (e: ScheduleEntry): string => `${e.day} ${e.start}–${e.end}${e.note ? ` (${e.note.label})` : ''}`;
+export const entryText = (e: ScheduleEntry): string =>
+  `${e.day} ${e.start}–${e.end}${e.note ? ` (${e.note.label})` : ''}`;
 
 export interface Warning {
   kind: 'clash' | 'prereq' | 'waiver' | 'info';
@@ -63,7 +88,11 @@ export interface Warning {
   waive?: string;
 }
 
-export interface Filter { show: 'all' | 'available' | 'planned'; text: string; turno: Turno | '' }
+export interface Filter {
+  show: 'all' | 'available' | 'planned';
+  text: string;
+  turno: Turno | '';
+}
 
 export const fold = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -84,11 +113,18 @@ export class Planejador {
   parseSaved = (raw: string | null): State | null => {
     if (!raw) return null;
     try {
-      const { approved, planned, waivers, boletim } = JSON.parse(raw) as { approved?: unknown; planned?: unknown; waivers?: unknown; boletim?: unknown };
+      const { approved, planned, waivers, boletim } = JSON.parse(raw) as {
+        approved?: unknown;
+        planned?: unknown;
+        waivers?: unknown;
+        boletim?: unknown;
+      };
       if (!Array.isArray(approved) || !Array.isArray(planned)) return null;
       const known = (x: unknown): x is string => typeof x === 'string' && this.curso.byCode.has(x);
       const a = new Set(approved.filter(known));
-      const entries = Object.entries(boletim ?? {}).filter(([c, e]) => known(c) && typeof e?.term === 'string' && typeof e.ongoing === 'boolean');
+      const entries = Object.entries(boletim ?? {}).filter(
+        ([c, e]) => known(c) && typeof e?.term === 'string' && typeof e.ongoing === 'boolean',
+      );
       const p = new Set(planned.filter(known).filter((x) => !a.has(x)));
       const w = Array.isArray(waivers) ? waivers.filter(known).filter((x) => p.has(x)) : []; // ausente em dados salvos antes de existir
       return { approved: a, planned: p, waivers: new Set(w), boletim: new Map(entries), pending: null };
@@ -99,10 +135,17 @@ export class Planejador {
 
   /** Escolhidas que vieram num link, sem códigos desconhecidos nem repetidos; vazio se não for um link de escolhidas. */
   fromLink = (part: string): string[] =>
-    [...new Set((new URLSearchParams(part.slice(1)).get('e') ?? '').split('.'))].filter((c) => this.curso.byCode.has(c));
+    [...new Set((new URLSearchParams(part.slice(1)).get('e') ?? '').split('.'))].filter((c) =>
+      this.curso.byCode.has(c),
+    );
 
   /** Troca as escolhidas pelas do link; as que a pessoa já tem aprovadas ficam de fora. */
-  replacePlanned = (s: State, codes: readonly string[]): State => ({ ...s, planned: new Set(codes.filter((c) => !s.approved.has(c))), waivers: new Set(), pending: null });
+  replacePlanned = (s: State, codes: readonly string[]): State => ({
+    ...s,
+    planned: new Set(codes.filter((c) => !s.approved.has(c))),
+    waivers: new Set(),
+    pending: null,
+  });
 
   missingOf = (s: State, code: string): string[] => this.curso.prereqsOf(code).filter((p) => !s.approved.has(p));
 
@@ -139,7 +182,9 @@ export class Planejador {
     const rest = this.curso.courses.filter((c) => !last.has(c.code));
     return {
       prereqs: rest.filter((c) => before.has(c.code)).map((c) => c.code),
-      earlier: last.size ? rest.filter((c) => !before.has(c.code) && !c.optional && c.semester < first).map((c) => c.code) : [],
+      earlier: last.size
+        ? rest.filter((c) => !before.has(c.code) && !c.optional && c.semester < first).map((c) => c.code)
+        : [],
     };
   };
 
@@ -150,7 +195,9 @@ export class Planejador {
 
   approvedDependents = (s: State, codes: readonly string[]): string[] => {
     const own = new Set(codes);
-    return [...walk(codes, (x) => this.curso.dependentsOf(x).filter((d) => s.approved.has(d)))].filter((d) => !own.has(d));
+    return [...walk(codes, (x) => this.curso.dependentsOf(x).filter((d) => s.approved.has(d)))].filter(
+      (d) => !own.has(d),
+    );
   };
 
   /** Aprova com os pré-requisitos; desaprovar com dependentes aprovadas pede confirmação. */
@@ -192,14 +239,15 @@ export class Planejador {
   };
 
   /** Escolhida bloqueada para a qual o estudante vai pedir quebra: segue bloqueada, mas o aviso deixa de ser grave. */
-  isWaived = (s: State, code: string): boolean => s.waivers.has(code) && s.planned.has(code) && this.missingOf(s, code).length > 0;
+  isWaived = (s: State, code: string): boolean =>
+    s.waivers.has(code) && s.planned.has(code) && this.missingOf(s, code).length > 0;
 
   analyze = (codes: Iterable<string>): Analysis => {
     const blocks = [...codes].flatMap((code) =>
       (this.curso.byCode.get(code)?.schedule ?? []).map((entry, i): Block => {
         const off = this.curso.startOf(entry.turno);
         return { key: `${code}:${i}`, code, entry, g0: off + entry.s0, g1: off + entry.s1 };
-      })
+      }),
     );
     const clashes = new Map<string, Clash>();
     const clashKeys = new Set<string>();
@@ -251,7 +299,9 @@ export class Planejador {
 
   /** Lista para colar em outro lugar na hora da matrícula. */
   planText = (s: State): string =>
-    [...s.planned].map((code) => `${this.curso.nameOf(code)} — ${this.scheduleText(this.curso.byCode.get(code)!)}`).join('\n');
+    [...s.planned]
+      .map((code) => `${this.curso.nameOf(code)} — ${this.scheduleText(this.curso.byCode.get(code)!)}`)
+      .join('\n');
 
   warningsOf = (s: State): Warning[] => {
     const out: Warning[] = this.analyze(s.planned).clashes.map((c) => ({
@@ -264,15 +314,26 @@ export class Planejador {
       const c = this.curso.byCode.get(code)!;
       const { name } = c;
       const miss = this.missingOf(s, code);
-      if (miss.length) out.push({ kind: this.isWaived(s, code) ? 'waiver' : 'prereq', text: `Para cursar ${name}, ${miss.length === 1 ? 'falta' : 'faltam'} ${this.curso.namesOf(miss)}.`, remove: [code], waive: code });
+      if (miss.length)
+        out.push({
+          kind: this.isWaived(s, code) ? 'waiver' : 'prereq',
+          text: `Para cursar ${name}, ${miss.length === 1 ? 'falta' : 'faltam'} ${this.curso.namesOf(miss)}.`,
+          remove: [code],
+          waive: code,
+        });
       if (!c.hasSchedule) info(`${name} não tem horário em ${this.curso.semesterLabel}. Confirme com a coordenação.`);
-      if (c.minSemester) info(`${name} só pode ser cursada a partir do ${c.minSemester}º semestre. Confira se você já chegou lá.`);
+      if (c.minSemester)
+        info(`${name} só pode ser cursada a partir do ${c.minSemester}º semestre. Confira se você já chegou lá.`);
       for (const q of c.corequisites)
-        if (!s.approved.has(q) && !s.planned.has(q)) info(`${name} deve ser cursada junto com ${this.curso.nameOf(q)} ou depois dela.`);
+        if (!s.approved.has(q) && !s.planned.has(q))
+          info(`${name} deve ser cursada junto com ${this.curso.nameOf(q)} ou depois dela.`);
     }
     for (const code of s.approved) {
       const miss = this.missingOf(s, code);
-      if (miss.length) info(`${this.curso.nameOf(code)} está aprovada, mas ${miss.length === 1 ? 'falta' : 'faltam'} ${this.curso.namesOf(miss)}. Esqueceu de marcar?`);
+      if (miss.length)
+        info(
+          `${this.curso.nameOf(code)} está aprovada, mas ${miss.length === 1 ? 'falta' : 'faltam'} ${this.curso.namesOf(miss)}. Esqueceu de marcar?`,
+        );
     }
     const weight = { clash: 0, prereq: 1, waiver: 2, info: 3 };
     return out.sort((a, b) => weight[a.kind] - weight[b.kind]);

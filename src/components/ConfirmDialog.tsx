@@ -3,13 +3,21 @@ import { curso } from '../atual.ts';
 import type { Pending } from '../lib/planejador.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C } from '../theme.ts';
-import { Action, Tag, plural } from './ui.tsx';
+import { plural } from '../lib/text.ts';
+import { Action, Tag } from './ui.tsx';
 
 function copy(p: Pending) {
   if (p.kind === 'clear')
-    return { title: 'Limpar tudo?', text: 'Isso apaga as aprovadas e as escolhidas deste navegador.', only: 'Limpar tudo', deps: [] };
+    return {
+      title: 'Limpar tudo?',
+      text: 'Isso apaga as aprovadas e as escolhidas deste navegador.',
+      only: 'Limpar tudo',
+      deps: [],
+    };
   const [title, only] =
-    p.kind === 'course' ? [`Desmarcar ${curso.nameOf(p.code)}?`, 'Só esta'] : [`Desmarcar o ${p.sem}º semestre?`, 'Só este semestre'];
+    p.kind === 'course'
+      ? [`Desmarcar ${curso.nameOf(p.code)}?`, 'Só esta']
+      : [`Desmarcar o ${p.sem}º semestre?`, 'Só este semestre'];
   return {
     title,
     only,
@@ -22,7 +30,12 @@ export function ConfirmDialog({ planner }: { planner: Planner }) {
   const p = planner.state.pending;
   const c = p && copy(p);
   return (
-    <Dialog.Root role="alertdialog" placement="center" open={!!p} onOpenChange={(d) => !d.open && planner.resolvePending('cancel')}>
+    <Dialog.Root
+      role="alertdialog"
+      placement="center"
+      open={!!p}
+      onOpenChange={(d) => !d.open && planner.resolvePending('cancel')}
+    >
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner px="12px">
@@ -51,7 +64,13 @@ export function ConfirmDialog({ planner }: { planner: Planner }) {
                   {c.only}
                 </Action>
                 {c.deps.length > 0 && (
-                  <Action look="danger" bg={C.red} color="white" _hover={{ bg: '#9B2C2C' }} onClick={() => planner.resolvePending('deps')}>
+                  <Action
+                    look="danger"
+                    bg={C.red}
+                    color="white"
+                    _hover={{ bg: '#9B2C2C' }}
+                    onClick={() => planner.resolvePending('deps')}
+                  >
                     Com dependentes ({c.deps.length})
                   </Action>
                 )}

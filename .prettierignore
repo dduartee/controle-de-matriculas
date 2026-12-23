@@ -1,0 +1,6 @@
+dist
+# escritos por scripts, em formato próprio
+vercel.json
+src/campi/**/dados.json
+# tabelas de documentação ficariam largas demais
+*.md

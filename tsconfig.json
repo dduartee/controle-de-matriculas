@@ -2,11 +2,7 @@
   "compilerOptions": {
     "target": "ES2022",
     "useDefineForClassFields": true,
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
@@ -21,21 +17,10 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "#curso": [
-        "./src/campi/chapeco/eca/index.ts"
-      ],
-      "#inicio": [
-        "./src/campi/chapeco/eca/inicio.ts"
-      ]
+      "#curso": ["./src/campi/chapeco/eca/index.ts"],
+      "#inicio": ["./src/campi/chapeco/eca/inicio.ts"]
     }
   },
-  "include": [
-    "src",
-    "api",
-    "scripts",
-    "vite.config.ts"
-  ],
-  "exclude": [
-    "src/**/*.test.ts"
-  ]
+  "include": ["src", "api", "scripts", "vite.config.ts"],
+  "exclude": ["src/**/*.test.ts"]
 }

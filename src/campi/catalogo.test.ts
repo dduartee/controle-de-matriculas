@@ -7,7 +7,8 @@ import { Planejador, emptyState, serialize, toLink } from '../lib/planejador.ts'
 import { CURSOS, cursoEm } from './catalogo.ts';
 import { vercelJson } from './rotas.ts';
 
-const unique = (list: readonly unknown[]) => assert.equal(new Set(list).size, list.length, `repetido em ${list.join(', ')}`);
+const unique = (list: readonly unknown[]) =>
+  assert.equal(new Set(list).size, list.length, `repetido em ${list.join(', ')}`);
 
 test('endereços, atalhos e chaves não se repetem', () => {
   unique(CURSOS.map((c) => c.path));
@@ -21,7 +22,10 @@ test('endereços, atalhos e chaves não se repetem', () => {
 // Trocar qualquer um destes apaga o que as pessoas salvaram ou quebra links já enviados.
 test('o que já foi divulgado não muda', () => {
   const eca = cursoEm('chapeco/eca')!;
-  assert.deepEqual([eca.host, eca.storageKey, eca.shortcut], ['controle-matriculas-eca.vercel.app', 'planejador-eca:state', 'eca']);
+  assert.deepEqual(
+    [eca.host, eca.storageKey, eca.shortcut],
+    ['controle-matriculas-eca.vercel.app', 'planejador-eca:state', 'eca'],
+  );
 });
 
 test('vercel.json está em dia com o catálogo', () => {
@@ -34,7 +38,10 @@ for (const curso of CURSOS)
     const codes = curso.courses.map((c) => c.code);
     unique(curso.courses.map((c) => c.name));
     assert(existsSync(new URL(`../../public/${curso.image}`, import.meta.url)), `falta public/${curso.image}`);
-    assert(curso.slots.length > 0 && curso.slots.length === curso.turnos.length * 4, 'as telas contam com 4 aulas por turno');
+    assert(
+      curso.slots.length > 0 && curso.slots.length === curso.turnos.length * 4,
+      'as telas contam com 4 aulas por turno',
+    );
     for (const c of Object.values(curso.aliases)) assert(curso.byCode.has(c), c);
 
     // sábados letivos: há datas do período e toda data cai mesmo num sábado
@@ -58,5 +65,9 @@ for (const curso of CURSOS)
 
     // o boletim reconhece todas pelo nome, em maiúsculas
     const text = `2030.1 ${curso.courses.map((c, i) => `ABC${String(i).padStart(6, '0')} ${c.name.toUpperCase()} 8,0 1 APROVADO`).join(' ')}`;
-    assert.deepEqual(new BoletimSigaa(curso).parse(text), { ...new BoletimSigaa(curso).parse(text), approved: codes, unknown: [] });
+    assert.deepEqual(new BoletimSigaa(curso).parse(text), {
+      ...new BoletimSigaa(curso).parse(text),
+      approved: codes,
+      unknown: [],
+    });
   });

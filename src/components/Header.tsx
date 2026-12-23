@@ -12,19 +12,52 @@ const GITHUB =
 export function Header() {
   return (
     <Box as="header" bg="white" borderBottomWidth="1px" borderColor={C.border} h={{ lg: `${HEADER_H}px` }}>
-      <Flex h="100%" maxW="1264px" mx="auto" px={{ base: '12px', md: '32px' }} align="center" justify="space-between" columnGap={{ base: '8px', lg: '12px' }}>
+      <Flex
+        h="100%"
+        maxW="1264px"
+        mx="auto"
+        px={{ base: '12px', md: '32px' }}
+        align="center"
+        justify="space-between"
+        columnGap={{ base: '8px', lg: '12px' }}
+      >
         <Box w={{ base: '34px', md: '40px' }} h={{ base: '34px', md: '40px' }} flexShrink={0} color={C.teal}>
           <Logo />
         </Box>
         <Box flex="1" minW="0" py={{ base: '8px', lg: '0' }}>
-          <Text fontSize={{ base: '16px', md: '18px' }} lineHeight="1.25" fontWeight="500" letterSpacing="-0.01em" color={C.dark}>
+          <Text
+            fontSize={{ base: '16px', md: '18px' }}
+            lineHeight="1.25"
+            fontWeight="500"
+            letterSpacing="-0.01em"
+            color={C.dark}
+          >
             {curso.brand[0]} <s>{curso.brand[1]}</s> {curso.brand[2]}
           </Text>
           <Text fontSize="12px" color={C.muted}>
-            {curso.semesterLabel} · <Text as="span" display={{ base: 'none', md: 'inline' }}>{curso.name} · </Text>Projeto independente
+            {curso.semesterLabel} ·{' '}
+            <Text as="span" display={{ base: 'none', md: 'inline' }}>
+              {curso.name} ·{' '}
+            </Text>
+            Projeto independente
           </Text>
         </Box>
-        <Link href={REPO} target="_blank" rel="noreferrer" aria-label="Ver código-fonte no GitHub" title="Ver código-fonte no GitHub" w="44px" h="44px" mr="-12px" flexShrink={0} justifyContent="center" color={C.body} rounded="8px" _hover={{ bg: C.subtle }} _focusVisible={FOCUS}>
+        <Link
+          href={REPO}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Ver código-fonte no GitHub"
+          title="Ver código-fonte no GitHub"
+          w="44px"
+          h="44px"
+          mr="-12px"
+          flexShrink={0}
+          justifyContent="center"
+          color={C.body}
+          rounded="8px"
+          _hover={{ bg: C.subtle }}
+          _focusVisible={FOCUS}
+        >
           <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
             <path d={GITHUB} />
           </svg>

@@ -7,7 +7,8 @@ import { Header } from './components/Header.tsx';
 import { IntroStep } from './components/IntroStep.tsx';
 import { ScheduleStep } from './components/ScheduleStep.tsx';
 import { SharedLink } from './components/SharedLink.tsx';
-import { NAV_SPACE, Steps, type Step } from './components/Steps.tsx';
+import { NAV_SPACE } from './theme.ts';
+import { Steps, type Step } from './components/Steps.tsx';
 import { UpcomingStep, type UpcomingView } from './components/UpcomingStep.tsx';
 import { usePlanner } from './state/usePlanner.ts';
 
@@ -27,7 +28,9 @@ export default function App() {
       <Header />
       <Steps state={planner.state} step={step} onStep={go} />
 
-      {step === 0 && <IntroStep planner={planner} onApproved={() => go(1)} onUpcoming={() => go(2)} onSchedule={() => go(3)} />}
+      {step === 0 && (
+        <IntroStep planner={planner} onApproved={() => go(1)} onUpcoming={() => go(2)} onSchedule={() => go(3)} />
+      )}
       {step === 1 && <ApprovedStep planner={planner} onNext={() => go(2)} />}
       {step === 2 && <UpcomingStep planner={planner} view={view} onView={setView} onSchedule={() => go(3)} />}
       {step === 3 && <ScheduleStep planner={planner} onBack={() => go(2)} />}

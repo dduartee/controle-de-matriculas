@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
 import { Dialog, Flex, Portal, Text } from '@chakra-ui/react';
 import { Check, Link } from 'lucide-react';
-import { forgetLink, linkOf, takeLink } from '../lib/link.ts';
+import { forgetLink, linkOf, onLinkChange, receivedLink } from '../lib/link.ts';
 import { curso } from '../atual.ts';
 import type { Planner } from '../state/usePlanner.ts';
 import { C } from '../theme.ts';
-import { copyText } from './copy.tsx';
-import { Action, Tag, plural } from './ui.tsx';
+import { copyText } from '../lib/copy.ts';
+import { plural } from '../lib/text.ts';
+import { Action, Tag } from './ui.tsx';
 
 /** No celular abre o menu de compartilhar, que também copia; no computador, copia direto. */
 export function LinkButton({ planned }: { planned: ReadonlySet<string> }) {
@@ -35,35 +36,30 @@ export function LinkButton({ planned }: { planned: ReadonlySet<string> }) {
 
 /** Abre as escolhidas que vieram num link; se já houver outras neste navegador, pergunta antes de trocar. */
 export function SharedLink({ planner, onOpened }: { planner: Planner; onOpened: () => void }) {
-  const [codes, setCodes] = useState(takeLink);
+  const codes = useSyncExternalStore(onLinkChange, receivedLink);
   const { approved, planned } = planner.state;
   const incoming = codes.filter((c) => !approved.has(c));
-  const ask = incoming.length > 0 && planned.size > 0 && (incoming.length !== planned.size || incoming.some((c) => !planned.has(c)));
+  const ask =
+    incoming.length > 0 &&
+    planned.size > 0 &&
+    (incoming.length !== planned.size || incoming.some((c) => !planned.has(c)));
 
-  useEffect(() => {
-    // Link colado numa aba em que o app já está aberto: a página não recarrega.
-    const again = () => setCodes(takeLink());
-    addEventListener('hashchange', again);
-    return () => removeEventListener('hashchange', again);
-  }, []);
-
-  const close = () => {
-    forgetLink();
-    setCodes([]);
-  };
   const use = () => {
     planner.replacePlanned(codes);
-    close();
+    forgetLink();
     onOpened();
   };
-  useEffect(() => {
-    if (codes.length === 0) return;
-    if (incoming.length === 0) close(); // nada a trocar: todas já aprovadas aqui
+  const settle = useEffectEvent(() => {
+    if (incoming.length === 0)
+      forgetLink(); // nada a trocar: todas já aprovadas aqui
     else if (!ask) use();
+  });
+  useEffect(() => {
+    if (codes.length > 0) settle();
   }, [codes]);
 
   return (
-    <Dialog.Root role="alertdialog" placement="center" open={ask} onOpenChange={(d) => !d.open && close()}>
+    <Dialog.Root role="alertdialog" placement="center" open={ask} onOpenChange={(d) => !d.open && forgetLink()}>
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner px="12px">
@@ -72,7 +68,11 @@ export function SharedLink({ planner, onOpened }: { planner: Planner; onOpened: 
               Trocar suas escolhidas?
             </Dialog.Title>
             <Dialog.Description mt="8px" color={C.body}>
-              O link traz {plural(incoming.length, 'disciplina', 'disciplinas')}. {planned.size === 1 ? 'A que você escolheu aqui será substituída' : `As ${planned.size} que você escolheu aqui serão substituídas`}. Suas aprovadas não mudam.
+              O link traz {plural(incoming.length, 'disciplina', 'disciplinas')}.{' '}
+              {planned.size === 1
+                ? 'A que você escolheu aqui será substituída'
+                : `As ${planned.size} que você escolheu aqui serão substituídas`}
+              . Suas aprovadas não mudam.
             </Dialog.Description>
             <Flex as="ul" listStyleType="none" wrap="wrap" gap="6px" mt="10px" aria-label="Disciplinas do link">
               {incoming.map((c) => (
@@ -82,7 +82,7 @@ export function SharedLink({ planner, onOpened }: { planner: Planner; onOpened: 
               ))}
             </Flex>
             <Flex mt="18px" gap="8px" wrap="wrap" justify="flex-end">
-              <Action look="outline" onClick={close}>
+              <Action look="outline" onClick={forgetLink}>
                 Manter as minhas
               </Action>
               <Action look="primary" onClick={use}>

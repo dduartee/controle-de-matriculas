@@ -26,13 +26,16 @@ Cada curso fica num domínio só porque o que a pessoa marca é salvo por domín
 | Comando | O que faz |
 |---|---|
 | `npm run rotas` | Grava `vercel.json` a partir do catálogo. Não edite esse arquivo à mão; um teste acusa se estiver desatualizado. |
-| `npm run lint` | Procura problemas no código com o ESLint. Ainda não faz parte da checagem de cada envio. |
+| `npm run lint` | Procura problemas no código com o ESLint. |
+| `npm run format` | Formata o código com o Prettier. `npm run format:check` só confere. |
 | `npm run build` | Monta `dist/` com todos os cursos. |
 | `npm run conferir` | Confere os domínios publicados: raiz, atalho, prévia e passagem entre cursos. Não altera nada. Aceita um curso: `npm run conferir -- xanxere/mec`. |
 
 ## Publicar uma mudança
 
-1. `npm run validate`, `npm test` e `npm run build`.
+Ao fazer um commit, o husky roda o `lint-staged`: ESLint e Prettier corrigem os arquivos que entram nele, e o commit para se sobrar erro.
+
+1. `npm run lint`, `npm run format:check`, `npm run validate`, `npm test` e `npm run build`.
 2. Envie para a `main`. A Vercel publica todos os domínios de uma vez.
 3. `npm run conferir`.
 

@@ -13,7 +13,9 @@ const OFFSETS = [0, 1, 4, 2, 3].map((turn) => TAU - (turn * TAU) / 5);
 const pinY = (angle: number) => AXLE_Y - CRANK * Math.cos(angle) - Math.sqrt(ROD ** 2 - (CRANK * Math.sin(angle)) ** 2);
 
 function engine(angle: number): string {
-  const y = pinY(angle), crankX = AXLE_X + CRANK * Math.sin(angle), crankY = AXLE_Y - CRANK * Math.cos(angle);
+  const y = pinY(angle),
+    crankX = AXLE_X + CRANK * Math.sin(angle),
+    crankY = AXLE_Y - CRANK * Math.cos(angle);
   const tilt = (-Math.atan2(crankX - AXLE_X, crankY - y) * 360) / TAU;
   return `${circle(AXLE_X, AXLE_Y, DISC + 1.8, 'fill="#fff"')}${circle(AXLE_X, AXLE_Y, DISC)}
     ${at(AXLE_X, y, `${box(-10.5, -CROWN, 21, 12.5, 2)}${box(-12, -6.9, 24, 1.9, 0, 'fill="#fff"')}`)}
@@ -26,26 +28,52 @@ export const pistoes: Cena = {
   seconds: SECONDS,
   still: SECONDS - FADE,
   draw(width) {
-    const gap = width > 480 ? 8 : 5, dayW = (width - gap * 4) / 5, k = Math.min(3, dayW / 21.6);
-    const slot = 2 * CRANK * k, top = 24, bottom = top + 3 * slot + 2, y0 = bottom - (pinY(0) - CROWN) * k;
+    const gap = width > 480 ? 8 : 5,
+      dayW = (width - gap * 4) / 5,
+      k = Math.min(3, dayW / 21.6);
+    const slot = 2 * CRANK * k,
+      top = 24,
+      bottom = top + 3 * slot + 2,
+      y0 = bottom - (pinY(0) - CROWN) * k;
     const blocks = OFFSETS.flatMap((offset, day) => {
       const first = Math.ceil((offset - Math.PI + 0.9) / TAU);
-      return Array.from({ length: COUNTS[day] }, (_, n) => ({ day, loaded: Math.PI + (first + n) * TAU, color: COLORS[(day + n * 2) % 5] })).reverse();
+      return Array.from({ length: COUNTS[day] }, (_, n) => ({
+        day,
+        loaded: Math.PI + (first + n) * TAU,
+        color: COLORS[(day + n * 2) % 5],
+      })).reverse();
     });
     return {
       height: y0 + 45.6 * k,
-      back: week(0, dayW, gap, [0, 1, 2].map((s) => top + s * slot), slot) + box(0, y0 + 38 * k, width, 7.2 * k, 1.5 * k, `fill="${C.teal}"`),
+      back:
+        week(
+          0,
+          dayW,
+          gap,
+          [0, 1, 2].map((s) => top + s * slot),
+          slot,
+        ) + box(0, y0 + 38 * k, width, 7.2 * k, 1.5 * k, `fill="${C.teal}"`),
       frame(t) {
-        const turned = 3 * TAU * sCurve(t / BUILD, 0.12), leaving = ease(t, SECONDS - FADE, SECONDS - 0.1);
+        const turned = 3 * TAU * sCurve(t / BUILD, 0.12),
+          leaving = ease(t, SECONDS - FADE, SECONDS - 0.1);
         const above = COUNTS.map(() => Infinity);
         const lifted = blocks.map(({ day, loaded, color }) => {
           const angle = turned + OFFSETS[day];
           // Sobe apoiado no pistão até o ponto morto superior; daí em diante a coluna o segura.
           const floor = Math.min(angle < loaded + Math.PI ? y0 + (pinY(angle) - CROWN) * k : bottom, above[day]);
           if (angle >= loaded) above[day] = floor - slot;
-          return block({ x: day * (dayW + gap) + 2, y: floor - slot + 3, w: dayW - 4, h: slot - 4 }, color, clamp((angle - loaded + 0.9) / 0.9) * (1 - leaving));
+          return block(
+            { x: day * (dayW + gap) + 2, y: floor - slot + 3, w: dayW - 4, h: slot - 4 },
+            color,
+            clamp((angle - loaded + 0.9) / 0.9) * (1 - leaving),
+          );
         });
-        const engines = OFFSETS.map((offset, day) => at(day * (dayW + gap) + dayW / 2 - AXLE_X * k, y0, engine(turned + offset), { scale: k, attrs: `fill="${C.teal}"` }));
+        const engines = OFFSETS.map((offset, day) =>
+          at(day * (dayW + gap) + dayW / 2 - AXLE_X * k, y0, engine(turned + offset), {
+            scale: k,
+            attrs: `fill="${C.teal}"`,
+          }),
+        );
         return lifted.join('') + engines.join('');
       },
     };

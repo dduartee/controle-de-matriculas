@@ -18,6 +18,9 @@ export async function GET(request: Request): Promise<Response> {
   } catch (e) {
     console.error(e);
     // Sem a prévia, mas as escolhidas abrem do mesmo jeito: o app também lê o que vem depois do #.
-    return new Response(null, { status: 302, headers: { location: `/${path}${toLink(new Set(codes)).replace('?', '#')}`, 'cache-control': 'no-store' } });
+    return new Response(null, {
+      status: 302,
+      headers: { location: `/${path}${toLink(new Set(codes)).replace('?', '#')}`, 'cache-control': 'no-store' },
+    });
   }
 }

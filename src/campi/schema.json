@@ -88,7 +88,16 @@
     "Course": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["code", "name", "semester", "prerequisites", "corequisites", "minSemester", "schedule", "hasSchedule"],
+      "required": [
+        "code",
+        "name",
+        "semester",
+        "prerequisites",
+        "corequisites",
+        "minSemester",
+        "schedule",
+        "hasSchedule"
+      ],
       "properties": {
         "code": { "$ref": "#/$defs/CourseCode" },
         "name": {

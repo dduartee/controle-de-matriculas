@@ -1,8 +1,14 @@
 // Texto de PDFs gerados por "Imprimir → Salvar como PDF" do navegador, sem biblioteca.
 // Limites: não lê PDF protegido por senha nem digitalizado (imagem).
 
-interface Obj { head: string; body?: Uint8Array<ArrayBuffer> }
-interface Font { bytes: number; map: Map<number, string> }
+interface Obj {
+  head: string;
+  body?: Uint8Array<ArrayBuffer>;
+}
+interface Font {
+  bytes: number;
+  map: Map<number, string>;
+}
 
 /** Um caractere por byte. TextDecoder('latin1') não serve: é windows-1252 e troca 0x80–0x9F. */
 function latin1(b: Uint8Array): string {
@@ -58,7 +64,9 @@ async function readObjects(file: Uint8Array<ArrayBuffer>): Promise<Map<number, O
     const first = Number(/\/First\s+(\d+)/.exec(o.head)?.[1] ?? 0);
     const index = (text.slice(0, first).match(/\d+/g) ?? []).map(Number);
     for (let i = 0; i + 1 < index.length; i += 2)
-      objs.set(index[i], { head: text.slice(first + index[i + 1], i + 3 < index.length ? first + index[i + 3] : undefined) });
+      objs.set(index[i], {
+        head: text.slice(first + index[i + 1], i + 3 < index.length ? first + index[i + 3] : undefined),
+      });
   }
   return objs;
 }
@@ -86,7 +94,8 @@ function parseCMap(cmap: string): Font {
   const map = new Map<number, string>();
   const clean = (h: string) => h.replace(/\s/g, '');
   for (const [, body] of cmap.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))
-    for (const [, from, to] of body.matchAll(/<([^>]+)>\s*<([^>]*)>/g)) map.set(parseInt(clean(from), 16), utf16(clean(to)));
+    for (const [, from, to] of body.matchAll(/<([^>]+)>\s*<([^>]*)>/g))
+      map.set(parseInt(clean(from), 16), utf16(clean(to)));
   for (const [, body] of cmap.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))
     for (const [, a, b, to, list] of body.matchAll(/<([^>]+)>\s*<([^>]+)>\s*(?:<([^>]*)>|\[([^\]]*)\])/g)) {
       const lo = parseInt(clean(a), 16);
@@ -94,7 +103,12 @@ function parseCMap(cmap: string): Font {
       const items = list?.match(/<[^>]*>/g)?.map((x) => utf16(clean(x.slice(1, -1))));
       const base = to === undefined ? '' : utf16(clean(to));
       for (let c = lo; c <= hi; c++)
-        map.set(c, items ? (items[c - lo] ?? '') : base.slice(0, -1) + String.fromCharCode(base.charCodeAt(base.length - 1) + c - lo));
+        map.set(
+          c,
+          items
+            ? (items[c - lo] ?? '')
+            : base.slice(0, -1) + String.fromCharCode(base.charCodeAt(base.length - 1) + c - lo),
+        );
     }
   const width = /begincodespacerange\s*<([^>]+)>/.exec(cmap);
   return { bytes: width ? clean(width[1]).length / 2 : 2, map };
@@ -103,13 +117,16 @@ function parseCMap(cmap: string): Font {
 const ESCAPES: Record<string, string> = { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' };
 function unescape(s: string): string {
   return s.replace(/\\(?:([0-7]{1,3})|\r?\n|([\s\S]))/g, (_, oct?: string, ch?: string) =>
-    oct ? String.fromCharCode(parseInt(oct, 8) & 255) : ch ? (ESCAPES[ch] ?? ch) : ''
+    oct ? String.fromCharCode(parseInt(oct, 8) & 255) : ch ? (ESCAPES[ch] ?? ch) : '',
   );
 }
 
 function decode(token: string, font: Font | undefined): string {
   const hex = token.slice(1, -1).replace(/\s/g, '');
-  const raw = token[0] === '(' ? unescape(token.slice(1, -1)) : (hex.match(/..?/g) ?? []).map((h) => String.fromCharCode(parseInt(h.padEnd(2, '0'), 16))).join('');
+  const raw =
+    token[0] === '('
+      ? unescape(token.slice(1, -1))
+      : (hex.match(/..?/g) ?? []).map((h) => String.fromCharCode(parseInt(h.padEnd(2, '0'), 16))).join('');
   if (!font) return raw;
   let out = '';
   for (let i = 0; i + font.bytes <= raw.length; i += font.bytes) {
@@ -140,12 +157,16 @@ function pageText(content: string, fonts: Map<string, Font>): string {
     if (/^[A-Za-z'"]/.test(t)) {
       if (t === 'Tf') font = fonts.get(name);
       else if (t === 'BT' || t === 'T*') out += ' ';
-      else if (t === 'Td' || t === 'TD') { if (Number(args.at(-1))) out += ' '; }
-      else if (t === 'Tm') {
+      else if (t === 'Td' || t === 'TD') {
+        if (Number(args.at(-1))) out += ' ';
+      } else if (t === 'Tm') {
         if (Number(args.at(-1)) !== y) out += ' ';
         y = Number(args.at(-1));
       } else if (t === 'Tj' || t === 'TJ') show(args);
-      else if (t === "'" || t === '"') { out += ' '; show(args.slice(-1)); }
+      else if (t === "'" || t === '"') {
+        out += ' ';
+        show(args.slice(-1));
+      }
       args = [];
     } else {
       if (t[0] === '/') name = t.slice(1);
@@ -164,7 +185,9 @@ export async function pdfText(file: Uint8Array<ArrayBuffer>): Promise<string> {
     let owner = page.head;
     for (let up = 0; up < 8 && !/\/Resources/.test(owner); up++) owner = dictOf(objs, owner, 'Parent');
     const fonts = new Map<string, Font>();
-    for (const [, name, id] of dictOf(objs, dictOf(objs, owner, 'Resources'), 'Font').matchAll(/\/([^\s/<>]+)\s+(\d+)\s+\d+\s+R/g)) {
+    for (const [, name, id] of dictOf(objs, dictOf(objs, owner, 'Resources'), 'Font').matchAll(
+      /\/([^\s/<>]+)\s+(\d+)\s+\d+\s+R/g,
+    )) {
       const ref = /\/ToUnicode\s+(\d+)/.exec(objs.get(+id)?.head ?? '');
       if (!ref) continue;
       if (!parsed.has(+ref[1])) parsed.set(+ref[1], parseCMap(await streamText(objs.get(+ref[1]))));

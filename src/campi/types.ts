@@ -22,7 +22,9 @@ export interface CampusSlot {
 }
 
 /** Aula de um curso, com a posição dela no dia entre os turnos do curso. */
-export interface Slot extends CampusSlot { index: number }
+export interface Slot extends CampusSlot {
+  index: number;
+}
 
 export type Turma = 'Regular' | 'CT' | 'ISOL. VESP';
 

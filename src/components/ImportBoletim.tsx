@@ -5,20 +5,33 @@ import type { Boletim } from '../lib/boletim.ts';
 import { pdfText } from '../lib/pdfText.ts';
 import { boletim, curso } from '../atual.ts';
 import { C } from '../theme.ts';
-import { Action, CheckMark, RawButton, plural } from './ui.tsx';
+import { plural } from '../lib/text.ts';
+import { Action, CheckMark, RawButton } from './ui.tsx';
 
 const SIGAA_LOGIN = 'https://sig.ifsc.edu.br/sigaa/verTelaLogin.do';
 /** Janela separada à direita, com o app visível ao lado. Se o navegador bloquear, o link abre em outra aba. */
 const openSigaa = (e: MouseEvent) => {
   const width = Math.min(1000, Math.round(screen.availWidth * 0.6));
-  const w = window.open(SIGAA_LOGIN, '_blank', `popup,width=${width},height=${screen.availHeight},left=${screen.availWidth - width},top=0`);
+  const w = window.open(
+    SIGAA_LOGIN,
+    '_blank',
+    `popup,width=${width},height=${screen.availHeight},left=${screen.availWidth - width},top=0`,
+  );
   if (!w) return;
   w.opener = null;
   e.preventDefault();
 };
 
 /** Botão + janela: lê o boletim no próprio navegador e mostra o resultado antes de aplicar. */
-export function ImportBoletim({ current, onApply, trigger }: { current: number; onApply: (codes: string[], boletim: Boletim) => void; trigger?: (open: () => void) => ReactNode }) {
+export function ImportBoletim({
+  current,
+  onApply,
+  trigger,
+}: {
+  current: number;
+  onApply: (codes: string[], boletim: Boletim) => void;
+  trigger?: (open: () => void) => ReactNode;
+}) {
   const file = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<Boletim | null>(null);
@@ -30,7 +43,13 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
     const found = r.approved.length + r.enrolled.length > 0;
     setResult(found ? r : null);
     const letters = text.replace(/\s/g, '').length;
-    setError(found ? '' : letters < 50 ? 'Não consegui ler esse PDF. Ele parece ser uma imagem. Abra o boletim no SIGAA e use Imprimir → Salvar como PDF.' : 'Não encontrei disciplinas do curso nesse arquivo. Confira se é o Boletim Individual do SIGAA.');
+    setError(
+      found
+        ? ''
+        : letters < 50
+          ? 'Não consegui ler esse PDF. Ele parece ser uma imagem. Abra o boletim no SIGAA e use Imprimir → Salvar como PDF.'
+          : 'Não encontrei disciplinas do curso nesse arquivo. Confira se é o Boletim Individual do SIGAA.',
+    );
     setExpected([]);
   };
   const read = async (f: File) => {
@@ -47,11 +66,14 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
     setError('');
     setOpen(true);
   };
-  const toggle = (code: string) => setExpected(expected.includes(code) ? expected.filter((c) => c !== code) : [...expected, code]);
+  const toggle = (code: string) =>
+    setExpected(expected.includes(code) ? expected.filter((c) => c !== code) : [...expected, code]);
   const codes = result ? [...result.approved, ...expected] : [];
   const all = !!result && expected.length === result.enrolled.length;
   // Mais recentes primeiro, como no boletim.
-  const byTerm = result ? [...result.approved].sort((a, b) => result.entries.get(b)!.term.localeCompare(result.entries.get(a)!.term)) : [];
+  const byTerm = result
+    ? [...result.approved].sort((a, b) => result.entries.get(b)!.term.localeCompare(result.entries.get(a)!.term))
+    : [];
 
   return (
     <>
@@ -121,7 +143,15 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
                           <Text fontWeight="700" color="#2A4365">
                             Em quais das matriculadas você espera passar?
                           </Text>
-                          <RawButton type="button" flexShrink={0} fontSize="13px" fontWeight="600" color={C.blue} textDecoration="underline" onClick={() => setExpected(all ? [] : result.enrolled)}>
+                          <RawButton
+                            type="button"
+                            flexShrink={0}
+                            fontSize="13px"
+                            fontWeight="600"
+                            color={C.blue}
+                            textDecoration="underline"
+                            onClick={() => setExpected(all ? [] : result.enrolled)}
+                          >
                             {all ? 'Desmarcar todas' : 'Marcar todas'}
                           </RawButton>
                         </Flex>
@@ -129,7 +159,22 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
                           {result.enrolled.map((code) => {
                             const on = expected.includes(code);
                             return (
-                              <RawButton key={code} type="button" role="checkbox" aria-checked={on} data-enrolled={code} onClick={() => toggle(code)} display="flex" gap="8px" p="8px" bg="white" rounded="8px" borderWidth="1.5px" borderStyle={on ? 'dashed' : 'solid'} borderColor={on ? C.blue : C.border}>
+                              <RawButton
+                                key={code}
+                                type="button"
+                                role="checkbox"
+                                aria-checked={on}
+                                data-enrolled={code}
+                                onClick={() => toggle(code)}
+                                display="flex"
+                                gap="8px"
+                                p="8px"
+                                bg="white"
+                                rounded="8px"
+                                borderWidth="1.5px"
+                                borderStyle={on ? 'dashed' : 'solid'}
+                                borderColor={on ? C.blue : C.border}
+                              >
                                 <CheckMark on={on} color={C.blue} />
                                 <CourseName code={code} term={result.entries.get(code)?.term} />
                               </RawButton>
@@ -146,7 +191,13 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
                         <Text mb="8px" fontWeight="700" color="#234E52">
                           {plural(result.approved.length, 'aprovada', 'aprovadas')}
                         </Text>
-                        <Box as="ul" listStyleType="none" display="grid" gap="8px 12px" gridTemplateColumns={{ base: '1fr', md: '1fr 1fr' }}>
+                        <Box
+                          as="ul"
+                          listStyleType="none"
+                          display="grid"
+                          gap="8px 12px"
+                          gridTemplateColumns={{ base: '1fr', md: '1fr 1fr' }}
+                        >
                           {byTerm.map((code) => (
                             <li key={code}>
                               <CourseName code={code} term={result.entries.get(code)?.term} />
@@ -163,7 +214,15 @@ export function ImportBoletim({ current, onApply, trigger }: { current: number; 
                   </Flex>
                 )}
               </Flex>
-              <Flex gap="8px" wrap="wrap" align="center" justify="flex-end" p="12px 20px 18px" borderTopWidth={result ? '1px' : 0} borderColor={C.border}>
+              <Flex
+                gap="8px"
+                wrap="wrap"
+                align="center"
+                justify="flex-end"
+                p="12px 20px 18px"
+                borderTopWidth={result ? '1px' : 0}
+                borderColor={C.border}
+              >
                 {result && current > 0 && (
                   <Text flex="1 1 160px" fontSize="13px" color={C.muted}>
                     Vai substituir {plural(current, 'aprovada marcada', 'aprovadas marcadas')} hoje.

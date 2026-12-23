@@ -12,7 +12,9 @@ const GAP = 20;
 /** Topo de uma aula: há uma pausa a cada duas (intervalo, almoço, intervalo). */
 const top = (g: number) => SLOT * g + GAP * Math.floor(g / 2);
 const HEIGHT = top(curso.slots.length - 1) + SLOT;
-const BREAKS = curso.slots.filter((s) => s.index > 0 && s.index % 2 === 0).map((s) => (curso.opensTurno(s.index) ? 'almoço' : 'intervalo'));
+const BREAKS = curso.slots
+  .filter((s) => s.index > 0 && s.index % 2 === 0)
+  .map((s) => (curso.opensTurno(s.index) ? 'almoço' : 'intervalo'));
 
 export function WeekGrid({ state }: { state: State }) {
   const { blocks, clashKeys } = plan.analyze(state.planned);
@@ -28,7 +30,20 @@ export function WeekGrid({ state }: { state: State }) {
           const today = blocks.filter((b) => b.entry.day === d);
           const clash = today.some((b) => clashKeys.has(b.key));
           return (
-            <RawButton key={d} type="button" aria-pressed={d === day} aria-label={`${d}${today.length ? '' : ', sem aulas'}${clash ? ', com choque' : ''}`} onClick={() => setPicked(d)} flex="1" h="40px" textAlign="center" rounded="6px" fontWeight="700" bg={d === day ? C.teal : C.subtle} color={d === day ? 'white' : today.length ? C.dark : '#718096'}>
+            <RawButton
+              key={d}
+              type="button"
+              aria-pressed={d === day}
+              aria-label={`${d}${today.length ? '' : ', sem aulas'}${clash ? ', com choque' : ''}`}
+              onClick={() => setPicked(d)}
+              flex="1"
+              h="40px"
+              textAlign="center"
+              rounded="6px"
+              fontWeight="700"
+              bg={d === day ? C.teal : C.subtle}
+              color={d === day ? 'white' : today.length ? C.dark : '#718096'}
+            >
               {d}
               {clash && ' ⚠'}
             </RawButton>
@@ -53,16 +68,39 @@ export function WeekGrid({ state }: { state: State }) {
         </Box>
         {DAYS.map((d) => (
           <Box key={d} flex="1" minW="0" display={{ base: d === day ? 'block' : 'none', md: 'block' }} data-day={d}>
-            <Text display={{ base: 'none', md: 'block' }} h="24px" textAlign="center" fontSize="13px" fontWeight="700" color={C.muted}>
+            <Text
+              display={{ base: 'none', md: 'block' }}
+              h="24px"
+              textAlign="center"
+              fontSize="13px"
+              fontWeight="700"
+              color={C.muted}
+            >
               {d}
             </Text>
             <Box position="relative" h={`${HEIGHT}px`} bg={C.page} rounded="8px" overflow="hidden">
               {curso.slots.map((s) => (
-                <Box key={s.id} position="absolute" insetX="0" top={`${top(s.index)}px`} h={`${SLOT}px`} borderYWidth="1px" borderColor={C.border} />
+                <Box
+                  key={s.id}
+                  position="absolute"
+                  insetX="0"
+                  top={`${top(s.index)}px`}
+                  h={`${SLOT}px`}
+                  borderYWidth="1px"
+                  borderColor={C.border}
+                />
               ))}
-              {blocks.filter((b) => b.entry.day === d).map((b) => (
-                <BlockBox key={b.key} block={b} clash={clashKeys.has(b.key)} color={planColor(state.planned, b.code)} {...lanes.get(b.key)!} />
-              ))}
+              {blocks
+                .filter((b) => b.entry.day === d)
+                .map((b) => (
+                  <BlockBox
+                    key={b.key}
+                    block={b}
+                    clash={clashKeys.has(b.key)}
+                    color={planColor(state.planned, b.code)}
+                    {...lanes.get(b.key)!}
+                  />
+                ))}
             </Box>
           </Box>
         ))}
@@ -71,7 +109,19 @@ export function WeekGrid({ state }: { state: State }) {
   );
 }
 
-function BlockBox({ block: { key, code, entry, g0, g1 }, clash, color, lane, of }: { block: Block; clash: boolean; color: string; lane: number; of: number }) {
+function BlockBox({
+  block: { key, code, entry, g0, g1 },
+  clash,
+  color,
+  lane,
+  of,
+}: {
+  block: Block;
+  clash: boolean;
+  color: string;
+  lane: number;
+  of: number;
+}) {
   const short = g0 === g1;
   const narrow = of > 1;
   const name = curso.nameOf(code);
@@ -96,7 +146,14 @@ function BlockBox({ block: { key, code, entry, g0, g1 }, clash, color, lane, of 
       lineHeight="1.25"
       color={C.body}
     >
-      <Text fontSize={narrow ? '11px' : '12px'} fontWeight="700" color={accent} lineClamp={short ? (narrow ? 2 : 1) : 3} overflowWrap="anywhere" css={{ hyphens: 'auto' }}>
+      <Text
+        fontSize={narrow ? '11px' : '12px'}
+        fontWeight="700"
+        color={accent}
+        lineClamp={short ? (narrow ? 2 : 1) : 3}
+        overflowWrap="anywhere"
+        css={{ hyphens: 'auto' }}
+      >
         {name}
       </Text>
       <Text>{time}</Text>
