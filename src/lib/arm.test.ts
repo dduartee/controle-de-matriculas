@@ -35,13 +35,12 @@ for (const [width, large] of [
         const from = A.solve(l, l.rest),
           to = A.jog(l, from, joint, joint === 'base' ? by : by / 200);
         expect(A.allowed(l, to), `${joint} respeita os limites`).toBe(true);
-        if (joint === 'wrist')
-          expect([to.base, to.upper, to.fore], 'punho move só a garra').toStrictEqual([
-            from.base,
-            from.upper,
-            from.fore,
-          ]);
       }
+    const from = A.solve(l, l.rest);
+    for (const by of [-10, 10]) {
+      const to = A.jog(l, from, 'wrist', by);
+      expect([to.base, to.upper, to.fore], 'punho move só a garra').toStrictEqual([from.base, from.upper, from.fore]);
+    }
   });
 }
 

@@ -33,7 +33,7 @@ test('vercel.json está em dia com o catálogo', () => {
 });
 
 for (const curso of CURSOS)
-  describe(curso.path, () => {
+  describe(`curso ${curso.path}`, () => {
     const plan = new Planejador(curso);
     const codes = curso.courses.map((c) => c.code);
 
