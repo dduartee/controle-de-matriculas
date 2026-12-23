@@ -1,8 +1,10 @@
 // Rodar: npm test
-import assert from 'node:assert/strict';
+import { expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
 import curso from '../campi/chapeco/eca/index.ts';
 import type { Day, Turno, TurnoSlotIndex } from '../campi/types.ts';
 import * as R from './planejador.ts';
+import { withPreview } from './preview.ts';
 
 const P = new R.Planejador(curso);
 
@@ -54,109 +56,8 @@ const base: R.State = {
   pending: null,
 };
 const none = R.emptyState();
-
-// aprovar puxa pré-requisitos e tira da grade
-const met = P.toggleApproved(base, 'MET');
-assert(met.approved.has('ESP') && !met.planned.has('MET'));
-
-// desaprovar com dependentes pede confirmação e respeita o escopo
-const ask = P.toggleApproved(base, 'CA1');
-assert(ask.pending?.kind === 'course' && ask.pending.deps.includes('CA3') && ask.approved.has('CA1'));
-assert(P.resolvePending(ask, 'cancel').approved.has('CA1'));
-const only = P.resolvePending(ask, 'only');
-assert(!only.approved.has('CA1') && only.approved.has('CA3'));
-assert.deepEqual(P.missingOf(only, 'CA2').includes('CA1'), true);
-assert(!P.resolvePending(ask, 'deps').approved.has('CA3'));
-
-// semestre inteiro: mesma regra; as do próprio semestre não contam como dependentes
-const sem = P.toggleSemester(base, 1);
-assert(sem.pending?.kind === 'semester' && sem.pending.deps.includes('CA2') && !sem.pending.deps.includes('CA1'));
-assert.equal(
-  curso.semCourses(1).some((c) => P.resolvePending(sem, 'only').approved.has(c.code)),
-  false,
-);
-assert(curso.semCourses(3).every((c) => P.toggleSemester(base, 3).approved.has(c.code)));
-
-// limpar só depois de confirmar
-assert.equal(P.requestClear(base).approved.size, 18);
-assert.equal(P.resolvePending(P.requestClear(base), 'only').approved.size, 0);
-assert.equal(P.requestClear(none).pending, null);
-
-// choques, faixas e avisos
-const an = P.analyze(base.planned);
-assert.deepEqual(an.clashes, [{ a: 'CAN', b: 'DEE', day: 'Qua', start: '15:40', end: '17:30' }]);
-const lanes = P.lanesOf(an.blocks);
-assert.deepEqual(
-  [lanes.get('CAN:0'), lanes.get('CAN:1')!.of].map((x) => JSON.stringify(x)),
-  ['{"lane":0,"of":2}', '1'],
-);
-assert.equal(P.clashesOf(base, 'AE1').length > 0, true);
-assert.equal(P.lessonsPerWeek(base.planned), 18);
-assert.deepEqual(
-  P.warningsOf(base).map((w) => w.kind),
-  ['clash', 'prereq', 'prereq', 'info', 'info'],
-);
-
-// vai pedir quebra: o aviso deixa de ser grave, a disciplina segue bloqueada e tirar a escolhida desfaz
-const waived = P.toggleWaiver(base, 'MET');
-assert.equal(P.warningsOf(base).find((w) => w.kind === 'prereq')?.waive, 'MET');
-assert.deepEqual(
-  P.warningsOf(waived).map((w) => w.kind),
-  ['clash', 'prereq', 'waiver', 'info', 'info'],
-);
-assert(P.isWaived(waived, 'MET') && P.statusOf(waived, 'MET') === 'blocked');
-assert(!P.isWaived(P.toggleWaiver(waived, 'MET'), 'MET') && !P.isWaived(P.toggleApproved(waived, 'ESP'), 'MET'));
-assert(!P.isWaived(P.togglePlanned(P.togglePlanned(waived, 'MET'), 'MET'), 'MET'));
-assert.deepEqual(P.parseSaved(R.serialize(waived)), waived);
-assert.equal(P.parseSaved('{"approved":[],"planned":["MET"]}')!.waivers.size, 0);
-
-// objetivo e caminho
-assert.deepEqual(P.goalOf(base, 'TC1'), { missing: ['AGL', 'CAN', 'CI2', 'SSL'], available: ['AGL', 'CAN', 'CI2'] });
-// a extensão exige o semestre anterior inteiro, então o TCC depende de quase tudo (SIGAA)
-assert.equal(P.goalOf(base, 'TCC').missing.length, 31);
-assert.deepEqual(P.missingOf(base, 'ADE'), ['AE2', 'MIC', 'ISM', 'TC1', 'ACE', 'DEE']);
-assert.deepEqual([P.pathOf(base).size, P.pathOf(base).get('ESP'), P.pathOf(base).get('CAN')], [31, 'missing', 'new']);
-
-// ordem no semestre: quem abre a sequência mais longa vem antes
-for (const sem of curso.sems) {
-  const ext = curso
-    .semCourses(sem)
-    .map((c) => c.code)
-    .sort(curso.byUpcoming)
-    .map((c) => curso.nameOf(c).startsWith('Atividades de Extensão'));
-  assert(ext.lastIndexOf(true) < 1, `extensão em primeiro no semestre ${sem}`);
-}
-assert(curso.byChain('CAN', 'FI3') < 0 && curso.chainLengthOf('FI3') === 0);
-for (const c of curso.courses)
-  for (const d of curso.dependentsOf(c.code)) assert(curso.chainLengthOf(c.code) > curso.chainLengthOf(d));
-
-// mais avançadas: pré-requisitos certos, resto dos semestres anteriores como palpite
-const from = P.approvedFromLast(new Set(['CA3', 'CA1']));
-assert(from.prereqs.includes('CA2') && !from.prereqs.includes('CA1'));
-const ca3 = curso.byCode.get('CA3')!.semester;
-assert(
-  from.earlier.length > 0 &&
-    from.earlier.every((c) => curso.byCode.get(c)!.semester < ca3 && !from.prereqs.includes(c)),
-);
-assert.deepEqual(P.approvedFromLast(new Set()), { prereqs: [], earlier: [] });
 const codeOf = (name: string) => curso.courses.find((c) => c.name === name)!.code;
-assert.deepEqual(
-  P.approvedFromLast(new Set([codeOf('Programação III')])).prereqs.sort(),
-  [codeOf('Programação I'), codeOf('Programação II')].sort(),
-);
-
-// busca sem acento, turno e estado salvo
-const f = { show: 'all', text: 'calculo num', turno: '' } as const;
-assert.deepEqual(
-  curso.courses.filter((c) => P.matches(base, c, f)).map((c) => c.code),
-  ['CAN'],
-);
-assert.equal(P.matches(base, curso.byCode.get('CAN')!, { ...f, turno: 'Matutino' }), false);
-assert.deepEqual(R.serialize(P.parseSaved(R.serialize(base))!), R.serialize(base));
-assert.equal(P.parseSaved('{"approved":["XX","CA1"],"planned":["CA1"]}')!.planned.size, 0);
-assert.equal(P.parseSaved('lixo'), null);
-
-// boletim: período letivo e em curso contada como aprovada
+// com boletim: uma aprovada e outra ainda em curso
 const bol = P.replaceApproved(
   base,
   ['CA1', 'ESP'],
@@ -165,39 +66,151 @@ const bol = P.replaceApproved(
     ['ESP', { term: '2026.2', ongoing: true }],
   ]),
 );
-assert.deepEqual(
-  ['CA1', 'ESP'].map((c) => P.isExpected(bol, c)),
-  [false, true],
-);
-assert(!P.isExpected(P.toggleApproved(bol, 'ESP'), 'ESP') && P.toggleApproved(bol, 'MET').boletim.size === 2);
-assert.deepEqual(P.parseSaved(R.serialize(bol)), bol);
-assert.equal(P.parseSaved('{"approved":["CA1"],"planned":[]}')!.boletim.size, 0);
-assert.equal(
-  P.parseSaved('{"approved":[],"planned":[],"boletim":{"XX":{"term":"1","ongoing":true},"CA1":null}}')!.boletim.size,
-  0,
-);
-assert.equal(curso.namesOf(['CA1', 'CA2', 'CA3'], 1), 'Cálculo I e mais 2');
 
-// link das escolhidas: vai e volta na mesma ordem, sem aprovadas nem códigos estranhos
-const linked = R.toLink(new Set(['MET', 'CAN']));
-assert.equal(linked, '?e=MET.CAN');
-assert.deepEqual(P.fromLink(linked), ['MET', 'CAN']);
-assert.deepEqual(P.fromLink('#e=MET.XX.<b>.MET'), ['MET']);
-assert.deepEqual(P.fromLink('?utm=x&e=MET.CAN'), ['MET', 'CAN']);
-assert.deepEqual([P.fromLink(''), P.fromLink('#e='), P.fromLink('#outra')], [[], [], []]);
-assert.deepEqual([...P.replacePlanned(bol, ['CA1', 'MET']).planned], ['MET']);
-assert.equal(P.replacePlanned(bol, ['MET']).approved, bol.approved);
+test('aprovar puxa os pré-requisitos e tira dos horários', () => {
+  const met = P.toggleApproved(base, 'MET');
+  expect(met.approved.has('ESP')).toBe(true);
+  expect(met.planned.has('MET')).toBe(false);
+});
 
-// prévia do link: troca todas as etiquetas; sem disciplinas conhecidas, não mexe na página
-const { withPreview } = await import('./preview.ts');
-const page = (await import('node:fs')).readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-const shared = withPreview(page, P, ['MET', 'CAN'], 'https://x.app');
-for (const tag of [
-  'og:title" content="Meus horários 2027/1: 2 disciplinas"',
-  'og:url" content="https://x.app/chapeco/eca?e=MET.CAN"',
-  'og:image" content="https://x.app/api/imagem?e=MET.CAN&amp;curso=chapeco/eca"',
-  'og:image:alt" content="Metrologia, Cálculo Numérico"',
-  'Abra para ver ou alterar uma cópia."',
-])
-  assert.ok(shared.includes(tag), tag);
-assert.equal(withPreview(page, P, [], 'https://x.app'), page);
+test('desaprovar com dependentes pede confirmação e respeita o escopo', () => {
+  const ask = P.toggleApproved(base, 'CA1');
+  expect(ask.pending).toMatchObject({ kind: 'course', deps: expect.arrayContaining(['CA3']) });
+  expect(ask.approved.has('CA1')).toBe(true);
+  expect(P.resolvePending(ask, 'cancel').approved.has('CA1')).toBe(true);
+  const only = P.resolvePending(ask, 'only');
+  expect(only.approved.has('CA1')).toBe(false);
+  expect(only.approved.has('CA3')).toBe(true);
+  expect(P.missingOf(only, 'CA2')).toContain('CA1');
+  expect(P.resolvePending(ask, 'deps').approved.has('CA3')).toBe(false);
+});
+
+test('o semestre inteiro segue a mesma regra, sem contar as dele como dependentes', () => {
+  const sem = P.toggleSemester(base, 1);
+  expect(sem.pending).toMatchObject({ kind: 'semester', deps: expect.arrayContaining(['CA2']) });
+  expect(sem.pending).toMatchObject({ deps: expect.not.arrayContaining(['CA1']) });
+  expect(curso.semCourses(1).some((c) => P.resolvePending(sem, 'only').approved.has(c.code))).toBe(false);
+  expect(curso.semCourses(3).every((c) => P.toggleSemester(base, 3).approved.has(c.code))).toBe(true);
+});
+
+test('só limpa depois de confirmar', () => {
+  expect(P.requestClear(base).approved.size).toBe(18);
+  expect(P.resolvePending(P.requestClear(base), 'only').approved.size).toBe(0);
+  expect(P.requestClear(none).pending).toBe(null);
+});
+
+test('choques, faixas e avisos', () => {
+  const an = P.analyze(base.planned);
+  expect(an.clashes).toStrictEqual([{ a: 'CAN', b: 'DEE', day: 'Qua', start: '15:40', end: '17:30' }]);
+  const lanes = P.lanesOf(an.blocks);
+  expect([lanes.get('CAN:0'), lanes.get('CAN:1')!.of].map((x) => JSON.stringify(x))).toStrictEqual([
+    '{"lane":0,"of":2}',
+    '1',
+  ]);
+  expect(P.clashesOf(base, 'AE1').length).toBeGreaterThan(0);
+  expect(P.lessonsPerWeek(base.planned)).toBe(18);
+  expect(P.warningsOf(base).map((w) => w.kind)).toStrictEqual(['clash', 'prereq', 'prereq', 'info', 'info']);
+});
+
+test('pedir quebra suaviza o aviso, mas a disciplina segue bloqueada', () => {
+  const waived = P.toggleWaiver(base, 'MET');
+  expect(P.warningsOf(base).find((w) => w.kind === 'prereq')?.waive).toBe('MET');
+  expect(P.warningsOf(waived).map((w) => w.kind)).toStrictEqual(['clash', 'prereq', 'waiver', 'info', 'info']);
+  expect(P.isWaived(waived, 'MET')).toBe(true);
+  expect(P.statusOf(waived, 'MET')).toBe('blocked');
+  expect(P.isWaived(P.toggleWaiver(waived, 'MET'), 'MET')).toBe(false);
+  expect(P.isWaived(P.toggleApproved(waived, 'ESP'), 'MET')).toBe(false);
+  expect(P.isWaived(P.togglePlanned(P.togglePlanned(waived, 'MET'), 'MET'), 'MET')).toBe(false);
+  expect(P.parseSaved(R.serialize(waived))).toStrictEqual(waived);
+  expect(P.parseSaved('{"approved":[],"planned":["MET"]}')!.waivers.size).toBe(0);
+});
+
+test('objetivo e caminho', () => {
+  expect(P.goalOf(base, 'TC1')).toStrictEqual({
+    missing: ['AGL', 'CAN', 'CI2', 'SSL'],
+    available: ['AGL', 'CAN', 'CI2'],
+  });
+  // a extensão exige o semestre anterior inteiro, então o TCC depende de quase tudo (SIGAA)
+  expect(P.goalOf(base, 'TCC').missing.length).toBe(31);
+  expect(P.missingOf(base, 'ADE')).toStrictEqual(['AE2', 'MIC', 'ISM', 'TC1', 'ACE', 'DEE']);
+  expect([P.pathOf(base).size, P.pathOf(base).get('ESP'), P.pathOf(base).get('CAN')]).toStrictEqual([
+    31,
+    'missing',
+    'new',
+  ]);
+});
+
+test('no semestre, quem abre a sequência mais longa vem antes', () => {
+  for (const sem of curso.sems) {
+    const ext = curso
+      .semCourses(sem)
+      .map((c) => c.code)
+      .sort(curso.byUpcoming)
+      .map((c) => curso.nameOf(c).startsWith('Atividades de Extensão'));
+    expect(ext.lastIndexOf(true), `extensão em primeiro no semestre ${sem}`).toBeLessThan(1);
+  }
+  expect(curso.byChain('CAN', 'FI3')).toBeLessThan(0);
+  expect(curso.chainLengthOf('FI3')).toBe(0);
+  for (const c of curso.courses)
+    for (const d of curso.dependentsOf(c.code))
+      expect(curso.chainLengthOf(c.code)).toBeGreaterThan(curso.chainLengthOf(d));
+});
+
+test('a partir das mais avançadas: pré-requisitos certos, o resto como palpite', () => {
+  const from = P.approvedFromLast(new Set(['CA3', 'CA1']));
+  expect(from.prereqs).toContain('CA2');
+  expect(from.prereqs).not.toContain('CA1');
+  const ca3 = curso.byCode.get('CA3')!.semester;
+  expect(from.earlier.length).toBeGreaterThan(0);
+  expect(from.earlier.every((c) => curso.byCode.get(c)!.semester < ca3 && !from.prereqs.includes(c))).toBe(true);
+  expect(P.approvedFromLast(new Set())).toStrictEqual({ prereqs: [], earlier: [] });
+  expect(P.approvedFromLast(new Set([codeOf('Programação III')])).prereqs.sort()).toStrictEqual(
+    [codeOf('Programação I'), codeOf('Programação II')].sort(),
+  );
+});
+
+test('busca sem acento, por turno, e estado salvo', () => {
+  const f = { show: 'all', text: 'calculo num', turno: '' } as const;
+  expect(curso.courses.filter((c) => P.matches(base, c, f)).map((c) => c.code)).toStrictEqual(['CAN']);
+  expect(P.matches(base, curso.byCode.get('CAN')!, { ...f, turno: 'Matutino' })).toBe(false);
+  expect(R.serialize(P.parseSaved(R.serialize(base))!)).toStrictEqual(R.serialize(base));
+  expect(P.parseSaved('{"approved":["XX","CA1"],"planned":["CA1"]}')!.planned.size).toBe(0);
+  expect(P.parseSaved('lixo')).toBe(null);
+});
+
+test('o boletim guarda o período e marca as que estão em curso', () => {
+  expect(['CA1', 'ESP'].map((c) => P.isExpected(bol, c))).toStrictEqual([false, true]);
+  expect(P.isExpected(P.toggleApproved(bol, 'ESP'), 'ESP')).toBe(false);
+  expect(P.toggleApproved(bol, 'MET').boletim.size).toBe(2);
+  expect(P.parseSaved(R.serialize(bol))).toStrictEqual(bol);
+  expect(P.parseSaved('{"approved":["CA1"],"planned":[]}')!.boletim.size).toBe(0);
+  expect(
+    P.parseSaved('{"approved":[],"planned":[],"boletim":{"XX":{"term":"1","ongoing":true},"CA1":null}}')!.boletim.size,
+  ).toBe(0);
+  expect(curso.namesOf(['CA1', 'CA2', 'CA3'], 1)).toBe('Cálculo I e mais 2');
+});
+
+test('o link das escolhidas vai e volta na mesma ordem, sem códigos estranhos', () => {
+  const linked = R.toLink(new Set(['MET', 'CAN']));
+  expect(linked).toBe('?e=MET.CAN');
+  expect(P.fromLink(linked)).toStrictEqual(['MET', 'CAN']);
+  expect(P.fromLink('#e=MET.XX.<b>.MET')).toStrictEqual(['MET']);
+  expect(P.fromLink('?utm=x&e=MET.CAN')).toStrictEqual(['MET', 'CAN']);
+  expect([P.fromLink(''), P.fromLink('#e='), P.fromLink('#outra')]).toStrictEqual([[], [], []]);
+  expect([...P.replacePlanned(bol, ['CA1', 'MET']).planned]).toStrictEqual(['MET']);
+  expect(P.replacePlanned(bol, ['MET']).approved).toBe(bol.approved);
+});
+
+test('a prévia do link troca todas as etiquetas; sem disciplinas, não mexe na página', () => {
+  const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const shared = withPreview(page, P, ['MET', 'CAN'], 'https://x.app');
+  for (const tag of [
+    'og:title" content="Meus horários 2027/1: 2 disciplinas"',
+    'og:url" content="https://x.app/chapeco/eca?e=MET.CAN"',
+    'og:image" content="https://x.app/api/imagem?e=MET.CAN&amp;curso=chapeco/eca"',
+    'og:image:alt" content="Metrologia, Cálculo Numérico"',
+    'Abra para ver ou alterar uma cópia."',
+  ])
+    expect(shared, tag).toContain(tag);
+  expect(withPreview(page, P, [], 'https://x.app')).toBe(page);
+});

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --test-reporter=dot \"src/**/*.test.ts\"",
+    "test": "vitest run",
     "validate": "node scripts/validate-data.ts",
     "rotas": "node scripts/rotas.ts",
     "conferir": "node scripts/conferir-site.ts",
@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
@@ -46,7 +47,8 @@
     "typescript": "^5.8.0",
     "typescript-eslint": "^8.77.0",
     "vite": "^7.1.0",
-    "vite-plugin-singlefile": "^2.3.0"
+    "vite-plugin-singlefile": "^2.3.0",
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*.{js,mjs,ts,tsx}": [
