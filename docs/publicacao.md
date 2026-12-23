@@ -39,7 +39,7 @@ Ao fazer um commit, o husky roda o `lint-staged`: ESLint e Prettier corrigem os 
 2. Envie para a `main`. A Vercel publica todos os domínios de uma vez.
 3. `npm run conferir`.
 
-A cada envio, o GitHub repete o passo 1 (`.github/workflows/conferir.yml`). Ele só avisa: a Vercel publica mesmo se a checagem falhar, por isso o passo 1 vem antes do envio.
+A cada pull request e envio para a `main`, o GitHub repete o passo 1: ESLint e Prettier em `.github/workflows/lint.yml`, o resto em `conferir.yml`. Ele só avisa: a Vercel publica mesmo se a checagem falhar, por isso o passo 1 vem antes do envio.
 
 Se algo der errado, volte para a publicação anterior no painel da Vercel. Isso vale para todos os cursos.
 
